@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Camera as CameraIcon,Maximize,Minimize,Play,Pause,RotateCcw,ZoomIn,ZoomOut,Download,LoaderCircle,Radio,WifiOff,Expand,Minimize2,Star,ChevronDown,Share2,Check,Info,X,MapPin,TriangleAlert} from 'lucide-react';
+import {Camera as CameraIcon,Maximize,Minimize,Play,Pause,RotateCcw,ZoomIn,ZoomOut,Download,LoaderCircle,Radio,WifiOff,Expand,Minimize2,Star,ChevronDown,MoreHorizontal,Share2,Check,Info,X,MapPin,TriangleAlert} from 'lucide-react';
 import {DropdownMenu,Collapsible} from 'radix-ui';
 import {Input} from '@/components/ui/input';
 import {positionLabel} from '@/lib/presentation';
@@ -155,7 +155,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
       <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={presentation==='focus'} onClick={()=>{if(nativeFull)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{nativeFull?'Keluar':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
       <Button variant="ghost" size="icon" className={`player-favorite ${favorite?'is-favorite':''}`} aria-label={favorite?'Hapus kamera dari favorit':'Simpan kamera ke favorit'} aria-pressed={favorite} title={favorite?'Hapus dari favorit':'Simpan ke favorit'} onClick={onToggleFavorite}><Star size={17} fill={favorite?'currentColor':'none'}/></Button>
       <DropdownMenu.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
-        <DropdownMenu.Trigger asChild><Button ref={moreTrigger} variant="ghost" className="camera-more-trigger" onPointerDown={()=>setMenuKeyboard(false)} onKeyDown={()=>setMenuKeyboard(true)}>Lainnya<ChevronDown size={14}/></Button></DropdownMenu.Trigger>
+        <DropdownMenu.Trigger asChild><Button ref={moreTrigger} variant="ghost" className="camera-more-trigger" aria-label="Opsi kamera lainnya" onPointerDown={()=>setMenuKeyboard(false)} onKeyDown={()=>setMenuKeyboard(true)}><span>Lainnya</span><ChevronDown className="camera-more-chevron" size={14}/><MoreHorizontal className="camera-more-icon" size={20}/></Button></DropdownMenu.Trigger>
         <DropdownMenu.Portal container={nativeFull?playerRoot.current:undefined}><DropdownMenu.Content className="explorer-menu-content" data-keyboard={menuKeyboard||undefined} align="end" sideOffset={7} collisionPadding={12}>
           <DropdownMenu.Item className="explorer-menu-item" onSelect={()=>void share()}>{copied?<Check size={16}/>:<Share2 size={16}/>}Bagikan tautan</DropdownMenu.Item>
           <DropdownMenu.Item className="explorer-menu-item" disabled={saving||!isConnected} onSelect={()=>void save()}>{saving?<LoaderCircle size={16} className="spin"/>:<Download size={16}/>}Unduh foto terkini</DropdownMenu.Item>
@@ -166,6 +166,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         </DropdownMenu.Content></DropdownMenu.Portal>
       </DropdownMenu.Root>
     </div>
+    <div className="camera-secondary-content" tabIndex={full||infoOpen?0:-1} role="region" aria-label="Pengaturan dan informasi kamera">
     <div className="focus-tools" hidden={!full}>
       <div><span>Zoom gambar</span><Button variant="ghost" size="icon" aria-label="Perkecil gambar" disabled={zoom<=1} onClick={()=>adjust(zoom-.25)}><ZoomOut size={16}/></Button><Button variant="ghost" className="zoom-value" aria-label="Reset zoom gambar ke 100 persen" onClick={()=>adjust(1)}>{Math.round(zoom*100)}%</Button><Button variant="ghost" size="icon" aria-label="Perbesar gambar" disabled={zoom>=3||!isConnected} onClick={()=>adjust(zoom+.25)}><ZoomIn size={16}/></Button></div>
       <Button variant="ghost" className="native-fullscreen-action" onClick={()=>void fullscreen()}>{nativeFull?<Minimize size={16}/>:<Maximize size={16}/>}<span>{nativeFull?'Keluar layar penuh':'Layar penuh'}</span><kbd>F</kbd></Button>
@@ -177,5 +178,6 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     {shareFallback&&<div className="share-fallback"><label htmlFor={`share-${camera.id}`}>Salin tautan kamera</label><div><Input ref={shareInput} id={`share-${camera.id}`} readOnly value={shareFallback} onFocus={event=>event.target.select()}/><Button variant="ghost" size="icon" aria-label="Tutup tautan kamera" onClick={()=>{setShareFallback('');moreTrigger.current?.focus();}}><X size={15}/></Button></div></div>}
     <p className="player-action-feedback" role="status" aria-live="polite">{feedback}</p>
     {saveError&&<p className="download-error" role="status">{saveError}</p>}
+    </div>
   </div>;
 }

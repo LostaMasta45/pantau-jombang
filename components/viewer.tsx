@@ -106,10 +106,12 @@ export function Viewer({cameras}:{cameras:Camera[]}){
             <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
               <DialogTrigger asChild><Button variant="outline" className="mobile-filter-trigger" aria-label={`Filter kamera${category!=='Semua'?`, kategori ${category}`:''}`}><SlidersHorizontal size={19}/><span>Filter</span>{category!=='Semua'&&<span className="filter-active-dot" aria-hidden="true"/>}</Button></DialogTrigger>
               <DialogContent className="explorer-mobile-dialog mobile-filter-dialog" closeLabel="Tutup filter kamera">
-                <span className="dialog-sheet-mark" aria-hidden="true"/><p className="eyebrow">SESUAIKAN PANDANGANMU</p><DialogTitle>Filter kamera</DialogTitle><DialogDescription>Pilih kategori lokasi. Hasil langsung mengikuti pilihanmu.</DialogDescription>
+                <div className="explorer-dialog-header"><span className="dialog-sheet-mark" aria-hidden="true"/><p className="eyebrow">SESUAIKAN PANDANGANMU</p><DialogTitle>Filter kamera</DialogTitle><DialogDescription>Pilih kategori lokasi. Hasil langsung mengikuti pilihanmu.</DialogDescription></div>
+                <div className="explorer-dialog-body">
                 <fieldset className="mobile-filter-options"><legend>Kategori lokasi</legend>{CATEGORIES.map(value=><label key={value} className="mobile-category-option" data-selected={category===value}><input type="radio" name="mobile-camera-category" value={value} checked={category===value} onChange={()=>setCategory(value)}/><span>{value==='Semua'?'Semua kategori':value}</span>{category===value&&<Check size={17} aria-hidden="true"/>}</label>)}</fieldset>
                 <div className="mobile-filter-summary" role="status" aria-live="polite">{filtered.length} kamera cocok dengan pencarian dan filter.</div>
-                <div className="mobile-filter-actions"><Button variant="outline" onClick={resetFilters}>Reset</Button><DialogClose asChild><Button>Selesai<Check size={17}/></Button></DialogClose></div>
+                </div>
+                <div className="explorer-dialog-footer mobile-filter-actions"><Button variant="outline" onClick={resetFilters}>Reset</Button><DialogClose asChild><Button>Selesai<Check size={17}/></Button></DialogClose></div>
               </DialogContent>
             </Dialog>
           </div>
@@ -144,8 +146,9 @@ export function Viewer({cameras}:{cameras:Camera[]}){
             </article>)}</div>{!filtered.length&&empty}
           </div>}
           {!selected&&view==='map'&&(filtered.length?<div className="map-start-hint"><span><CameraIcon size={19}/></span><div><strong>Sudut mana yang ingin kamu lihat?</strong><p>Pilih titik di peta atau cari kamera di daftar.</p></div></div>:<div className="map-empty-state">{empty}</div>)}
-          {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance}>
-            <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}</p><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
+          {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} heading={
+            <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.id).padStart(2,'0')}</span></p><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
+          }>
             <CameraPlayer key={selected.id} camera={selected} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)}/>
           </CameraDetailPanel>}
         </section>
@@ -155,8 +158,8 @@ export function Viewer({cameras}:{cameras:Camera[]}){
         <div className="footer-bar"><span>Sumber CCTV: <strong>Dinas Kominfo Kabupaten Jombang</strong><span className="footer-independent"> · Penampil independen</span></span><Collapsible.Trigger asChild><button type="button" className="footer-info"><Info size={13}/>Tentang data<ChevronDown size={13}/></button></Collapsible.Trigger></div>
       </Collapsible.Root>
       <div className={`explorer-notice ${notice?'is-visible':''}`} role="status" aria-live="polite">{notice&&<><Check size={15}/>{notice}</>}</div>
-      <MobileNav variant="explorer" active={infoOpen?'info':onlyFavorites?'favorites':view} onChange={tab=>{if(tab==='info')setInfoOpen(true);else changeView(tab==='map'?'map':'list',tab==='favorites');}}/>
-      <Dialog open={infoOpen} onOpenChange={setInfoOpen}><DialogContent className="data-dialog explorer-mobile-dialog" closeLabel="Tutup informasi kamera dan peta"><span className="dialog-sheet-mark" aria-hidden="true"/><DialogTitle>Tentang kamera dan peta</DialogTitle><DialogDescription>Pantau Jombang adalah penampil independen untuk CCTV publik Jombang.</DialogDescription><DataNotes total={cameras.length} mapped={mapped}/></DialogContent></Dialog>
+      <MobileNav active={infoOpen?'info':onlyFavorites?'favorites':view} onChange={tab=>{if(tab==='info')setInfoOpen(true);else changeView(tab==='map'?'map':'list',tab==='favorites');}}/>
+      <Dialog open={infoOpen} onOpenChange={setInfoOpen}><DialogContent className="data-dialog explorer-mobile-dialog" closeLabel="Tutup informasi kamera dan peta"><div className="explorer-dialog-header"><span className="dialog-sheet-mark" aria-hidden="true"/><DialogTitle>Tentang kamera dan peta</DialogTitle><DialogDescription>Pantau Jombang adalah penampil independen untuk CCTV publik Jombang.</DialogDescription></div><div className="explorer-dialog-body"><DataNotes total={cameras.length} mapped={mapped}/></div><div className="explorer-dialog-footer"><DialogClose asChild><Button className="dialog-done">Mengerti<Check size={17}/></Button></DialogClose></div></DialogContent></Dialog>
     </div>
   </ExplorerTooltip.Provider>;
 }

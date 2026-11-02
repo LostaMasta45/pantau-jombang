@@ -7,8 +7,8 @@ type Presentation='compact'|'focus';
 type Drag={id:number;start:number;distance:number;top:number};
 
 // Presentation changes resize this host; they never reparent or remount its player.
-export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,children}:{
-  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;children:ReactNode;
+export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,heading,children}:{
+  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;heading:ReactNode;children:ReactNode;
 }){
   const panel=useRef<HTMLElement>(null);
   const animation=useRef<{stop:()=>void}|null>(null);
@@ -82,12 +82,12 @@ export function CameraDetailPanel({cameraId,label,presentation,onPresentationCha
   };
 
   return <section ref={panel} className="camera-detail" data-presentation={presentation} aria-label={label}>
-    <span className="detail-sheet-tail" aria-hidden="true"/>
     <button type="button" className="detail-sheet-grip" aria-label={presentation==='focus'?'Kecilkan panel kamera':'Perbesar panel kamera'} aria-expanded={presentation==='focus'}
       onPointerDown={start} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}
       onKeyDown={()=>{dragged.current=false;}} onClick={()=>{if(dragged.current){dragged.current=false;return;}onPresentationChange(presentation==='focus'?'compact':'focus');}}>
       <span aria-hidden="true"/><span className="sheet-grip-label">{presentation==='focus'?'Geser untuk kecilkan':'Geser untuk perbesar'}</span>
     </button>
+    {heading}
     <div className="detail-sheet-body">{children}</div>
   </section>;
 }
