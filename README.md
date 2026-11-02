@@ -1,5 +1,13 @@
 # Pantau Jombang
 
+Latest local continuation: the `/pantau` mobile explorer now has persistent search above the map/list, a bottom filter dialog, labeled archive thumbnails, a compact five-action dock and locally hosted Plus Jakarta Sans. Camera details have compact/focus positions, a draggable handle and Perbesar/Kecilkan buttons. The existing desktop workspace remains at widths of 900px and above. CCTV attribution is plain footer text; loading, paused, unavailable and empty states have explanations and recovery actions.
+
+Light/dark themes are available from the moon/sun button in the homepage and explorer headers. The initial theme follows the operating system; an explicit choice is stored in this browser and synchronized across tabs. The current shared dark palette uses `#07120F` background, `#0D1C17` surfaces, mint `#86C8A4`, muted surface `#14271F` and border `#294237`. Explorer dark mode filters the OSM base tiles; camera images retain their original colors. Earlier theme measurements describe the preceding palette.
+
+The homepage uses the owner's transparent Ringin Contong PNG, continuous ornaments and the **Jombang, lebih dekat.** headline. Phone layouts retain the sticky app bar, safe-area spacing, touch controls and bottom dock. This is a responsive web interface. Open `http://127.0.0.1:3012/` with the development server running.
+
+The previous mobile focus limit used the same maximum height as compact mode. A targeted Chrome check at 390 × 844 confirmed the correction: compact 354px, focus 574px, compact again 354px. Perbesar/Kecilkan and handle-button cycles kept the same player/media/source with zero new playback requests; the camera stayed connected. Physical touch dragging, other sizes and the new filter dialog were not browser-tested. No build, lint, typecheck or test suite was run. Changes remain local. See `DESIGN_NOTES.md` and `VERIFICATION.md` for scope and historical results.
+
 Independent public CCTV map for Jombang. A standalone Next.js / React / TypeScript application with Leaflet, marker clustering, Tailwind, shadcn/ui (MIT) and Lucide (ISC).
 
 ## Run
@@ -13,26 +21,29 @@ Open http://127.0.0.1:3012. This project has its own dependencies, package lock 
 
 ## Experience
 
+- Separate editorial homepage at `/`; explorer at `/pantau`, searchable list at `/pantau?view=list`, and browser-local favorites at `/pantau?view=list&favorites=1`. Old homepage camera/query links redirect to the explorer.
+- Native-feeling mobile web layout with a curved bottom dock, safe-area spacing, accessible controls and reduced-motion support.
 - Map, searchable list, category filters, a dated snapshot gallery and browser-local favorites.
 - Camera selections, category, list/map mode and search are shareable through the URL. Favorites remain on the current browser.
 - 76 unique cameras: 61 have one source coordinate, 2 have conflicting coordinates and 13 have none. Conflicting/missing positions remain selectable in the list without an invented marker.
 - Map markers cluster; colocated cameras can be separated at high zoom. Locations imported from the official catalog remain explicitly unverified in the field.
-- Camera detail panel: original aspect ratio, fullscreen and F shortcut, fullscreen dialog fallback, zoom/pan, image download, pause and data-saving mode.
+- Camera detail popup is LIVE ONLY: connecting, paused or unavailable states never render an archive image. Includes Perbesar/Kecilkan focus mode, native fullscreen/F shortcut with focus-mode fallback, zoom/pan, live-photo download, sharing, pause and data-saving mode.
 - One live image per viewer. Playback is removed when the tab is hidden, paused or the selected camera changes. Fullscreen does not create an additional player.
 - 63 bundled WebP audit snapshots. They are historical documentation from **2 November 2026**, always labeled **snapshot / not live**, with capture time and source attribution. No placeholder error image is presented as a camera scene.
 
 ## Playback architecture and Vercel
 
-Vercel hosts the UI, catalog and short API operations. Live MJPEG is loaded directly by the browser from the official public source when available; Vercel is not used as a permanent video relay.
+Vercel hosts the UI, catalog and short API operations. Live MJPEG loads directly from the official public source when the browser permits it. Otherwise the browser uses a same-origin, bounded MJPEG relay. Each relay request has a 17-second total deadline and 48 MB byte ceiling, and the viewer renews its connection after 13 seconds. Only one camera plays per viewer. This is a pilot relay, not a durable recording/media service; bandwidth and function use grow with active viewing time.
 
 - `GET /api/cameras`: catalog, coordinate confidence, audit metadata and counts; no access tokens.
 - `POST /api/playback`: validates an allowlisted numeric camera ID, obtains the official public frontend session, checks a bounded JPEG snapshot, and returns an HTTPS MJPEG descriptor (`kind`, `src`, `expiresAt`, `checkedAt`). Only the public read-only token may appear in a browser image URL. Private camera/RTSP credentials are never supported by this endpoint.
-- `GET /api/stream/:id?mode=single`: bounded JPEG download; known placeholder error frames are rejected. Continuous requests to the old proxy return 410.
+- `GET /api/live/:id?fps=5|10`: allowlisted, bounded MJPEG compatibility relay. Its first JPEG is checked before the response is exposed as live; known black/error frames are rejected. Cancellation closes the upstream connection and reads respect backpressure.
+- `GET /api/stream/:id?mode=single`: bounded current JPEG download and final compatibility fallback. If both MJPEG paths fail, sequential current JPEGs refresh 2 seconds after each response (4 seconds in saving mode), explicitly labeled Live foto. Continuous requests to the old snapshot endpoint return 410.
 - Short Node functions use a 20-second deployment limit, bounded reads and cancellation. Token caching is best effort per instance; it is not a distributed video relay or durable state.
 
-At audit, the source certificate for `*.jombangkab.go.id` expired on **22 October 2026**. Standard development and production verify TLS. When validation or source playback fails, the map/gallery stay usable and the camera shows its dated audit snapshot (or a clear no-snapshot state), without claiming to be live.
+The source certificate for `*.jombangkab.go.id` expired on **22 October 2026**. `lib/source-tls.ts` performs hostname and CA verification and allows only that exact observed leaf fingerprint, only for CERT_HAS_EXPIRED, until **2 December 2026 UTC**. No HTTP request/token is sent before the peer check finishes. Different fingerprints, hostnames, verification errors and expiry of that grace period are rejected. Renewed CA-valid certificates work normally. There is no global TLS exception or environment flag that disables validation. Camera popups show only received live images, or an explicit connecting/paused/unavailable state; archive images remain gallery covers only.
 
-`start-local.ps1 -DiagnosticTls` exists only for local diagnosis. It is refused outside development; never configure its environment flag on Vercel. Do not publish private camera credentials. Future RTSP integration belongs behind a separate MediaMTX / WebRTC service; the frontend can remain on Vercel.
+Run `start-local.ps1` for local development. The old DiagnosticTls switch/environment override was removed. When the grace period ends, source certificate renewal (or a separately reviewed replacement trust decision) is required. Private camera credentials are not supported. Future larger-scale relaying belongs on a separate MediaMTX / WebRTC service.
 
 ## Maps and data
 
@@ -46,6 +57,11 @@ Sources: [official v1](https://cctv.jombangkab.go.id/v1/), [official v2](https:/
 
 Use the dedicated Vercel project `pantau-jombang`, Node 22, `npm ci`, and the standard Next.js build. The source repository is private; the portfolio application is public. Noindex remains enabled for this pilot. `.env*`, `.vercel/`, `.local/`, dependencies and generated build files are ignored in Git. An optional `NEXT_PUBLIC_SITE_URL` configures canonical metadata; otherwise the deployment URL is used.
 
-Security: no arbitrary upstream URLs, no server-to-camera writes, no privileged credentials, no database or login, no recording, and no private-network camera access. Browser favorites are non-sensitive local preferences. Production rollout must keep TLS verification enabled.
+Security: no arbitrary upstream URLs, no server-to-camera writes, no privileged credentials, no database or login, no recording, and no private-network camera access. Browser favorites are non-sensitive local preferences. Production rollout must preserve hostname/certificate verification and the bounded source pin policy. Noindex remains enabled for the pilot.
 
 See `VERIFICATION.md` for actual checks and limitations. Do not interpret historical audit health as current online status.
+
+The homepage and mobile dock use the existing shadcn/Radix foundation and original CSS motion, with no additional runtime dependencies. See `DESIGN_NOTES.md` for the inspected free/reference components and the credited landmark photograph. Current work is local-only until the owner requests publication.
+
+
+The homepage hero uses the owner-provided Ringin Contong aerial video, optimized to a silent 480?856/24fps H.264 MP4 with faststart and a small WebP poster. It includes CSS perspective tilt and optional cursor/timeline seeking. Video loads on viewport visibility/idle; reduced-motion and Save-Data start with the poster. The original source video remains local and ignored; derived web assets are in `public/media/`. Lighthouse numbers from the preceding photograph-only homepage do not measure this revision.

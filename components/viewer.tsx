@@ -1,78 +1,162 @@
-'use client';
+﻿'use client';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
-import {Camera as CameraIcon,ArrowUpRight,Search,Star,MapPin,Map,LayoutGrid,ArrowRight,ChevronRight,Share2,Check,X,Info,Compass,Clock3,TriangleAlert,LocateFixed,Maximize} from 'lucide-react';
+import {Collapsible} from 'radix-ui';
+import {Camera as CameraIcon,Search,Star,MapPin,Map,LayoutGrid,ChevronRight,ChevronDown,X,Info,Compass,ArrowRight,Check,SlidersHorizontal,ArrowUpRight} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
-import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {Dialog,DialogTrigger,DialogClose,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {CategorySelect,ExplorerTip,ExplorerTooltip} from '@/components/ui/explorer-controls';
 import {CameraPlayer} from '@/components/camera-player';
-import {auditTime,positionLabel,SOURCE_URL} from '@/lib/presentation';
+import {CameraDetailPanel} from '@/components/camera-detail-panel';
+import {MobileNav} from '@/components/mobile-nav';
+import {ThemeToggle} from '@/components/theme-toggle';
+import {auditTime} from '@/lib/presentation';
 import type {Camera} from '@/lib/catalog';
 
-const MapView=dynamic(()=>import('@/components/camera-map'),{ssr:false,loading:()=> <div className="map-loading"><Compass size={30}/><strong>Menyiapkan peta Jombang</strong><span>Daftar kamera sudah bisa dijelajahi.</span></div>});
+const MapView=dynamic(()=>import('@/components/camera-map'),{ssr:false,loading:()=> <div className="map-loading"><span className="map-loading-orbit"><Compass size={28}/></span><strong>Menyiapkan peta Jombang</strong><span>Kamu sudah bisa memilih kamera dari daftar.</span></div>});
 const CATEGORIES=['Semua','Area Publik','Persimpangan','Perbatasan','Jalan Perkotaan'];
 const FAVORITES_KEY='pantau-jombang:favorites:v1';
 
+function CameraSearch({query,onChange,className=''}:{query:string;onChange:(value:string)=>void;className?:string}){
+  const input=useRef<HTMLInputElement>(null);
+  return <div className={`search-wrap ${className}`}><Search size={18} aria-hidden="true"/><Input ref={input} type="search" enterKeyHint="search" autoComplete="off" value={query} maxLength={120} onChange={event=>onChange(event.target.value)} placeholder="Cari lokasi atau nomor kamera" aria-label="Cari lokasi atau nomor kamera"/>{query&&<Button variant="ghost" size="icon" aria-label="Hapus pencarian" onClick={()=>{onChange('');input.current?.focus();}}><X size={17}/></Button>}</div>;
+}
+
+function DataNotes({total,mapped}:{total:number;mapped:number}){
+  return <div className="explorer-data-notes"><strong>Tentang kamera dan peta</strong><p>{total} kamera publik · {mapped} titik peta · {total-mapped} kamera tanpa titik pasti.</p><p>Koordinat mengikuti katalog dan belum seluruhnya diverifikasi di lapangan. Titik yang belum tersedia atau berkonflik tidak ditebak.</p><p>Foto sampul adalah arsip audit 2 November 2026, bukan kondisi saat ini. Tayangan dan kualitas koneksi mengikuti ketersediaan kamera.</p></div>;
+}
+
 export function Viewer({cameras}:{cameras:Camera[]}){
-  const [selectedId,setSelectedId]=useState<number|null>(null);const [view,setView]=useState<'map'|'list'>('map');
-  const [query,setQuery]=useState('');const deferredQuery=useDeferredValue(query);const [category,setCategory]=useState('Semua');
-  const [favorites,setFavorites]=useState<number[]>([]);const [onlyFavorites,setOnlyFavorites]=useState(false);const [ready,setReady]=useState(false);
-  const [infoOpen,setInfoOpen]=useState(false);const [copied,setCopied]=useState(false);const [shareFallback,setShareFallback]=useState('');
-  const [hasViewedMap,setHasViewedMap]=useState(false);
-  const selected=cameras.find(c=>c.id===selectedId)||null;const featured=cameras.find(c=>c.id===96)!;
-  const detailHeading=useRef<HTMLHeadingElement>(null);const returnFocus=useRef<HTMLElement|null>(null);const homeButton=useRef<HTMLButtonElement>(null);
-  const filtered=useMemo(()=>cameras.filter(c=>(category==='Semua'||c.category===category)&&(!onlyFavorites||favorites.includes(c.id))&&(`${c.name} ${c.aliases.join(' ')} ${c.id}`.toLocaleLowerCase('id').includes(deferredQuery.toLocaleLowerCase('id')))),[cameras,category,onlyFavorites,favorites,deferredQuery]);
-  const mapped=cameras.filter(c=>c.position).length;
+  const [selectedId,setSelectedId]=useState<number|null>(null);
+  const [view,setView]=useState<'map'|'list'>('map');
+  const [presentation,setPresentation]=useState<'compact'|'focus'>('compact');
+  const [query,setQuery]=useState('');const deferredQuery=useDeferredValue(query);
+  const [category,setCategory]=useState('Semua');
+  const [favorites,setFavorites]=useState<number[]>([]);const [onlyFavorites,setOnlyFavorites]=useState(false);
+  const [ready,setReady]=useState(false);const [infoOpen,setInfoOpen]=useState(false);const [dataOpen,setDataOpen]=useState(false);
+  const [filterOpen,setFilterOpen]=useState(false);
+  const [hasViewedMap,setHasViewedMap]=useState(false);const [notice,setNotice]=useState('');const [entrance,setEntrance]=useState(false);
+  const explorer=useRef<HTMLDivElement>(null);const detailHeading=useRef<HTMLHeadingElement>(null);const cameraList=useRef<HTMLDivElement>(null);const returnFocus=useRef<HTMLElement|null>(null);const homeButton=useRef<HTMLButtonElement>(null);
+  const lastPointer=useRef(false);
+  const selected=cameras.find(camera=>camera.id===selectedId)||null;
+  const mapped=useMemo(()=>cameras.filter(camera=>camera.position).length,[cameras]);
+  const filtered=useMemo(()=>cameras.filter(camera=>(category==='Semua'||camera.category===category)&&(!onlyFavorites||favorites.includes(camera.id))&&`${camera.name} ${camera.aliases.join(' ')} ${camera.id}`.toLocaleLowerCase('id').includes(deferredQuery.toLocaleLowerCase('id'))),[cameras,category,onlyFavorites,favorites,deferredQuery]);
+
+  useEffect(()=>{
+    const mobile=window.matchMedia('(max-width:899px)');const viewport=window.visualViewport;
+    const update=()=>{
+      const element=explorer.current;if(!element)return;
+      if(!mobile.matches){element.style.removeProperty('--explorer-viewport-height');setFilterOpen(false);return;}
+      // A virtual keyboard can shrink VisualViewport without changing 100dvh.
+      // Preserve the browser's own magnification/panning when the user zooms.
+      if(viewport&&viewport.scale===1)element.style.setProperty('--explorer-viewport-height',`${Math.round(viewport.height)}px`);
+    };
+    update();viewport?.addEventListener('resize',update);window.addEventListener('resize',update);mobile.addEventListener('change',update);
+    return()=>{viewport?.removeEventListener('resize',update);window.removeEventListener('resize',update);mobile.removeEventListener('change',update);};
+  },[]);
   useEffect(()=>{if(ready&&view==='map')setHasViewedMap(true);},[ready,view]);
   useEffect(()=>{
-    function readLocation(){const params=new URLSearchParams(window.location.search);const id=Number(params.get('camera'));setSelectedId(cameras.some(c=>c.id===id)?id:null);setCategory(CATEGORIES.includes(params.get('category')||'')?params.get('category')!:'Semua');setView(params.get('view')==='list'?'list':'map');setQuery((params.get('q')||'').slice(0,120));}
+    function readLocation(){
+      const params=new URLSearchParams(window.location.search);const id=Number(params.get('camera'));
+      setSelectedId(cameras.some(camera=>camera.id===id)?id:null);
+      setCategory(CATEGORIES.includes(params.get('category')||'')?params.get('category')!:'Semua');
+      setView(params.get('view')==='list'?'list':'map');setOnlyFavorites(params.get('favorites')==='1');setQuery((params.get('q')||'').slice(0,120));
+    }
     readLocation();
-    try{const saved=JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]');if(Array.isArray(saved))setFavorites(saved.filter(id=>Number.isInteger(id)&&cameras.some(c=>c.id===id)));}catch{}
+    try{const saved=JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]');if(Array.isArray(saved))setFavorites(saved.filter(id=>Number.isInteger(id)&&cameras.some(camera=>camera.id===id)));}catch{/* Collection remains usable in memory. */}
     setReady(true);window.addEventListener('popstate',readLocation);return()=>window.removeEventListener('popstate',readLocation);
   },[cameras]);
   useEffect(()=>{if(!ready)return;try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(favorites));}catch{}},[favorites,ready]);
-  useEffect(()=>{if(!ready)return;const url=new URL(window.location.href);url.search='';if(selectedId)url.searchParams.set('camera',String(selectedId));if(category!=='Semua')url.searchParams.set('category',category);if(view==='list')url.searchParams.set('view','list');if(query)url.searchParams.set('q',query);window.history.replaceState(null,'',url.pathname+url.search);},[selectedId,category,view,query,ready]);
-  useEffect(()=>{setCopied(false);setShareFallback('');if(selectedId)detailHeading.current?.focus({preventScroll:true});},[selectedId]);
-  useEffect(()=>{if(!copied)return;const timer=setTimeout(()=>setCopied(false),2500);return()=>clearTimeout(timer);},[copied]);
-  const closePanel=useCallback(()=>{setSelectedId(null);requestAnimationFrame(()=>{const target=returnFocus.current;if(target?.isConnected&&target.getBoundingClientRect().width)target.focus({preventScroll:true});else homeButton.current?.focus();});},[]);
-  const select=useCallback((camera:Camera)=>{returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelectedId(camera.id);},[]);
-  const toggleFavorite=(id:number)=>setFavorites(items=>items.includes(id)?items.filter(v=>v!==id):[...items,id]);
+  useEffect(()=>{
+    if(!ready)return;const url=new URL(window.location.href);url.search='';
+    if(selectedId)url.searchParams.set('camera',String(selectedId));if(category!=='Semua')url.searchParams.set('category',category);
+    if(view==='list')url.searchParams.set('view','list');if(onlyFavorites)url.searchParams.set('favorites','1');if(query)url.searchParams.set('q',query);
+    window.history.replaceState(null,'',url.pathname+url.search);
+  },[selectedId,category,view,query,onlyFavorites,ready]);
+  useEffect(()=>{if(selectedId){detailHeading.current?.focus({preventScroll:true});cameraList.current?.querySelector('.camera-row.active')?.scrollIntoView({block:'nearest',behavior:'auto'});}},[selectedId]);
+  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2600);return()=>clearTimeout(timer);},[notice]);
+  const closePanel=useCallback(()=>{
+    setSelectedId(null);setPresentation('compact');
+    requestAnimationFrame(()=>{const target=returnFocus.current;if(target?.isConnected&&target.getBoundingClientRect().width)target.focus({preventScroll:true});else if(homeButton.current?.getBoundingClientRect().width)homeButton.current.focus();else explorer.current?.querySelector<HTMLElement>('.dock-map')?.focus({preventScroll:true});});
+  },[]);
+  const select=useCallback((camera:Camera)=>{returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setEntrance(lastPointer.current);setPresentation('compact');setSelectedId(camera.id);},[]);
+  function toggleFavorite(id:number){const exists=favorites.includes(id);setFavorites(items=>items.includes(id)?items.filter(value=>value!==id):[...items,id]);setNotice(exists?'Kamera dihapus dari favorit':'Kamera disimpan ke favorit');}
   function changeView(next:'map'|'list',favorite=false){setView(next);setOnlyFavorites(favorite);}
-  async function share(){const value=window.location.href;try{await navigator.clipboard.writeText(value);setCopied(true);}catch{setShareFallback(value);}}
-  return <div className="explorer-app" data-view={view} data-panel={selected?'open':'closed'}>
-    <a href="#camera-list" className="skip-link">Langsung ke daftar kamera</a>
-    <header className="app-header"><a className="brand" href="/" aria-label="Pantau Jombang, beranda"><span className="brand-icon"><CameraIcon size={22}/></span><span>Pantau <strong>Jombang<span>.</span></strong></span><span className="brand-label">CCTV PUBLIK</span></a>
-      <nav className="view-switch" aria-label="Tampilan kamera"><Button ref={homeButton} variant="ghost" aria-pressed={view==='map'&&!onlyFavorites} className={view==='map'&&!onlyFavorites?'active':''} onClick={()=>changeView('map')}><Map size={16}/>Peta</Button><Button variant="ghost" aria-pressed={view==='list'&&!onlyFavorites} className={view==='list'&&!onlyFavorites?'active':''} onClick={()=>changeView('list')}><LayoutGrid size={16}/>Daftar</Button><Button variant="ghost" aria-pressed={onlyFavorites} className={onlyFavorites?'active':''} onClick={()=>changeView('list',true)}><Star size={16}/>Favorit<span className="favorite-count">{favorites.length}</span></Button></nav>
-      <div className="header-actions"><Button variant="ghost" className="data-info-trigger" aria-label="Tentang data kamera dan peta" onClick={()=>setInfoOpen(true)}><Info size={16}/><span>Tentang data</span></Button><a className="official-link" href={SOURCE_URL} target="_blank" rel="noreferrer">Sumber resmi<ArrowUpRight size={15}/></a></div>
-    </header>
-    <main className="explorer-workspace">
-      <aside className="explorer-sidebar" aria-label="Daftar lokasi kamera">
-        <div className="sidebar-intro"><p className="eyebrow">JELAJAHI SUDUT KOTA</p><h1>Jombang, lebih dekat.</h1><p>Temukan kamera di tempat yang ingin kamu lihat.</p></div>
-        <div className="search-wrap"><Search size={17}/><Input value={query} maxLength={120} onChange={e=>setQuery(e.target.value)} placeholder="Cari lokasi atau nomor kamera" aria-label="Cari lokasi atau nomor kamera"/>{query&&<Button variant="ghost" size="icon" aria-label="Hapus pencarian" onClick={()=>setQuery('')}><X size={15}/></Button>}</div>
-        <div className="category-filters" aria-label="Kategori kamera">{CATEGORIES.map(value=><Button key={value} variant="outline" aria-pressed={category===value} className={category===value?'filter-active':''} onClick={()=>setCategory(value)}>{value}</Button>)}</div>
-        <div className="list-summary"><span>{filtered.length} kamera{onlyFavorites?' favorit':''}</span><span>{filtered.filter(c=>c.position).length} pada peta</span></div>
-        <div className="camera-list" id="camera-list" tabIndex={-1}>{filtered.map(camera=><div className={`camera-row ${selectedId===camera.id?'active':''}`} key={camera.id}><Button variant="ghost" className="camera-option" aria-pressed={selectedId===camera.id} onClick={()=>select(camera)}><span className={`camera-tile ${camera.id===96?'hd-tile':''}`}><CameraIcon size={18}/>{camera.id===96&&<small>HD</small>}</span><span className="camera-name"><strong>{camera.name}</strong><span>{camera.category}</span>{!camera.position&&<span className="position-hint">{camera.positionStatus==='conflict'?'Titik perlu dikonfirmasi':'Belum ada titik peta'}</span>}</span><ChevronRight className="row-chevron" size={15}/></Button><Button variant="ghost" size="icon" className={`row-favorite ${favorites.includes(camera.id)?'is-favorite':''}`} aria-pressed={favorites.includes(camera.id)} aria-label={`${favorites.includes(camera.id)?'Hapus':'Simpan'} favorit ${camera.name}`} onClick={()=>toggleFavorite(camera.id)}><Star size={15} fill={favorites.includes(camera.id)?'currentColor':'none'}/></Button></div>)}
-          {!filtered.length&&<div className="empty-list"><Search size={25}/><strong>{onlyFavorites?'Belum ada favorit yang cocok':'Kamera belum ditemukan'}</strong><p>{onlyFavorites?'Simpan kamera dengan ikon bintang, atau coba kategori lain.':'Coba nama lokasi lain atau hapus filter pencarian.'}</p><Button variant="outline" onClick={()=>{setQuery('');setCategory('Semua');setOnlyFavorites(false);}}>Tampilkan semua kamera</Button></div>}
-        </div>
-        <div className="sidebar-foot"><div><span className="independent-dot"/>Penampil independen</div><Button variant="ghost" className="sidebar-data-note" onClick={()=>setInfoOpen(true)}><Info size={13}/>Lokasi dan kualitas mengikuti sumber</Button></div>
-      </aside>
-      <section className="explorer-content" aria-label={view==='map'?'Peta kamera Jombang':'Galeri kamera Jombang'}>
-        <div className="map-view">{hasViewedMap?<MapView cameras={filtered} selected={selected} onSelect={select}/>:null}</div>
-        <div className="gallery-view"><div className="gallery-heading"><p className="eyebrow">{onlyFavorites?'KOLEKSI PRIBADIMU':'KAMERA RUANG PUBLIK'}</p><h2>{onlyFavorites?'Sudut kota pilihanmu.':'Lihat Jombang dari dekat.'}</h2><p>Foto di katalog adalah snapshot audit bertanggal. Buka kamera untuk mencoba live.</p></div><div className="camera-grid">{filtered.map(camera=><article className={`gallery-card ${selectedId===camera.id?'selected':''}`} key={camera.id}><Button variant="ghost" className="gallery-select" onClick={()=>select(camera)} aria-label={`Buka kamera ${camera.name}`}><div className="gallery-photo">{camera.snapshot?<img src={camera.snapshot.url} alt={`Snapshot audit ${camera.name}`} width={camera.snapshot.width} height={camera.snapshot.height} loading="lazy"/>:<span className="gallery-empty"><CameraIcon size={28}/>Snapshot belum tersedia</span>}<span className="gallery-photo-label">SNAPSHOT AUDIT</span>{camera.resolution?.[0]===1920&&<span className="gallery-hd">1080p saat audit</span>}</div><div className="gallery-caption"><span>{camera.category}</span><h3>{camera.name}</h3><p>{camera.snapshot?auditTime(camera.snapshot.capturedAt):'Tidak ada pemandangan saat audit'}</p></div></Button><Button variant="outline" size="icon" className={`gallery-favorite ${favorites.includes(camera.id)?'is-favorite':''}`} aria-label={`${favorites.includes(camera.id)?'Hapus':'Simpan'} favorit ${camera.name}`} aria-pressed={favorites.includes(camera.id)} onClick={()=>toggleFavorite(camera.id)}><Star size={16} fill={favorites.includes(camera.id)?'currentColor':'none'}/></Button></article>)}</div>{!filtered.length&&<div className="gallery-no-results"><Search size={28}/><h3>Belum ada kamera di tampilan ini.</h3><p>Ubah pencarian atau simpan lokasi favorit dengan ikon bintang.</p></div>}</div>
-        {!selected&&view==='map'&&<article className="featured-camera"><div className="featured-top"><span className="eyebrow">SATU SUDUT UNTUK MEMULAI</span><span className="featured-quality">SUMBER 1080p</span></div><Button variant="ghost" className="featured-open" onClick={()=>select(featured)} aria-label="Buka kamera Perbatasan Mojoagung Barat"><div className="featured-image"><img src={featured.snapshot!.url} alt="Snapshot audit jalan Perbatasan Mojoagung Barat" width={featured.snapshot!.width} height={featured.snapshot!.height}/><span><Clock3 size={11}/>Snapshot audit · 2 Nov 2026</span></div><div className="featured-caption"><div><span>PERBATASAN</span><h2>Gerbang timur Jombang.</h2><p>Perbatasan Mojoagung (Barat)</p></div><span className="featured-arrow"><ArrowRight size={20}/></span></div></Button></article>}
-        {selected&&<section className="camera-detail" aria-label={`Detail kamera ${selected.name}`}>
-          <div className="detail-drag-handle" aria-hidden="true"/>
-          <div className="detail-heading"><div><p className="eyebrow">{selected.category.toUpperCase()}</p><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2></div><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={19}/></Button></div>
-          <div className="detail-quality"><span>{selected.resolution?`${selected.resolution[0]} × ${selected.resolution[1]} saat audit`:'Resolusi belum diketahui'}</span><span>Monitor {selected.id}</span></div>
-          <CameraPlayer key={selected.id} camera={selected}/>
-          <div className={`location-note ${!selected.position?'location-unresolved':''}`}>{selected.position?<MapPin size={16}/>:<TriangleAlert size={16}/>}<div><strong>{positionLabel(selected.positionStatus)}</strong><p>{selected.position?'Titik berasal dari katalog publik, belum diverifikasi di lapangan.':selected.positionStatus==='conflict'?'Sumber mencantumkan dua titik berbeda untuk kamera ini. Kamera tetap tersedia tanpa marker pasti.':'Kamera ini belum memiliki koordinat dalam katalog sumber. Tidak ditampilkan sebagai titik peta.'}</p></div></div>
-          <div className="detail-actions"><Button variant="outline" aria-pressed={favorites.includes(selected.id)} onClick={()=>toggleFavorite(selected.id)}><Star size={16} fill={favorites.includes(selected.id)?'currentColor':'none'}/>{favorites.includes(selected.id)?'Tersimpan':'Simpan favorit'}</Button><Button variant="outline" onClick={()=>void share()}>{copied?<Check size={16}/>:<Share2 size={16}/>} {copied?'Tautan disalin':'Bagikan'}</Button></div>
-          {shareFallback&&<div className="share-fallback"><label htmlFor="share-link">Salin tautan kamera</label><Input id="share-link" readOnly value={shareFallback} onFocus={e=>e.target.select()}/></div>}
-          <a href={SOURCE_URL} className="detail-source" target="_blank" rel="noreferrer">Sumber: Dinas Kominfo Kabupaten Jombang<ArrowUpRight size={13}/></a>
-        </section>}
-        <div className="map-credit"><span>JOMBANG, JAWA TIMUR</span><span>Ruang publik, lebih mudah dilihat.</span></div>
-      </section>
-    </main>
-    <Dialog open={infoOpen} onOpenChange={setInfoOpen}><DialogContent className="data-dialog"><DialogTitle>Tentang kamera dan peta</DialogTitle><DialogDescription>Pantau Jombang adalah penampil independen untuk menjelajahi CCTV publik Kabupaten Jombang.</DialogDescription><div className="data-stats"><div><strong>{cameras.length}</strong><span>kamera unik</span></div><div><strong>{mapped}</strong><span>titik sumber</span></div><div><strong>{cameras.length-mapped}</strong><span>perlu koordinat</span></div></div><p>Data digabung dari katalog v1 dan v2, lalu dideduplikasi berdasarkan monitor. Dua kamera memiliki konflik titik dan 13 belum memiliki koordinat. Titik tersebut tidak ditebak.</p><p>Foto audit diambil pada <strong>2 November 2026</strong> dan selalu diberi label snapshot. Foto itu bukan bukti kondisi saat ini. Kualitas live mengikuti sumber, termasuk batas resolusi dan FPS.</p><p>Jika koneksi HTTPS sumber tidak valid atau kamera tidak merespons, live tidak dipaksakan. Foto audit tetap tersedia untuk menjelajahi lokasinya.</p><a href={SOURCE_URL} target="_blank" rel="noreferrer" className="dialog-source">Kunjungi sumber resmi<ArrowUpRight size={14}/></a></DialogContent></Dialog>
-  </div>;
+  function resetFilters(){setQuery('');setCategory('Semua');}
+  const favoriteButton=(camera:Camera,className:string)=><ExplorerTip label={favorites.includes(camera.id)?'Hapus dari favorit':'Simpan ke favorit'}><Button variant="ghost" size="icon" className={`${className} ${favorites.includes(camera.id)?'is-favorite':''}`} aria-pressed={favorites.includes(camera.id)} aria-label={`${favorites.includes(camera.id)?'Hapus':'Simpan'} favorit ${camera.name}`} onClick={()=>toggleFavorite(camera.id)}><Star size={16} fill={favorites.includes(camera.id)?'currentColor':'none'}/></Button></ExplorerTip>;
+  const empty=<div className="explorer-empty"><span className="empty-symbol">{onlyFavorites&&!favorites.length?<Star size={27}/>:<Search size={27}/>}</span><h3>{onlyFavorites&&!favorites.length?'Kamera pilihanmu, di sini.':'Belum ada kamera yang cocok'}</h3><p>{onlyFavorites&&!favorites.length?'Simpan lokasi dengan tombol bintang agar mudah ditemukan kembali.':'Coba nama lokasi lain atau hapus filter yang sedang digunakan.'}</p><Button variant="outline" onClick={()=>{resetFilters();if(onlyFavorites&&!favorites.length)changeView('map');}}>{onlyFavorites&&!favorites.length?'Jelajahi kamera':'Hapus filter'}<ArrowRight size={15}/></Button></div>;
+
+  return <ExplorerTooltip.Provider delayDuration={450} skipDelayDuration={250}>
+    <div ref={explorer} className="explorer-app explorer-desktop-upgrade" data-view={view} data-panel={selected?'open':'closed'} data-presentation={presentation} data-keyboard={!lastPointer.current||undefined} onPointerDownCapture={()=>{lastPointer.current=true;}} onKeyDownCapture={()=>{lastPointer.current=false;}}>
+      <a href="#camera-list" className="skip-link" onClick={event=>{if(window.matchMedia('(max-width:899px)').matches){event.preventDefault();changeView('list');requestAnimationFrame(()=>cameraList.current?.focus());}}}>Langsung ke daftar kamera</a>
+      <header className="app-header">
+        <Link className="brand" href="/" aria-label="Pantau Jombang, beranda"><span className="brand-icon"><CameraIcon size={21}/></span><span>Pantau <strong>Jombang<span>.</span></strong></span><span className="brand-label">RUANG PUBLIK, LEBIH DEKAT</span></Link>
+        <nav className="view-switch" aria-label="Tampilan kamera">
+          <Button ref={homeButton} variant="ghost" aria-pressed={view==='map'&&!onlyFavorites} className={view==='map'&&!onlyFavorites?'active':''} onClick={()=>changeView('map')}><Map size={17}/>Peta</Button>
+          <Button variant="ghost" aria-pressed={view==='list'&&!onlyFavorites} className={view==='list'&&!onlyFavorites?'active':''} onClick={()=>changeView('list')}><LayoutGrid size={17}/>Daftar</Button>
+          <Button variant="ghost" aria-pressed={onlyFavorites} className={onlyFavorites?'active':''} onClick={()=>changeView('list',true)}><Star size={17}/>Favorit<span className="favorite-count">{favorites.length}</span></Button>
+        </nav>
+        <div className="header-actions"><span className="workspace-label"><span/>CCTV PUBLIK</span><ThemeToggle/></div>
+      </header>
+      <main className="explorer-workspace">
+        <section className="mobile-discovery" aria-label="Pencarian dan filter kamera">
+          <div className="mobile-search-row"><CameraSearch query={query} onChange={setQuery}/>
+            <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
+              <DialogTrigger asChild><Button variant="outline" className="mobile-filter-trigger" aria-label={`Filter kamera${category!=='Semua'?`, kategori ${category}`:''}`}><SlidersHorizontal size={19}/><span>Filter</span>{category!=='Semua'&&<span className="filter-active-dot" aria-hidden="true"/>}</Button></DialogTrigger>
+              <DialogContent className="explorer-mobile-dialog mobile-filter-dialog" closeLabel="Tutup filter kamera">
+                <span className="dialog-sheet-mark" aria-hidden="true"/><p className="eyebrow">SESUAIKAN PANDANGANMU</p><DialogTitle>Filter kamera</DialogTitle><DialogDescription>Pilih kategori lokasi. Hasil langsung mengikuti pilihanmu.</DialogDescription>
+                <fieldset className="mobile-filter-options"><legend>Kategori lokasi</legend>{CATEGORIES.map(value=><label key={value} className="mobile-category-option" data-selected={category===value}><input type="radio" name="mobile-camera-category" value={value} checked={category===value} onChange={()=>setCategory(value)}/><span>{value==='Semua'?'Semua kategori':value}</span>{category===value&&<Check size={17} aria-hidden="true"/>}</label>)}</fieldset>
+                <div className="mobile-filter-summary" role="status" aria-live="polite">{filtered.length} kamera cocok dengan pencarian dan filter.</div>
+                <div className="mobile-filter-actions"><Button variant="outline" onClick={resetFilters}>Reset</Button><DialogClose asChild><Button>Selesai<Check size={17}/></Button></DialogClose></div>
+              </DialogContent>
+            </Dialog>
+          </div>
+          <div className="mobile-search-summary"><span role="status" aria-live="polite">{filtered.length} kamera{onlyFavorites?' favorit':''}{category!=='Semua'?` · ${category}`:''}</span>{view==='map'?<button type="button" onClick={()=>changeView('list',onlyFavorites)}>Lihat daftar<ArrowUpRight size={14}/></button>:query||category!=='Semua'?<button type="button" onClick={resetFilters}>Reset filter<X size={13}/></button>:<span className="mobile-archive-note">Sampul adalah arsip</span>}</div>
+        </section>
+        <aside className="explorer-sidebar" aria-label="Daftar lokasi kamera">
+          <div className="sidebar-intro"><p className="eyebrow">PANTAU SEKITARMU</p><h1>{onlyFavorites?'Kamera favorit':'Kamera Jombang'}<span className="sidebar-total">{onlyFavorites?favorites.length:cameras.length}</span></h1><p>Pilih lokasi. Lihat suasananya.</p></div>
+          <CameraSearch query={query} onChange={setQuery} className="desktop-search-wrap"/>
+          <div className="desktop-category-filter"><CategorySelect value={category} onChange={setCategory} options={CATEGORIES}/></div>
+          <div className="list-summary"><span>{filtered.length} lokasi{onlyFavorites?' favorit':''}</span>{query||category!=='Semua'?<button type="button" className="reset-filters" onClick={resetFilters}>Reset filter<X size={12}/></button>:<span><MapPin size={12}/>{filtered.filter(camera=>camera.position).length} di peta</span>}</div>
+          <div className="camera-list" id="camera-list" ref={cameraList} tabIndex={-1}>
+            {filtered.map(camera=><div className={`camera-row ${selectedId===camera.id?'active':''}`} key={camera.id}>
+              <Button variant="ghost" className="camera-option" aria-pressed={selectedId===camera.id} onClick={()=>select(camera)}>
+                <span className="camera-row-thumbnail">{camera.snapshot?<img src={camera.snapshot.url} width={56} height={44} loading="lazy" decoding="async" alt="Foto arsip audit"/>:<CameraIcon size={20}/>}<span>{camera.snapshot?'ARSIP':'CCTV'}</span></span>
+                <span className="camera-tile"><CameraIcon size={18}/></span>
+                <span className="camera-name"><strong>{camera.name}</strong><span>{camera.category}</span>{!camera.position&&<span className="position-hint">{camera.positionStatus==='conflict'?'Titik perlu dikonfirmasi':'Belum ada titik peta'}</span>}</span><ChevronRight className="row-chevron" size={14}/>
+              </Button>{favoriteButton(camera,'row-favorite')}
+            </div>)}
+            {!filtered.length&&empty}
+          </div>
+          <div className="sidebar-foot"><Compass size={16}/><span>Jombang, Jawa Timur<small>Temukan sudut kota yang kamu cari.</small></span></div>
+        </aside>
+        <section className="explorer-content" aria-label={view==='map'?'Peta kamera Jombang':'Galeri kamera Jombang'}>
+          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}>{hasViewedMap?<MapView cameras={filtered} selected={selected} onSelect={select} active={view==='map'}/>:null}</div>
+          {view==='list'&&<div className="gallery-view">
+            <div className="gallery-heading"><div><p className="eyebrow">{onlyFavorites?'TERSIMPAN UNTUKMU':'JELAJAHI RUANG PUBLIK'}</p><h2>{onlyFavorites?'Sudut kota pilihanmu.':'Jombang dalam pandangan.'}</h2><p>Pilih kamera untuk menonton. Foto sampul adalah arsip audit, bukan live.</p></div><span className="gallery-result-count">{filtered.length}<small>kamera</small></span></div>
+            <div className="camera-grid">{filtered.map(camera=><article className={`gallery-card ${selectedId===camera.id?'selected':''}`} key={camera.id}>
+              <Button variant="ghost" className="gallery-select" onClick={()=>select(camera)} aria-label={`Buka kamera ${camera.name}`}>
+                <div className="gallery-photo">{camera.snapshot?<img src={camera.snapshot.url} alt={`Foto arsip audit ${camera.name}`} width={camera.snapshot.width} height={camera.snapshot.height} loading="lazy" decoding="async"/>:<span className="gallery-empty"><CameraIcon size={28}/>Pilih untuk membuka kamera</span>}<span className="gallery-photo-label">{camera.snapshot?'ARSIP · 2 NOV 2026':'CCTV PUBLIK'}</span>{selectedId===camera.id&&<span className="gallery-selected-label"><Check size={12}/>Sedang dipilih</span>}</div>
+                <div className="gallery-caption"><span>{camera.category}</span><h3>{camera.name}</h3><p>{camera.snapshot?auditTime(camera.snapshot.capturedAt):'Foto arsip belum tersedia'}<ArrowRight size={16}/></p></div>
+              </Button>{favoriteButton(camera,'gallery-favorite')}
+            </article>)}</div>{!filtered.length&&empty}
+          </div>}
+          {!selected&&view==='map'&&(filtered.length?<div className="map-start-hint"><span><CameraIcon size={19}/></span><div><strong>Sudut mana yang ingin kamu lihat?</strong><p>Pilih titik di peta atau cari kamera di daftar.</p></div></div>:<div className="map-empty-state">{empty}</div>)}
+          {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance}>
+            <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}</p><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
+            <CameraPlayer key={selected.id} camera={selected} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)}/>
+          </CameraDetailPanel>}
+        </section>
+      </main>
+      <Collapsible.Root open={dataOpen} onOpenChange={setDataOpen} className="explorer-footer">
+        <Collapsible.Content className="footer-data-content"><DataNotes total={cameras.length} mapped={mapped}/></Collapsible.Content>
+        <div className="footer-bar"><span>Sumber CCTV: <strong>Dinas Kominfo Kabupaten Jombang</strong><span className="footer-independent"> · Penampil independen</span></span><Collapsible.Trigger asChild><button type="button" className="footer-info"><Info size={13}/>Tentang data<ChevronDown size={13}/></button></Collapsible.Trigger></div>
+      </Collapsible.Root>
+      <div className={`explorer-notice ${notice?'is-visible':''}`} role="status" aria-live="polite">{notice&&<><Check size={15}/>{notice}</>}</div>
+      <MobileNav variant="explorer" active={infoOpen?'info':onlyFavorites?'favorites':view} onChange={tab=>{if(tab==='info')setInfoOpen(true);else changeView(tab==='map'?'map':'list',tab==='favorites');}}/>
+      <Dialog open={infoOpen} onOpenChange={setInfoOpen}><DialogContent className="data-dialog explorer-mobile-dialog" closeLabel="Tutup informasi kamera dan peta"><span className="dialog-sheet-mark" aria-hidden="true"/><DialogTitle>Tentang kamera dan peta</DialogTitle><DialogDescription>Pantau Jombang adalah penampil independen untuk CCTV publik Jombang.</DialogDescription><DataNotes total={cameras.length} mapped={mapped}/></DialogContent></Dialog>
+    </div>
+  </ExplorerTooltip.Provider>;
 }

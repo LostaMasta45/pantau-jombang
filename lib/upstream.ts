@@ -2,17 +2,16 @@ import 'server-only';
 import https from 'node:https';
 import type { IncomingMessage } from 'node:http';
 import {createHash} from 'node:crypto';
+import {sourceAgent} from '@/lib/source-tls';
 
 const HOST='cctv.jombangkab.go.id';
-const diagnostic = process.env.NODE_ENV === 'development' && process.env.CCTV_LOCAL_DIAGNOSTIC_TLS === '1';
-const agent=new https.Agent({keepAlive:true,maxSockets:6,rejectUnauthorized:!diagnostic});
 type Session={token:string;expires:number};
 const cache=globalThis as typeof globalThis & {cctvSession?:Session;cctvPending?:Promise<Session>};
 
 export function upstream(path:string,signal?:AbortSignal):Promise<IncomingMessage> {
   if(!path.startsWith('/v1/php/login.php')&&!path.startsWith('/zm/cgi-bin/nph-zms?')) throw new Error('Upstream path unavailable');
   return new Promise((resolve,reject)=>{
-    const req=https.get({hostname:HOST,port:443,path,agent,signal,headers:{'Referer':`https://${HOST}/v1/`,'X-Requested-With':'XMLHttpRequest','User-Agent':'Pantau-Jombang-Local/0.1'}},resolve);
+    const req=https.get({hostname:HOST,port:443,path,agent:sourceAgent,signal,headers:{'Referer':`https://${HOST}/v1/`,'X-Requested-With':'XMLHttpRequest','User-Agent':'Pantau-Jombang/0.2'}},resolve);
     req.setTimeout(14000,()=>req.destroy(new Error('Sumber CCTV tidak merespons.')));
     req.once('error',reject);
   });
@@ -37,6 +36,7 @@ export async function publicSession(signal?:AbortSignal):Promise<Session> {
 }
 
 export function forgetSession(){delete cache.cctvSession;}
+export function cameraPlaceholder(body:Buffer){return ['f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2','9fdd230c44531e76a31cfb82ac955dcf2dda25f2ef2fc41028920ac813501163'].includes(createHash('sha256').update(body).digest('hex'));}
 
 export async function cameraSnapshot(id:number,signal?:AbortSignal){
   const session=await publicSession();
@@ -48,7 +48,7 @@ export async function cameraSnapshot(id:number,signal?:AbortSignal){
   for await(const chunk of r){size+=chunk.length;if(size>8_000_000){r.destroy();throw new Error('Image too large');}chunks.push(Buffer.from(chunk));}
   const body=Buffer.concat(chunks);
   if(body[0]!==255||body[1]!==216||body[body.length-2]!==255||body[body.length-1]!==217)throw new Error('Invalid JPEG');
-  if(createHash('sha256').update(body).digest('hex')==='f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2')throw new Error('Camera placeholder');
+  if(cameraPlaceholder(body))throw new Error('Camera placeholder');
   return body;
 }
 

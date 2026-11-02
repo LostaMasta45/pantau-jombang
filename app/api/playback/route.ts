@@ -17,6 +17,6 @@ export async function POST(request:Request){
     const camera=cameraById.get(input.cameraId!)!;
     await cameraSnapshot(camera.id,signal);
     const query=new URLSearchParams({monitor:String(camera.id),mode:'jpeg',scale:'100',maxfps:input.fps===5?'5':'10',token:session.token});
-    return Response.json({kind:'mjpeg',src:'https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?'+query,expiresAt:session.expires,checkedAt:new Date().toISOString()},{headers});
+    return Response.json({kind:'mjpeg',src:'https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?'+query,fallbackSrc:`/api/stream/${camera.id}?mode=single`,expiresAt:session.expires,checkedAt:new Date().toISOString()},{headers});
   }catch(error){return Response.json({error:publicError(error),code:'SOURCE_UNAVAILABLE'},{status:503,headers});}
 }

@@ -1,0 +1,93 @@
+'use client';
+
+import {useLayoutEffect,useRef,type PointerEvent,type ReactNode} from 'react';
+import {animate,useReducedMotion} from 'motion/react';
+
+type Presentation='compact'|'focus';
+type Drag={id:number;start:number;distance:number;top:number};
+
+// Presentation changes resize this host; they never reparent or remount its player.
+export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,children}:{
+  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;children:ReactNode;
+}){
+  const panel=useRef<HTMLElement>(null);
+  const animation=useRef<{stop:()=>void}|null>(null);
+  const drag=useRef<Drag|null>(null);
+  const previousTop=useRef<number|null>(null);
+  const dragged=useRef(false);
+  const reduced=useReducedMotion();
+
+  useLayoutEffect(()=>{
+    const element=panel.current;if(!element)return;
+    const media=window.matchMedia('(max-width:899px)');
+    const observer=new ResizeObserver(()=>{if(!drag.current)previousTop.current=element.offsetTop;});
+    observer.observe(element);
+    const resize=()=>{
+      drag.current=null;animation.current?.stop();element.style.transform='';element.style.opacity='1';
+      previousTop.current=element.offsetTop;
+    };
+    window.addEventListener('resize',resize);media.addEventListener('change',resize);
+    return()=>{observer.disconnect();window.removeEventListener('resize',resize);media.removeEventListener('change',resize);animation.current?.stop();};
+  },[]);
+
+  useLayoutEffect(()=>{
+    const element=panel.current;if(!element)return;
+    animation.current?.stop();
+    element.style.opacity='1';
+    const top=element.offsetTop;
+    const offset=previousTop.current===null?0:previousTop.current-top;
+    previousTop.current=top;
+    if(window.matchMedia('(max-width:899px)').matches&&offset&&!reduced){
+      // FLIP translation only: the final CSS size changes once, with no video scaling.
+      animation.current=animate(element,{transform:[`translateY(${offset}px)`,'translateY(0px)']},{type:'spring',duration:.5,bounce:.2});
+    }else element.style.transform='';
+  },[presentation,reduced]);
+
+  useLayoutEffect(()=>{
+    const element=panel.current;if(!element||!entrance)return;
+    animation.current?.stop();
+    animation.current=animate(element,reduced?{opacity:[0,1]}:{opacity:[0,1],transform:['translateY(12px)','translateY(0px)']},{duration:reduced ? .12 : window.matchMedia('(max-width:899px)').matches ? .24 : .18,ease:[.23,1,.32,1]});
+  },[cameraId,entrance,reduced]);
+
+  const settle=(distance:number)=>{
+    const element=panel.current;if(!element)return;
+    if(reduced){element.style.transform='';return;}
+    animation.current=animate(element,{transform:[`translateY(${distance}px)`,'translateY(0px)']},{type:'spring',duration:.5,bounce:.2});
+  };
+  const start=(event:PointerEvent<HTMLButtonElement>)=>{
+    if(drag.current||event.button!==0||document.fullscreenElement)return;
+    const element=panel.current;if(!element)return;
+    animation.current?.stop();element.style.transform='';element.style.opacity='1';
+    drag.current={id:event.pointerId,start:event.clientY,distance:0,top:element.offsetTop};dragged.current=false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const move=(event:PointerEvent<HTMLButtonElement>)=>{
+    const current=drag.current;const element=panel.current;
+    if(!current||current.id!==event.pointerId||!element)return;
+    const raw=event.clientY-current.start;
+    dragged.current=dragged.current||Math.abs(raw)>8;
+    // Resistance outside the useful direction, without interfering with media gestures.
+    const resisted=presentation==='focus'&&raw<0||presentation==='compact'&&raw>0;
+    current.distance=resisted?raw*.18:Math.sign(raw)*Math.min(Math.abs(raw),160);
+    element.style.transform=`translateY(${current.distance}px)`;
+  };
+  const finish=(event:PointerEvent<HTMLButtonElement>,cancel=false)=>{
+    const current=drag.current;if(!current||current.id!==event.pointerId)return;
+    drag.current=null;
+    const next=!cancel&&current.distance<=-48?'focus':!cancel&&current.distance>=48?'compact':presentation;
+    if(next!==presentation){
+      previousTop.current=current.top+current.distance;
+      onPresentationChange(next);
+    }else settle(current.distance);
+  };
+
+  return <section ref={panel} className="camera-detail" data-presentation={presentation} aria-label={label}>
+    <span className="detail-sheet-tail" aria-hidden="true"/>
+    <button type="button" className="detail-sheet-grip" aria-label={presentation==='focus'?'Kecilkan panel kamera':'Perbesar panel kamera'} aria-expanded={presentation==='focus'}
+      onPointerDown={start} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}
+      onKeyDown={()=>{dragged.current=false;}} onClick={()=>{if(dragged.current){dragged.current=false;return;}onPresentationChange(presentation==='focus'?'compact':'focus');}}>
+      <span aria-hidden="true"/><span className="sheet-grip-label">{presentation==='focus'?'Geser untuk kecilkan':'Geser untuk perbesar'}</span>
+    </button>
+    <div className="detail-sheet-body">{children}</div>
+  </section>;
+}

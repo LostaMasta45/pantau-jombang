@@ -1,0 +1,234 @@
+/* Shared Jombang Heritage tokens from the owner's design (8).md. */
+html[data-theme] {
+  color-scheme: light;
+  --background: #F8F5EF;
+  --foreground: #1C292E;
+  --surface: #FFFFFF;
+  --primary: #145F4C;
+  --primary-foreground: #FFFFFF;
+  --accent: #DDEEE2;
+  --accent-foreground: #145F4C;
+  --border: #E7D3C1;
+  --input: #E7D3C1;
+  --ring: #1E7055;
+  --muted-foreground: #674A3B;
+  --theme-muted-surface: #F3E9DF;
+  --theme-green-surface: #DDEEE2;
+  --theme-green-border: #BCE0CB;
+  --theme-green-ink: #145F4C;
+  --theme-secondary: #A83B42;
+  --theme-secondary-surface: #FFF2F1;
+  --theme-gold: #BD9553;
+  --theme-warning: #765A36;
+  --theme-warning-surface: #FAF1D8;
+  --theme-blue: #26647C;
+  --theme-primary-hover: #104B3E;
+  --ui-button-primary: var(--primary);
+  --ui-button-primary-text: var(--primary-foreground);
+  --ui-button-primary-hover: var(--theme-primary-hover);
+  --ui-button-primary-pressed: #0B3B31;
+  --ui-disabled-bg: #EEF0ED;
+  --ui-disabled-text: #56665E;
+  --ui-danger-solid: #A83B42;
+  --ui-backdrop: #07120FA6;
+}
+html[data-theme=dark] {
+  color-scheme: dark;
+  --background: #07120F;
+  --foreground: #EDF5F0;
+  --surface: #0D1C17;
+  --primary: #86C8A4;
+  --primary-foreground: #06251F;
+  --accent: #17372B;
+  --accent-foreground: #BCE0CB;
+  --border: #294237;
+  --input: #294237;
+  --ring: #E7C979;
+  --muted-foreground: #A8BDB1;
+  --theme-muted-surface: #14271F;
+  --theme-green-surface: #17372B;
+  --theme-green-border: #294237;
+  --theme-green-ink: #BCE0CB;
+  --theme-secondary: #F39D9A;
+  --theme-secondary-surface: #3B171B;
+  --theme-gold: #E7C979;
+  --theme-warning: #E7C979;
+  --theme-warning-surface: #2F261B;
+  --theme-blue: #9BD0E1;
+  --theme-primary-hover: #BCE0CB;
+  --ui-button-primary-pressed: #DDEEE2;
+  --ui-disabled-bg: #17372B;
+  --ui-disabled-text: #91A29A;
+  --ui-danger-solid: #F39D9A;
+  --ui-backdrop: #06251FCC;
+}
+html[data-theme] body { color: var(--foreground); background: var(--background); }
+html[data-theme] :is(a, button, input):focus-visible { outline-color: var(--ring); }
+.theme-toggle { flex: none; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 12px; color: var(--primary); background: var(--surface); }
+.theme-toggle:hover { background: var(--accent); color: var(--accent-foreground); }
+html[data-theme=dark] [data-variant=destructive] { color: #3B171B; }
+html[data-theme] [data-variant=secondary] { color: var(--primary-foreground); }
+.theme-sun { display: none; }
+html[data-theme=dark] .theme-sun { display: block; }
+html[data-theme=dark] .theme-moon { display: none; }
+.home-header-actions { display: flex; align-items: center; gap: 10px; }
+.not-found-page { min-height: 100svh; background: var(--background); color: var(--foreground); padding: 24px 6%; }
+.not-found-page header { display: flex; justify-content: space-between; align-items: center; gap: 20px; max-width: 1200px; margin: auto; color: var(--primary); font-weight: 650; }
+.not-found-page section { max-width: 600px; margin: 15vh auto; }
+.not-found-page section > svg { color: var(--primary); }
+.not-found-page h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.15; letter-spacing: -.05em; margin: 20px 0; }
+.not-found-page p { color: var(--muted-foreground); line-height: 1.9; }
+.not-found-page section > p:first-of-type { font-size: 10px; letter-spacing: 1.5px; }
+.not-found-page section > div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* One palette for the map, list, favorites, detail sheets and portalled dialogs. */
+html[data-theme] :is(.explorer-app, .explorer-content, .gallery-view) { background: var(--background); color: var(--foreground); }
+html[data-theme] :is(.app-header, .explorer-sidebar, .camera-detail, .featured-camera, .gallery-card, .data-dialog, .search-wrap input) { background: var(--surface); color: var(--foreground); border-color: var(--border); }
+html[data-theme] .explorer-app :is(.sidebar-foot, .camera-row, .explorer-sidebar) { background: var(--surface); }
+html[data-theme] .brand { color: var(--primary); }
+html[data-theme] .brand strong > span { color: var(--theme-secondary); }
+html[data-theme] .brand-icon { color: var(--primary-foreground); background: var(--primary); }
+html[data-theme] :is(.brand-label, .eyebrow, .sidebar-intro > p:last-child, .list-summary, .list-summary > span:last-child, .sidebar-foot, .sidebar-data-note, .official-link, .data-info-trigger) { color: var(--muted-foreground); }
+html[data-theme] :is(.sidebar-intro h1, .detail-heading h2, .gallery-heading h2, .data-dialog h2, .featured-caption h2, .camera-name strong, .gallery-caption h3) { color: var(--foreground); }
+html[data-theme] :is(.view-switch, .favorite-count, .camera-tile, .featured-arrow, .featured-quality, .detail-quality > span:first-child, .gallery-hd, .data-stats > div) { background: var(--theme-green-surface); color: var(--theme-green-ink); border-color: var(--border); }
+html[data-theme] .view-switch button { color: var(--muted-foreground); }
+html[data-theme] .explorer-app .view-switch button.active { background: var(--surface); color: var(--primary); }
+html[data-theme] .explorer-app :is(.category-filters button, .detail-actions button, .fullscreen-cta) { color: var(--primary); border-color: var(--border); background: var(--surface); }
+html[data-theme] .explorer-app .category-filters .filter-active { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+html[data-theme] .explorer-app :is(.camera-row, .gallery-card, .sidebar-foot, .location-note, .data-stats > div) { border-color: var(--border); }
+html[data-theme] .explorer-app .camera-row.active { background: var(--accent); border-color: var(--primary); }
+html[data-theme] .explorer-app .camera-row.active .camera-name strong { color: var(--primary); }
+html[data-theme] .explorer-app :is(.camera-option:hover, .row-favorite:hover, .featured-open:hover, .gallery-select:hover) { background: var(--accent); color: var(--accent-foreground); }
+html[data-theme] :is(.camera-name > span, .gallery-caption > span, .gallery-caption p, .gallery-heading > p:last-child, .featured-caption p, .featured-caption > div > span, .detail-quality, .detail-source, .location-note p, .data-dialog > p, .data-dialog [data-slot=dialog-description], .data-stats span, .snapshot-date, .empty-list, .gallery-no-results, .gallery-empty, .share-fallback) { color: var(--muted-foreground); }
+html[data-theme] :is(.row-favorite, .row-chevron, .detail-heading > button, .location-note, .location-note strong, .dialog-source, .data-stats strong) { color: var(--primary); }
+html[data-theme] .explorer-app :is(.row-favorite.is-favorite, .gallery-favorite.is-favorite) { color: var(--theme-warning); background: var(--theme-warning-surface); }
+html[data-theme] .explorer-app .gallery-favorite { color: var(--primary); border-color: var(--border); background: var(--surface); }
+html[data-theme] .explorer-app .gallery-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--accent); }
+html[data-theme] .explorer-app :is(.gallery-photo, .camera-tile.hd-tile) { background: var(--theme-muted-surface); }
+html[data-theme] :is(.camera-name .position-hint, .location-unresolved strong, .location-unresolved > svg) { color: var(--theme-warning); }
+html[data-theme] :is(.source-unavailable, .map-error) { background: var(--theme-warning-surface); border-color: var(--border); color: var(--theme-warning); }
+html[data-theme] .source-unavailable :is(p, strong, button) { color: var(--theme-warning); }
+html[data-theme] .playback-context :is(p, .source-connected) { color: var(--primary); }
+html[data-theme] .source-connected > span { background: var(--primary); }
+html[data-theme] .data-saving { color: var(--muted-foreground); }
+html[data-theme] .data-saving.active { color: var(--primary); background: var(--accent); }
+html[data-theme] .fullscreen-cta kbd { color: var(--muted-foreground); border-color: var(--border); }
+html[data-theme] .download-error { color: var(--theme-secondary); }
+html[data-theme] :is(.viewer-stage, .video-viewport, .expanded-dialog) { background: #07120F; color: #EDF5F0; }
+html[data-theme] :is(.stage-top, .player-controls) { background: #0D1C17; }
+html[data-theme] .player-controls button, html[data-theme] .player-controls .zoom-value { color: #EDF5F0 !important; }
+html[data-theme] :is(.stage-status, .live-placeholder, .live-placeholder span, .stage-top > span:last-of-type) { color: #BCE0CB; }
+html[data-theme] .detail-drag-handle { background: var(--border); }
+html[data-theme] .camera-detail { scrollbar-color: var(--border) transparent; }
+html[data-theme] :is(.map-surface, .map-canvas, .map-loading) { background: var(--theme-muted-surface); color: var(--primary); }
+html[data-theme] .map-loading span { color: var(--muted-foreground); }
+html[data-theme] :is(.map-heading, .map-legend, .map-tools button, .map-tools > span) { background: var(--surface); border-color: var(--border); color: var(--primary); }
+html[data-theme] .map-heading-icon { background: var(--accent); color: var(--primary); }
+html[data-theme] .map-heading strong { color: var(--foreground); }
+html[data-theme] :is(.map-heading > div > span, .map-legend > span) { color: var(--muted-foreground); }
+html[data-theme] .explorer-app .map-credit { background: var(--surface); color: var(--muted-foreground); }
+html[data-theme] .map-camera-icon { background: var(--surface); color: var(--primary); border-color: var(--border); }
+html[data-theme] .map-camera-icon.junction { color: var(--theme-blue); }
+html[data-theme] .map-camera-icon.border { color: var(--theme-warning); }
+html[data-theme] .map-camera-icon.road { color: var(--theme-secondary); }
+html[data-theme] .map-camera-icon.selected { background: var(--primary); color: var(--primary-foreground); border-color: var(--surface); }
+html[data-theme] .map-camera-icon.selected .marker-stem { background: var(--primary); }
+html[data-theme] .marker-stem { border-color: var(--border); }
+html[data-theme] .map-cluster { background: var(--surface); border-color: var(--primary); }
+html[data-theme] .map-cluster > span { background: var(--accent); color: var(--primary); }
+html[data-theme] .legend-public { background: var(--primary); }
+html[data-theme] .legend-junction { background: var(--theme-blue); }
+html[data-theme] .legend-border { background: var(--theme-warning); }
+html[data-theme] .legend-road { background: var(--theme-secondary); }
+html[data-theme] .map-canvas :is(.leaflet-tooltip, .leaflet-control-zoom a, .leaflet-control-attribution, .leaflet-control-scale-line) { background: var(--surface); color: var(--foreground); border-color: var(--border); }
+html[data-theme] .map-canvas .leaflet-control-attribution a { color: var(--primary); }
+html[data-theme] .map-canvas .leaflet-tooltip-top:before { border-top-color: var(--border); }
+html[data-theme] .map-canvas .leaflet-control-scale-line { text-shadow: none; }
+html[data-theme] .skip-link { background: var(--surface); color: var(--foreground); }
+html[data-theme] .mobile-dock .dock-surface path { fill: var(--surface); stroke: var(--border); }
+html[data-theme] .mobile-dock .dock-item { color: var(--muted-foreground); }
+html[data-theme] .mobile-dock .dock-item[aria-current=page] { color: var(--primary); }
+html[data-theme] .mobile-dock .dock-item[aria-current=page] .dock-icon { background: var(--accent); }
+html[data-theme] .mobile-dock .dock-map .dock-icon { background: var(--primary) !important; color: var(--primary-foreground); border-color: var(--background); }
+html[data-theme] .mobile-dock .dock-item[aria-current=page]:after { background: var(--theme-secondary); }
+
+/* Homepage shares the same theme, including illustration surrounds and CTA ink. */
+html[data-theme] .home-page {
+  --home-on-red: #FFFFFF; --home-red-hover: #8E3038;
+  --home-bg: var(--background); --home-panel: var(--surface); --home-soft: var(--theme-muted-surface);
+  --home-ink: var(--foreground); --home-green: var(--primary); --home-green-dark: var(--theme-primary-hover);
+  --home-muted: var(--muted-foreground); --home-line: var(--border); --home-red: var(--theme-secondary); --home-gold: var(--theme-gold);
+  --ui-button-primary: var(--primary); --ui-button-primary-text: var(--primary-foreground);
+  --ui-button-primary-hover: var(--theme-primary-hover);
+}
+html[data-theme=dark] .home-page { --home-on-red: #3B171B; --home-red-hover: #FFC7C3; }
+html[data-theme] .home-page .home-primary { color: var(--primary-foreground) !important; background: var(--primary); }
+html[data-theme] .home-page :is(.home-header .brand-icon, .manifesto-label .brand-icon) { color: var(--primary-foreground); background: var(--primary); }
+html[data-theme] .home-page :is(.home-discover, .home-camera-card, .home-category-links a, .landmark-note, .landmark-caption > a) { background: var(--surface); border-color: var(--border); }
+html[data-theme] .home-page :is(.home-camera-card:first-child, .home-manifesto) { background: var(--theme-green-surface); border-color: var(--theme-green-border); }
+html[data-theme] .home-page :is(.home-manifesto > div > p, .home-facts > span) { color: var(--muted-foreground); }
+html[data-theme] .home-page :is(.home-facts, .home-camera-card:first-child .home-camera-action) { border-color: var(--theme-green-border); }
+html[data-theme] .home-page .home-source { background: var(--theme-muted-surface); border-color: var(--border); }
+html[data-theme] .home-page .home-steps article { background: var(--surface); border-color: var(--border); }
+html[data-theme] .home-page :is(.home-steps article > div > svg, .landmark-note-icon) { background: var(--theme-green-surface); color: var(--theme-green-ink); }
+html[data-theme] .home-page :is(.home-steps article:nth-child(2) > div > svg, .landmark-note-right .landmark-note-icon) { background: var(--theme-secondary-surface); color: var(--theme-secondary); }
+html[data-theme] .home-page .home-steps article:nth-child(3) > div > svg { background: var(--theme-warning-surface); color: var(--theme-warning); }
+html[data-theme] .home-page .home-last-call { background: var(--surface); color: var(--foreground); border-top: 1px solid var(--border); }
+html[data-theme] .home-page .home-last-call .home-primary { background: var(--theme-secondary); color: var(--home-on-red) !important; }
+html[data-theme] .home-page .home-last-call h2 { color: var(--primary); }
+html[data-theme] .home-page .home-last-call .home-kicker { color: var(--theme-secondary); }
+html[data-theme] .home-page .last-call-mark { color: var(--accent); }
+html[data-theme] .home-page .home-footer { background: #07120F; color: #EDF5F0; }
+html[data-theme] .home-page .home-footer :is(a, span) { color: #BCE0CB; }
+html[data-theme] .home-page .home-footer .footer-brand { color: #EDF5F0; }
+html[data-theme] .home-page .home-footer .footer-brand > span { color: #F39D9A; }
+html[data-theme] .home-page .mobile-dock .dock-item { color: var(--muted-foreground); }
+html[data-theme] .home-page .mobile-dock .dock-surface path { fill: var(--surface); stroke: var(--border); }
+html[data-theme] .home-page .dock-item[aria-current=page] { color: var(--primary); }
+html[data-theme] .home-page .dock-item[aria-current=page] .dock-icon { background: var(--accent); }
+html[data-theme] .home-page .dock-map .dock-icon { background: var(--primary) !important; color: var(--primary-foreground); border-color: var(--background); }
+html[data-theme] .home-page .dock-item[aria-current=page]:after { background: var(--theme-secondary); }
+html[data-theme=dark] .home-page .home-last-call { background: #0D1C17; border-top: 1px solid var(--border); }
+html[data-theme=dark] .home-page .last-call-mark { color: #17372B; }
+html[data-theme=dark] .home-page .manifesto-word { color: #294237; }
+html[data-theme=dark] .home-page .landmark-backdrop-word { color: #17372B; }
+html[data-theme=dark] .home-page .landmark-halo { background: radial-gradient(ellipse, #17372B 0%, #17372B7D 43%, #07120F00 71%); }
+html[data-theme=dark] .home-page .landmark-footprint { background: radial-gradient(ellipse, #06251F80, transparent 68%); }
+html[data-theme=dark] .home-page .landmark-ring-spin { border-color: #86C8A461; }
+html[data-theme=dark] .home-page .landmark-orbit-plane-two .landmark-ring-spin { border-color: #F39D9A61; }
+html[data-theme=dark] .home-page .home-archive { border: 1px solid var(--border); }
+html[data-theme] .home-page :is(a, button, input):focus-visible { outline-color: var(--ring); }
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme] .home-page :is(.home-primary:hover, .home-header-cta:hover) { background: var(--theme-primary-hover); }
+  html[data-theme] .home-page .home-last-call .home-primary:hover { background: var(--home-red-hover); }
+  html[data-theme] .home-page .home-category-links a:hover { background: var(--accent); border-color: var(--primary); }
+}
+@media (max-width: 1100px) {
+  html[data-theme] .app-header { gap: 12px; }
+  html[data-theme] .header-actions { gap: 6px; }
+  html[data-theme] .data-info-trigger > span { display: none; }
+}
+@media (max-width: 760px) {
+  .home-header-actions { gap: 7px; }
+  html[data-theme] .home-header { gap: 8px; padding-inline: 5%; }
+  html[data-theme] .home-header .brand { font-size: 15px; gap: 7px; }
+  html[data-theme] .home-header .brand-icon { width: 34px; height: 34px; }
+  html[data-theme] .home-brand-caption { letter-spacing: .6px; font-size: 7px; }
+  html[data-theme] .home-header-cta { padding-inline: 10px !important; font-size: 10px !important; gap: 5px !important; }
+  html[data-theme] .header-actions { gap: 3px; }
+  html[data-theme] .explorer-app .app-header { padding-inline: 14px; }
+  html[data-theme] .header-actions .official-link { font-size: 10px; }
+}
+@media (max-width: 389px) {
+  html[data-theme] .home-header { flex-wrap: wrap; row-gap: 12px; }
+  html[data-theme] .home-header .brand { flex: 1; }
+  html[data-theme] .home-header-actions { gap: 7px; }
+  html[data-theme] .home-header-cta { min-width: 44px; padding-inline: 8px !important; }
+  html[data-theme] .home-header-cta > svg { display: none; }
+  html[data-theme] .explorer-app .app-header { padding-inline: 10px; gap: 6px; }
+  html[data-theme] .explorer-app .brand { font-size: 13px; gap: 6px; }
+  html[data-theme] .explorer-app .brand-icon { width: 31px; height: 31px; }
+  html[data-theme] .header-actions .official-link { width: 44px; justify-content: center; font-size: 0; gap: 0; }
+  html[data-theme] .header-actions .official-link svg { width: 17px; height: 17px; }
+}

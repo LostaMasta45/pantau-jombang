@@ -1,6 +1,8 @@
 export default {
   poweredByHeader: false,
   devIndicators: false,
+  images:{qualities:[60,75]},
+  async redirects(){return ['camera','view','q','category','favorites'].map(key=>({source:'/',has:[{type:'query',key}],destination:'/pantau',permanent:false}));},
   async headers() {
     return [{source:'/:path*',headers:[
       {key:'X-Robots-Tag',value:'noindex, nofollow'},
