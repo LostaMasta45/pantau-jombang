@@ -35,7 +35,6 @@ export function Viewer({cameras}:{cameras:Camera[]}){
   useEffect(()=>{setCopied(false);setShareFallback('');if(selectedId)detailHeading.current?.focus({preventScroll:true});},[selectedId]);
   useEffect(()=>{if(!copied)return;const timer=setTimeout(()=>setCopied(false),2500);return()=>clearTimeout(timer);},[copied]);
   const closePanel=useCallback(()=>{setSelectedId(null);requestAnimationFrame(()=>{const target=returnFocus.current;if(target?.isConnected&&target.getBoundingClientRect().width)target.focus({preventScroll:true});else homeButton.current?.focus();});},[]);
-  useEffect(()=>{const handle=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!document.fullscreenElement&&!document.querySelector('[role="dialog"]'))closePanel();};document.addEventListener('keydown',handle);return()=>document.removeEventListener('keydown',handle);},[closePanel]);
   const select=useCallback((camera:Camera)=>{returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelectedId(camera.id);},[]);
   const toggleFavorite=(id:number)=>setFavorites(items=>items.includes(id)?items.filter(v=>v!==id):[...items,id]);
   function changeView(next:'map'|'list',favorite=false){setView(next);setOnlyFavorites(favorite);}

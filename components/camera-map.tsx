@@ -53,6 +53,9 @@ function CameraMap({cameras,selected,onSelect}:{cameras:Camera[];selected:Camera
     const target=L.latLng(selected.position.lat,selected.position.lng);
     map.current.setView(target,Math.max(map.current.getZoom(),14),{animate:!reduced,duration:.25});
     map.current.panInside(target,{paddingTopLeft:L.point(60,90),paddingBottomRight:L.point(small?30:490,small?390:80),animate:!reduced});
+    if(entry&&cluster.current?.hasLayer(entry.marker))cluster.current.zoomToShowLayer(entry.marker,()=>{
+      if(currentSelection.current===selected.id)map.current?.panInside(target,{paddingTopLeft:L.point(60,90),paddingBottomRight:L.point(small?30:490,small?390:80),animate:false});
+    });
   },[selected,ready]);
   const fit=()=>{const positions=cameras.flatMap(c=>c.position?[L.latLng(c.position.lat,c.position.lng)]:[]);if(positions.length)map.current?.fitBounds(L.latLngBounds(positions),{padding:[70,90],maxZoom:15,animate:false});};
   return <div className="map-surface">
