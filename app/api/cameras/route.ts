@@ -1,0 +1,2 @@
+import {cameras} from '@/lib/catalog';
+export function GET(){return Response.json({cameras,auditDate:'2026-11-02',counts:{cameras:cameras.length,mapped:cameras.filter(c=>c.position).length,conflict:cameras.filter(c=>c.positionStatus==='conflict').length,missing:cameras.filter(c=>c.positionStatus==='missing').length},note:'Status audit bersifat historis, bukan pemeriksaan online saat ini.'},{headers:{'Cache-Control':'public, max-age=60'}});}

@@ -1,0 +1,4457 @@
+{
+  "checkedAt": "2026-11-02T03:50:25.396660+00:00",
+  "cameras": [
+    {
+      "monitor": 96,
+      "categoryV2": "Perbatasan",
+      "lat": -7.56178,
+      "lng": 112.367262,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=96",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=96&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:23.026850+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              1920,
+              1080
+            ],
+            "bytes": 218192,
+            "sha256": "5798d90b559981237530752876d45f7a8b1082feef2a3a8109563d0c05fbf50f",
+            "elapsed": 0.563
+          },
+          {
+            "dimensions": [
+              1920,
+              1080
+            ],
+            "bytes": 227784,
+            "sha256": "90537e12054aec76621c2844afa2e1a55c5fc0c5e29b95ee46cf90186cab5b48",
+            "elapsed": 2.234
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 2.375
+      },
+      "namesV2": [
+        "Perbatasan Mojoagung (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        1920,
+        1080
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 98,
+      "nameV1": "Sentra PKL Jombang Kuliner 1",
+      "groupV1": "Sentra PKL Jombang Kuliner",
+      "categoryV2": "Area Publik",
+      "lat": -7.555164,
+      "lng": 112.230749,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=98",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=98&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:35.287504+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 61571,
+            "sha256": "1d86bdf1415f387bb1b53df0ffc26be227625ba71d1d6ea9d75d0d13f6d5bac6",
+            "elapsed": 0.484
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 61551,
+            "sha256": "8030aa7d41f97639feb944d0c032326ccc4981f719f2609f129b321a2d60a713",
+            "elapsed": 0.843
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.156
+      },
+      "namesV2": [
+        "Sentra Wisata Kuliner 1",
+        "Sentra Wisata Kuliner 6"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 99,
+      "nameV1": "Sentra PKL Jombang Kuliner 2",
+      "groupV1": "Sentra PKL Jombang Kuliner",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=99",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=99&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:35.287504+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 59878,
+            "sha256": "5cd04d25c5c8ca3f32b462e7aa8ed0a3e43e38ecc2483d3ae6de71365d75b330",
+            "elapsed": 0.562
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 59855,
+            "sha256": "c5d8bd71997a253163e4c514631cf56104f64009b0cfdcedf2966c735af99962",
+            "elapsed": 0.843
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.078
+      },
+      "namesV2": [],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 100,
+      "nameV1": "Sentra PKL Jombang Kuliner 3",
+      "groupV1": "Sentra PKL Jombang Kuliner",
+      "categoryV2": "Area Publik",
+      "lat": -7.554782,
+      "lng": 112.23105,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=100",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=100&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:36.365783+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 60840,
+            "sha256": "395e86cd5eae346ef448e330c9d428a2aa232cfd156909167d8f5bd7ec191e5c",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 61118,
+            "sha256": "637d7ef708e60c53a82a2128bccad5adbd00daf244a78024c98d1fae23f8ca17",
+            "elapsed": 0.719
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.0
+      },
+      "namesV2": [
+        "Sentra Wisata Kuliner 2",
+        "Sentra Wisata Kuliner 3"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 101,
+      "nameV1": "Sentra PKL Jombang Kuliner 4",
+      "groupV1": "Sentra PKL Jombang Kuliner",
+      "categoryV2": "Area Publik",
+      "lat": -7.55493,
+      "lng": 112.231501,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=101",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=101&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:36.435507+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 65246,
+            "sha256": "61a8a56eb69be39f933a31d6cfdcf9f67d6b7617174a18e40e6c4b92ac0c3090",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 65302,
+            "sha256": "70cbfd3686ba3430b87a297b964ca7bad760ab2dd61ddc12bec4de84eff94a47",
+            "elapsed": 0.687
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.969
+      },
+      "namesV2": [
+        "Sentra Wisata Kuliner 4"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 102,
+      "nameV1": "Sentra PKL Jombang Kuliner 5",
+      "groupV1": "Sentra PKL Jombang Kuliner",
+      "categoryV2": "Area Publik",
+      "lat": -7.55509,
+      "lng": 112.230062,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=102",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=102&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:37.357797+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 70257,
+            "sha256": "98a99257063a11078b830a4eaf1a60ced5641abb18b6590cd5858d307b6e8444",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 70474,
+            "sha256": "fa4bdc6401227b6ff5c8be25d22f6a8d903a9c28052f541953e7ecdf4459099e",
+            "elapsed": 0.812
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.109
+      },
+      "namesV2": [
+        "Sentra Wisata Kuliner 5"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 104,
+      "nameV1": "Sentra PKL Jombang Kuliner 7",
+      "groupV1": "Sentra PKL Jombang Kuliner",
+      "categoryV2": "Area Publik",
+      "lat": -7.555388,
+      "lng": 112.230019,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=104",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=104&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:37.407443+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 67197,
+            "sha256": "98f20f8e743ac09166de59df49c5831843f41a3e2ace81eb6ece571159742f1b",
+            "elapsed": 0.406
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 67304,
+            "sha256": "09d5076d2b758d7654d8546247816ef93b350b2220a17ed61aa1953cabf81ca1",
+            "elapsed": 0.781
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.062
+      },
+      "namesV2": [
+        "Sentra Wisata Kuliner 7"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 105,
+      "nameV1": "Sentra PKL Jombang Kuliner 8",
+      "groupV1": "Sentra PKL Jombang Kuliner",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=105",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=105&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:38.473663+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 57317,
+            "sha256": "d848f7ecbb95f04b8ae14a8f282193485c384bc3c1c391fa9ff254489626c3bb",
+            "elapsed": 0.797
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 57210,
+            "sha256": "23c1f570e6801c5112e67a644dc84809f01a3bb51d501b933228112148a2959d",
+            "elapsed": 1.078
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.375
+      },
+      "namesV2": [],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 106,
+      "nameV1": "Perbatasan Mojoagung Arah Mojokerto",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.560418,
+      "lng": 112.36868,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=106",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=106&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:38.481180+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 51785,
+            "sha256": "e089bfa828b19d65284522aa0dc7376237c8f5a56a07bae7105fc180e6ffc879",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 52318,
+            "sha256": "f44592c4344930411fe9e450a536dc2366be8ff68d285a70932f0fc17eacbe89",
+            "elapsed": 0.719
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.578
+      },
+      "namesV2": [
+        "Perbatasan Mojoagung (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 107,
+      "nameV1": "Perbatasan Rejoagung Arah Kandangan",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.725663,
+      "lng": 112.278342,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=107",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=107&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:39.844579+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63631,
+            "sha256": "766bd463d19058597821b2605ba69e7871e67eba1a76088517594fd7e45d1726",
+            "elapsed": 0.375
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63729,
+            "sha256": "a876e61181caf39e816ab70b3b9e5f081685043c94936b856fd0e021661a3a18",
+            "elapsed": 0.719
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.063
+      },
+      "namesV2": [
+        "Perbatasan Rejoagung Ngoro (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 108,
+      "nameV1": "Perbatasan Rejoagung Arah Ngoro",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.724962,
+      "lng": 112.27846,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=108",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=108&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:40.053647+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 72941,
+            "sha256": "13333c72990d3937d0804737fc6696adc144c277404f75c982bb4d9393757967",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 72946,
+            "sha256": "2bc953a389b9e6d054831995566e748b834c57c6f07832b7e08bf63a6a13af5f",
+            "elapsed": 0.782
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.047
+      },
+      "namesV2": [
+        "Perbatasan Rejoagung Ngoro (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 109,
+      "nameV1": "Perbatasan BandarKM Arah Jombang",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.597072,
+      "lng": 112.118278,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=109",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=109&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:40.914947+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63669,
+            "sha256": "91f7089c593b781d29d3d0e6d29b102f8e63b05c0c03bef08ac159abaf82821b",
+            "elapsed": 0.437
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63715,
+            "sha256": "0b5361158bcf641532d9102240188b985bcbfcd0573d4b2cc6e4af0b7ab339bf",
+            "elapsed": 0.75
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.093
+      },
+      "namesV2": [
+        "Perbatasan Bandarkedungmulyo (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 110,
+      "nameV1": "Perbatasan BandarKM Arah Nganjuk",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.597072,
+      "lng": 112.118278,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=110",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=110&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:41.105610+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 58138,
+            "sha256": "a07bc7b9ed45d056545ae5a1078d241ce1eacde30af14abc69606673817f1f2e",
+            "elapsed": 0.469
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 58191,
+            "sha256": "a28cc86d40d42d00b064d6c19df64f2c6dcea645fe07d8db7d531724378a40ca",
+            "elapsed": 0.75
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.078
+      },
+      "namesV2": [
+        "Perbatasan Bandarkedungmulyo (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 111,
+      "nameV1": "Perbatasan Kabuh Arah Tapen",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.397451,
+      "lng": 112.215729,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=111",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=111&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:42.010212+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73277,
+            "sha256": "9b5a5d1669e8a3638effb91a1a5c0d23e38708feb9039602c5365476503f0729",
+            "elapsed": 0.5
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73037,
+            "sha256": "221cf37413bfb4cda69808761d57ec9b50be19ed68947301f32dfdee026e0f63",
+            "elapsed": 0.735
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.032
+      },
+      "namesV2": [
+        "Perbatasan Kabuh (Arah Jombang)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 112,
+      "nameV1": "Perbatasan Kabuh Arah Jombang",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.398983,
+      "lng": 112.215729,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=112",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=112&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:42.176231+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66964,
+            "sha256": "1b032e1b3b2e449fd123df3d204f0d7fc51534bf0a278f73eb22573a50a3cf6e",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 68224,
+            "sha256": "0131077a34768ae7b2e5700f755bc6c855fd959d30a18dbabe60ac2448ca973c",
+            "elapsed": 0.875
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.188
+      },
+      "namesV2": [
+        "Perbatasan Kabuh (Tapen)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 113,
+      "nameV1": "Perbatasan Jombok Ngoro Arah Kediri",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.688622,
+      "lng": 112.218647,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=113",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=113&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:43.031136+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 74445,
+            "sha256": "dbb9b850c74378953905736d7b7dee2d2ca48c1943e0464d1539194cc5ecd6d2",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73980,
+            "sha256": "a8abcd57fa188f6ce9909e6cbd13448cc4886d12b0d3cd2d9f39527fee2fce51",
+            "elapsed": 0.703
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.984
+      },
+      "namesV2": [
+        "Perbatasan Jombok Ngoro (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 114,
+      "nameV1": "Perbatasan Jombok Arah Jombang",
+      "groupV1": "Perbatasan Jombang",
+      "categoryV2": "Perbatasan",
+      "lat": -7.687947,
+      "lng": 112.218892,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=114",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=114&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:43.357908+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66480,
+            "sha256": "b65af44450f1a1152209f17aa851f221cb220a322763e2fbfef2e368176d9376",
+            "elapsed": 0.5
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66513,
+            "sha256": "bc608a927c86b0ce58ab893642dadc9250e6a0e0dfe13e82de440da4ddd6a83b",
+            "elapsed": 0.781
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.109
+      },
+      "namesV2": [
+        "Perbatasan Jombok Ngoro (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 120,
+      "nameV1": "Lapangan Sintetis",
+      "groupV1": "Alun-Alun Jombang",
+      "categoryV2": "Area Publik",
+      "lat": -7.557116,
+      "lng": 112.233742,
+      "statusV2": "online",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=120",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=120&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:49.058853+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.032
+      },
+      "namesV2": [
+        "Alun-alun Jombang - Lapangan Sintetis"
+      ],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 121,
+      "nameV1": "Area Tempat Duduk",
+      "groupV1": "Alun-Alun Jombang",
+      "categoryV2": "Area Publik",
+      "lat": -7.557355,
+      "lng": 112.233968,
+      "statusV2": "online",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=121",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=121&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:49.183793+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.032
+      },
+      "namesV2": [
+        "Alun-alun Jombang - Area Tempat Duduk"
+      ],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 122,
+      "nameV1": "Area Playgorund",
+      "groupV1": "Alun-Alun Jombang",
+      "categoryV2": "Area Publik",
+      "lat": -7.557361,
+      "lng": 112.233619,
+      "statusV2": "online",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=122",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=122&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:52.385066+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.032
+      },
+      "namesV2": [
+        "Alun-alun Jombang - Area Playgorund"
+      ],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 123,
+      "nameV1": "Parkiran Selatan",
+      "groupV1": "Alun-Alun Jombang",
+      "categoryV2": "Area Publik",
+      "lat": -7.557653,
+      "lng": 112.233399,
+      "statusV2": "online",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=123",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=123&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:02.083524+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.015
+      },
+      "namesV2": [
+        "Alun-alun Jombang - Parkiran Selatan"
+      ],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 124,
+      "nameV1": "Tempat Duduk Timur",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=124",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=124&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:49.501434+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.016
+      },
+      "namesV2": [],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 125,
+      "nameV1": "Pintu Barat Tengah",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=125",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=125&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:02.209876+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.015
+      },
+      "namesV2": [],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 126,
+      "nameV1": "Alun2 Utara",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=126",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=126&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:15.105232+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.016
+      },
+      "namesV2": [],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 127,
+      "nameV1": "Pintu Barat Selatan",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=127",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=127&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:15.229533+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.016
+      },
+      "namesV2": [],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 128,
+      "nameV1": "Pendopo Alun2 Utara",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=128",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=128&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:28.112673+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 8.344
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 8.875
+          }
+        ],
+        "framesDiffer": false,
+        "durationSeconds": 9.375
+      },
+      "namesV2": [],
+      "observedStatus": "placeholder_error",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Gambar hitam bertuliskan Unable to stream; bukan pemandangan kamera."
+    },
+    {
+      "monitor": 129,
+      "nameV1": "Gerbang Alun2 Selatan",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=129",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=129&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:28.238016+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 9.39
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 9.89
+          }
+        ],
+        "framesDiffer": false,
+        "durationSeconds": 10.375
+      },
+      "namesV2": [],
+      "observedStatus": "placeholder_error",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Gambar hitam bertuliskan Unable to stream; bukan pemandangan kamera."
+    },
+    {
+      "monitor": 130,
+      "nameV1": "Jalan Alun2 Tengah",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=130",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=130&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:37.494588+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 0.89
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 1.39
+          }
+        ],
+        "framesDiffer": false,
+        "durationSeconds": 1.875
+      },
+      "namesV2": [],
+      "observedStatus": "placeholder_error",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Gambar hitam bertuliskan Unable to stream; bukan pemandangan kamera."
+    },
+    {
+      "monitor": 131,
+      "nameV1": "Pojok Alun2 Timur Utara",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=131",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=131&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:38.609198+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 9.859
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 6214,
+            "sha256": "f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2",
+            "elapsed": 10.359
+          }
+        ],
+        "framesDiffer": false,
+        "durationSeconds": 10.89
+      },
+      "namesV2": [],
+      "observedStatus": "placeholder_error",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Gambar hitam bertuliskan Unable to stream; bukan pemandangan kamera."
+    },
+    {
+      "monitor": 132,
+      "nameV1": "Pojok Alun2 Utara Timur",
+      "groupV1": "Alun-Alun Jombang",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=132",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=132&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:49:39.366251+00:00",
+        "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+        "durationSeconds": 13.015
+      },
+      "namesV2": [],
+      "observedStatus": "timeout",
+      "deliveredResolution": null,
+      "note": "Tidak ada frame dalam timeout 12 detik; bukan bukti mati permanen."
+    },
+    {
+      "monitor": 133,
+      "nameV1": "Keplak Sari Arah Timur",
+      "groupV1": "Simpang Keplak Sari",
+      "categoryV2": "Persimpangan",
+      "lat": -7.537998,
+      "lng": 112.264224,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=133",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=133&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:05.519240+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66673,
+            "sha256": "ad60109836bcda54ca354f2aabbb9a4dce4d5c63a6704a14cf96a967536ca0eb",
+            "elapsed": 0.406
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66879,
+            "sha256": "ade3136495a01240e5daa8b7c0bdea0e3a9bdac2ac1b55ce47e28935029e16d4",
+            "elapsed": 0.688
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.438
+      },
+      "namesV2": [
+        "Simpang Keplaksari (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 134,
+      "nameV1": "Keplak Sari Barat",
+      "groupV1": "Simpang Keplak Sari",
+      "categoryV2": "Persimpangan",
+      "lat": -7.537849,
+      "lng": 112.263,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=134",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=134&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:06.430296+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 56664,
+            "sha256": "e63cfa33dd4440625e4982af58ba2b51996cc3198adc58c6b6b35211843c13b8",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 57494,
+            "sha256": "ef710549cdea005729ec6d815b4a834c41ea3588ad0b87a29ba54f6c012efd6b",
+            "elapsed": 0.735
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.047
+      },
+      "namesV2": [
+        "Simpang Keplaksari (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 135,
+      "nameV1": "Simpang Terminal Timur",
+      "groupV1": "Simpang Terminal",
+      "categoryV2": "Persimpangan",
+      "lat": -7.533999,
+      "lng": 112.262259,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=135",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=135&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:07.476237+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 57853,
+            "sha256": "889d37061007579db37259e04093d22116551b4813766f8ab17f4db2f0ba3045",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 58423,
+            "sha256": "cb78968ec7e0d94982b8d330570bef484704f16f2884f1727a1fa66cbf7e1b1c",
+            "elapsed": 0.735
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.0
+      },
+      "namesV2": [
+        "Simpang Terminal (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 136,
+      "nameV1": "Simpang Terminal Utara",
+      "groupV1": "Simpang Terminal",
+      "categoryV2": "Persimpangan",
+      "lat": -7.533744,
+      "lng": 112.26286,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=136",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=136&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:07.983024+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 59492,
+            "sha256": "94eb4623b43b9ce9fdfdf2a5dd3c4aca6a6d67c1bd990b20fe3b1aa4c51b43d9",
+            "elapsed": 0.375
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 59563,
+            "sha256": "460a62b06954a54b623f355acafdc1357f6285e82d7d93f33031b88a6751983a",
+            "elapsed": 0.64
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.953
+      },
+      "namesV2": [
+        "Simpang Terminal (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 137,
+      "nameV1": "Simpang terminal Selatan",
+      "groupV1": "Simpang Terminal",
+      "categoryV2": "Persimpangan",
+      "lat": -7.534977,
+      "lng": 112.262388,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=137",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=137&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:08.471063+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 69672,
+            "sha256": "f827d72679e7835d63c633e6c4cc1ea26d4a6901675f46918c0695d6c8b75c94",
+            "elapsed": 0.438
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 69469,
+            "sha256": "56f8eabb3c307faf46b711e53c70ba81d84bfde6c54909e9ec4770c23a225260",
+            "elapsed": 0.719
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.985
+      },
+      "namesV2": [
+        "Simpang Terminal (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 138,
+      "nameV1": "Keplak Sari Utara",
+      "groupV1": "Simpang Keplak Sari",
+      "categoryV2": "Persimpangan",
+      "lat": -7.537147,
+      "lng": 112.263623,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=138",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=138&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:06.959762+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63842,
+            "sha256": "f5686dac3a15c95222afaed6e34630e204c9876de716f8868ff69ada17efb96c",
+            "elapsed": 0.484
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63536,
+            "sha256": "f14eeb11120a4c7016a516abd99597283922467de8696cd747d7c0984f824ea8",
+            "elapsed": 0.734
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.031
+      },
+      "namesV2": [
+        "Simpang Keplaksari (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 139,
+      "nameV1": "Mojongapit Barat",
+      "groupV1": "Simpang Mojongapit",
+      "categoryV2": "Persimpangan",
+      "lat": -7.538296,
+      "lng": 112.248344,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=139",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=139&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:02.521862+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 46015,
+            "sha256": "64277abcce1211206337eb1a022e6233ca340a177680d79a26c1aeac6ac7b372",
+            "elapsed": 1.391
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 45909,
+            "sha256": "193d7e96f9bba7337d1355254f7db4df4a820c687b0c7cefe519a376ad4b86f5",
+            "elapsed": 1.703
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.984
+      },
+      "namesV2": [
+        "Simpang Mojongapit (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 140,
+      "nameV1": "Mojongapit Timur",
+      "groupV1": "Simpang Mojongapit",
+      "categoryV2": "Persimpangan",
+      "lat": -7.538211,
+      "lng": 112.249718,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=140",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=140&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:04.504997+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 53333,
+            "sha256": "644fb308c4ba40126685d0424ac9c25db775a667702e4ca94d22cd521e79e125",
+            "elapsed": 0.407
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 52960,
+            "sha256": "4571239f137394aad0ded57253703b53d0156beacc02d578483abbc2c6ca1996",
+            "elapsed": 0.719
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.016
+      },
+      "namesV2": [
+        "Simpang Mojongapit (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 141,
+      "nameV1": "Mojongapit Utara",
+      "groupV1": "Simpang Mojongapit",
+      "categoryV2": "Persimpangan",
+      "lat": -7.537615,
+      "lng": 112.249676,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=141",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=141&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:05.414146+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 51182,
+            "sha256": "3518c5bae58c4d3d409cfe982a95b0fed409a912742d14b92c09ccac5c32aa65",
+            "elapsed": 0.406
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 52159,
+            "sha256": "a4a634f2beef3edb39cbf225e8c27ee939335024e593a1ed79a28bab6f1c1c3f",
+            "elapsed": 0.718
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.015
+      },
+      "namesV2": [
+        "Simpang Mojongapit (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 142,
+      "nameV1": "Stadion Selatan",
+      "groupV1": "Simpang Stadion",
+      "categoryV2": "Persimpangan",
+      "lat": -7.538955,
+      "lng": 112.245297,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=142",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=142&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:08.942486+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 35707,
+            "sha256": "56b7947f738cf3fa156e361b0a45d2bfcd9e05f9cbab5410d65b141b52dfb490",
+            "elapsed": 0.359
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 35686,
+            "sha256": "66289833695964e41777808b4f4400ffeca13b8631f34af9dbd9d4fb377d720a",
+            "elapsed": 0.547
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.703
+      },
+      "namesV2": [
+        "Simpang Stadion (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 143,
+      "nameV1": "Weru Selatan",
+      "groupV1": "Simpang Weru",
+      "categoryV2": "Persimpangan",
+      "lat": -7.533105,
+      "lng": 112.251027,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=143",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=143&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:09.464531+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 71262,
+            "sha256": "5989e774253af61030bbfb6d44a1d16d961d1e1dd60e0b06ec3175cbf8f21c48",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 71298,
+            "sha256": "e553a72ae88a585b1030dcb9c38766399d82ef1b005b9de4d4502d0efedf3314",
+            "elapsed": 0.921
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.125
+      },
+      "namesV2": [
+        "Simpang Weru (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 144,
+      "nameV1": "Weru Utara",
+      "groupV1": "Simpang Weru",
+      "categoryV2": "Persimpangan",
+      "lat": -7.532403,
+      "lng": 112.251241,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=144",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=144&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:09.642486+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 65907,
+            "sha256": "848c6720bbbdeb2d929fb628ab261832c59714540c92850577fd2460fa54eb3f",
+            "elapsed": 0.719
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 67561,
+            "sha256": "f804927fccb6d84409ed8bcd44c2e8316a3a193a293606ac789d37d062078c05",
+            "elapsed": 0.766
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.016
+      },
+      "namesV2": [
+        "Simpang Weru (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 145,
+      "nameV1": "Taman Informasi Utara",
+      "groupV1": "Simpang Taman Informasi",
+      "categoryV2": "Persimpangan",
+      "lat": -7.544167,
+      "lng": 112.237144,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=145",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=145&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:10.586489+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73641,
+            "sha256": "e31461626289c3cce87bb82b94479db2af131b06e64de1a4b0d15b9528ed8663",
+            "elapsed": 0.39
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 74569,
+            "sha256": "5b0e4b5fa9e6000b722bbb034ea4f830293a24fe8b582218330b94d6c3ba3123",
+            "elapsed": 0.656
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.953
+      },
+      "namesV2": [
+        "Simpang Tugu (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 146,
+      "nameV1": "Taman Informasi Barat",
+      "groupV1": "Simpang Taman Informasi",
+      "categoryV2": "Persimpangan",
+      "lat": -7.544433,
+      "lng": 112.236811,
+      "statusV2": "online",
+      "statusV1": "Running",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=146",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=146&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:10.666262+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 71086,
+            "sha256": "b4874d36ced311b4a649d06d68104931b9a7e1adc3465fbbda81017206890560",
+            "elapsed": 0.406
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 70955,
+            "sha256": "33952d2224860702cc6c8bdf3afe909aee1f340dde7cb93288b99c7e1047ce75",
+            "elapsed": 0.703
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.015
+      },
+      "namesV2": [
+        "Simpang Tugu (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 147,
+      "nameV1": "Taman Informasi Selatan",
+      "groupV1": "Simpang Taman Informasi",
+      "categoryV2": "Persimpangan",
+      "lat": -7.544688,
+      "lng": 112.237058,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=147",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=147&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:11.540446+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 62368,
+            "sha256": "c1e73ce43eebd6d05cca1db6a27a7c2a65108f8a150a2b9cbc11ee0b09c7e10e",
+            "elapsed": 0.437
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 59617,
+            "sha256": "c64fbddd015468a0c651a1f71d441b7a51b17e6f0cdab9495edf69e4e877f0fd",
+            "elapsed": 1.093
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.093
+      },
+      "namesV2": [
+        "Simpang Tugu (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 148,
+      "nameV1": "Taman Informasi Timur",
+      "groupV1": "Simpang Taman Informasi",
+      "categoryV2": "Persimpangan",
+      "lat": -7.544518,
+      "lng": 112.237326,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=148",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=148&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:11.672878+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 36711,
+            "sha256": "a6d8f94e658e9771a32ee0c6772567e7c16b688f204e3291802c6e2c125364be",
+            "elapsed": 0.407
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 36850,
+            "sha256": "fdf6a34655abc93b3326d915f2aed0ed101b37c8b6a41d13d595cd6d52d16b3f",
+            "elapsed": 0.625
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.782
+      },
+      "namesV2": [
+        "Simpang Tugu (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 149,
+      "nameV1": "Simpang RSUD Utara",
+      "groupV1": "Simpang RSUD Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.54874,
+      "lng": 112.236371,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=149",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=149&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:12.450561+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66970,
+            "sha256": "08a558a25747f2010a529aa80be1cc812dc2d0d01ecf9b6ab1746d239b3a3480",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66548,
+            "sha256": "c7e2c74853b387fe5bfc9741371d4d998b75702ac200147ba3a47ae5892de172",
+            "elapsed": 0.734
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.015
+      },
+      "namesV2": [
+        "Simpang RSUD (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 150,
+      "nameV1": "Simpang RSUD Barat",
+      "groupV1": "Simpang RSUD Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.548847,
+      "lng": 112.23577,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=150",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=150&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:12.624028+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 51006,
+            "sha256": "fec405bb55bcb56fd0f8dd578ad3871b22a9e742be8b7c98965c023ee3138485",
+            "elapsed": 0.469
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 50763,
+            "sha256": "8fe226af8e89169d350f2af03654d37d150e318ea8386d218145acd625234f84",
+            "elapsed": 0.75
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.016
+      },
+      "namesV2": [
+        "Simpang RSUD (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 151,
+      "nameV1": "Dimpang RSUD Timur",
+      "groupV1": "Simpang RSUD Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.548974,
+      "lng": 112.236628,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=151",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=151&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:13.468526+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 40770,
+            "sha256": "097fb6ca90822ba96a578f1e74ccfec81e9efd9648511c1ef5bc2dc3a96a3603",
+            "elapsed": 0.375
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 40709,
+            "sha256": "bfb09a74fafa67d2ae43d451f8add715a41b869d4bfbd67504e89a71b47076af",
+            "elapsed": 0.563
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.735
+      },
+      "namesV2": [
+        "Simpang RSUD (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 152,
+      "nameV1": "Simpang RSUD Sealatan",
+      "groupV1": "Simpang RSUD Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.549145,
+      "lng": 112.236285,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=152",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=152&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:13.644713+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 53402,
+            "sha256": "25185d912a63ecf658556f1b21538032c5689da9b18ab3e983c67f34f88b6de2",
+            "elapsed": 0.438
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 53282,
+            "sha256": "074c391e0aba4704073d0dc33d7077a271b3edbf0b7b4bca7710e2debb9ecf1a",
+            "elapsed": 0.734
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.016
+      },
+      "namesV2": [
+        "Simpang RSUD (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 153,
+      "nameV1": "Kebonrojo Barat",
+      "groupV1": "Simpang Kebonrojo",
+      "categoryV2": "Persimpangan",
+      "lat": -7.553654,
+      "lng": 112.235042,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=153",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=153&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:14.202887+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 33440,
+            "sha256": "5a856172d139bbde7e989e05125e3bcc3d9d09de7724d5525b5dd4eaeca5c9b3",
+            "elapsed": 0.406
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 33487,
+            "sha256": "435583796ada9eb81be5b9a1d23a844cd153dac4760bc1e883a82385a04a5a23",
+            "elapsed": 0.703
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.0
+      },
+      "namesV2": [
+        "Simpang Kebonrojo (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 154,
+      "nameV1": "Kebonrojo Timur",
+      "groupV1": "Simpang Kebonrojo",
+      "categoryV2": "Persimpangan",
+      "lat": -7.553867,
+      "lng": 112.236029,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=154",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=154&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:14.660591+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 56918,
+            "sha256": "cd8d55829f42f3b9ac957cce31ddce0e8a39abc5e504dd392989955a37e38aa1",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 56835,
+            "sha256": "a4e8fc8343b2bbfa7e9eb74ff303442e7435bec18d82b633c07b2da919e5606f",
+            "elapsed": 0.718
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.0
+      },
+      "namesV2": [
+        "Simpang Kebonrojo (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 155,
+      "nameV1": "SMA 2 Utara",
+      "groupV1": "Simpang SMA 2 Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.551357,
+      "lng": 112.227788,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=155",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=155&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:15.207470+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 69634,
+            "sha256": "36bcf1c9301f5384bdd06da3933f27fca98f794c355109c5ad9e12e39bb54d63",
+            "elapsed": 0.406
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 69635,
+            "sha256": "f0f1ef43d75155ddb624945dfec28ff9295a30a04d43b8bc958163a5765f99c2",
+            "elapsed": 0.671
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.984
+      },
+      "namesV2": [
+        "Simpang SMAN 2 Jombang (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 156,
+      "nameV1": "SMA 2 Barat",
+      "groupV1": "Simpang SMA 2 Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.55174,
+      "lng": 112.227209,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=156",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=156&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:15.663871+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 47825,
+            "sha256": "fe6a37e2b0df5e09892049f87ddd6ad510b62feb1484603e809c7847520ab083",
+            "elapsed": 0.515
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 47784,
+            "sha256": "6b67f2492f34b8c66653e585167ad41bfe89cc1233264f17c0837a21560329af",
+            "elapsed": 0.843
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.984
+      },
+      "namesV2": [
+        "Simpang SMAN 2 Jombang (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 157,
+      "nameV1": "Sma 2 Selatan",
+      "groupV1": "Simpang SMA 2 Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.55242,
+      "lng": 112.227444,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=157",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=157&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:16.194952+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 62258,
+            "sha256": "6a211ad8817cf16973b3e5ea588a7ff63978072c592c222f945cafb4061f0de9",
+            "elapsed": 1.719
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 62510,
+            "sha256": "2f1ca6c254f294fe3abe0058edff417062cb520ffb3717d97e74dd09f2501e5c",
+            "elapsed": 1.781
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 2.016
+      },
+      "namesV2": [
+        "Simpang SMAN 2 Jombang (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 158,
+      "nameV1": "SMA 2 Timur",
+      "groupV1": "Simpang SMA 2 Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.551952,
+      "lng": 112.228001,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=158",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=158&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:16.641038+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63383,
+            "sha256": "6dc2ef38661f0d4902582a0ecd7e21b0e2f544653b7da1cc68d3dfe74e11ada6",
+            "elapsed": 0.484
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 63340,
+            "sha256": "2180bdf9bcc93407e1dbe704d281652b2d883ad344af81d66a855c5bc6bb45be",
+            "elapsed": 0.75
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.016
+      },
+      "namesV2": [
+        "Simpang SMAN 2 Jombang (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 159,
+      "nameV1": "Sengon Timur",
+      "groupV1": "Simpang Sengon",
+      "categoryV2": "Persimpangan",
+      "lat": -7.550549,
+      "lng": 112.221817,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=159",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=159&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:17.655765+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 86373,
+            "sha256": "d32a2e7b300fdc0e7c3d2628bed0af13d294521e9795361a48dfb766523d59cf",
+            "elapsed": 0.515
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 86306,
+            "sha256": "68bc228b4f1e956c0287f0b6d2985cf536349abe5a8f5d196dec9e9eba20eb99",
+            "elapsed": 0.828
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.0
+      },
+      "namesV2": [
+        "Simpang Sengon (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 160,
+      "nameV1": "Sengon Utara",
+      "groupV1": "Simpang Sengon",
+      "categoryV2": "Persimpangan",
+      "lat": -7.549783,
+      "lng": 112.221646,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=160",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=160&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:18.207960+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 55780,
+            "sha256": "56feb91bf9fadd495e52ed0c643a800c687bfecb005abc94f37d4fa721024520",
+            "elapsed": 1.031
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 56135,
+            "sha256": "a90545d7b43328e76150cab71a6c230a15da0bcbe32ce03fee8964d9b7a18d50",
+            "elapsed": 1.171
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.203
+      },
+      "namesV2": [
+        "Simpang Sengon (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 161,
+      "nameV1": "Sengon Barat",
+      "groupV1": "Simpang Sengon",
+      "categoryV2": "Persimpangan",
+      "lat": -7.550187,
+      "lng": 112.221131,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=161",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=161&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:18.663633+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73816,
+            "sha256": "45f9b5426800981aedb9f32b6f8adde802c01592674e9af145b0b61b12cfb2ba",
+            "elapsed": 0.64
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73277,
+            "sha256": "8b672f41c0265537987f0e755f9936476da3e4364f8ea0fd8a72c329453c4d03",
+            "elapsed": 0.797
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.14
+      },
+      "namesV2": [
+        "Simpang Sengon (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 162,
+      "nameV1": "Sengon Selatan",
+      "groupV1": "Simpang Sengon",
+      "categoryV2": "Persimpangan",
+      "lat": -7.550719,
+      "lng": 112.221088,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=162",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=162&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:19.411436+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73703,
+            "sha256": "6e731693cbee22973ef703ee0fb06205e5f90a3afee41ddab58d6d0abfcf37f8",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 73656,
+            "sha256": "0af8dff79c2cb48d6f08ac81e301f7c3618f771d659b4f26ad7cca8d6ef366da",
+            "elapsed": 0.734
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.968
+      },
+      "namesV2": [
+        "Simpang Sengon (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 163,
+      "nameV1": "Pabrik Gula Timur",
+      "groupV1": "Simpang Pabrik Gula Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.537275,
+      "lng": 112.227016,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=163",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=163&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:19.799341+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 49211,
+            "sha256": "85b04cf348bc7f719da76ba98742b2176da24aaa3137da05a1f5245d7d88b6c4",
+            "elapsed": 0.61
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 48650,
+            "sha256": "5f2fc7bd02773b1e9760f5a52c3ca30b2399951e30a7acd8c3fb1d3ad1551972",
+            "elapsed": 0.844
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.094
+      },
+      "namesV2": [
+        "Simpang PG Jombang (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 164,
+      "nameV1": "Pabrik Gula Selatan",
+      "groupV1": "Simpang Pabrik Gula Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.537743,
+      "lng": 112.226457,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=164",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=164&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:20.374872+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 33954,
+            "sha256": "db549901763a97cc206e329776779de00a0a33864247dcff8b75a8053c13e48d",
+            "elapsed": 0.438
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 33852,
+            "sha256": "ce1c4b0910a97a5bf669ad5dd5e52b7d67fdfcb03cec8edb05f8649a20db01de",
+            "elapsed": 0.766
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.047
+      },
+      "namesV2": [
+        "Simpang PG Jombang (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 165,
+      "nameV1": "Pabrik Gula Barat",
+      "groupV1": "Simpang Pabrik Gula Jombang",
+      "categoryV2": "Persimpangan",
+      "lat": -7.53702,
+      "lng": 112.2262,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=165",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=165&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:20.893379+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 45988,
+            "sha256": "c9e6e28d76505498ba60cf3efa10d0ea9fc9bdf07aa00160d0da530cf9be2411",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 46067,
+            "sha256": "74f3bfbf619feca832681536542e8229ab83d7b1b34f396c5bc5939f21ad4d58",
+            "elapsed": 0.891
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.141
+      },
+      "namesV2": [
+        "Simpang PG Jombang (Barat)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 166,
+      "nameV1": "Jomplangan KA Pandan Utara",
+      "groupV1": "Simpang Jomplangan KA Pandan",
+      "categoryV2": "Persimpangan",
+      "lat": -7.560461,
+      "lng": 112.225384,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=166",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=166&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:21.422480+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 61707,
+            "sha256": "60c1c9bc48911df4597c76d3de8704c0af761fddb86b5e1b2dfd51e99da179d6",
+            "elapsed": 0.407
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 62056,
+            "sha256": "76f6db305854df828c233325517bc78edbae4e94fe2f5f60f6217c035404bc77",
+            "elapsed": 0.688
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.0
+      },
+      "namesV2": [
+        "Simpang KA Pandanwangi (Utara)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 167,
+      "nameV1": "Jomplangan KA Pandan Timur",
+      "groupV1": "Simpang Jomplangan KA Pandan",
+      "categoryV2": "Persimpangan",
+      "lat": -7.560844,
+      "lng": 112.225771,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=167",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=167&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:22.040354+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 55159,
+            "sha256": "88d190c24c1596c4fcc2f7212d5cc8bffced70c5e504cddf86b1730f667a2f92",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 54624,
+            "sha256": "6908974e5546aabbed21d46354643f7d29b56532ea7c0c0454908d449f8a8c0c",
+            "elapsed": 0.718
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.984
+      },
+      "namesV2": [
+        "Simpang KA Pandanwangi (Timur)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 168,
+      "nameV1": "Jomplangan KA Pandan Selatan",
+      "groupV1": "Simpang Jomplangan KA Pandan",
+      "categoryV2": "Persimpangan",
+      "lat": -7.561471,
+      "lng": 112.225159,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=168",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=168&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:50:22.428894+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 81363,
+            "sha256": "e6b42c4f1ff81f228652506e264480304dd1380466bf54f8cf5f8d76613a9999",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 81824,
+            "sha256": "63569214d126c5cd1e1451f2da604f437a12ad6e182cb8f9deda7ac25290cad6",
+            "elapsed": 0.719
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.0
+      },
+      "namesV2": [
+        "Simpang KA Pandanwangi (Selatan)"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 170,
+      "nameV1": "Ringin Contong",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.539179,
+      "lng": 112.23812,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=170",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=170&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:44.016409+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 50441,
+            "sha256": "f0f49cdc215d3bd366481bf2378d772727112a5860d6461c9b4f29f61c3edab2",
+            "elapsed": 0.375
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 50609,
+            "sha256": "93d2c11d838949890a53ced57415c26fc08d8c438e4262d63c5c036799c7975a",
+            "elapsed": 0.578
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.75
+      },
+      "namesV2": [
+        "Ringin Contong"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 171,
+      "nameV1": "Depan BCA Selatan",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.539176,
+      "lng": 112.238052,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=171",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=171&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:44.472045+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 37657,
+            "sha256": "fc571c5ed85d19d43350ce869d11b4eae061d8b552273c4fa61657ef62b704be",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 36377,
+            "sha256": "b10df85e296b42851faaaf3b409b5a688b64193707a43a7381033887fcf263ee",
+            "elapsed": 0.672
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.86
+      },
+      "namesV2": [
+        "BCA Selatan"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 172,
+      "nameV1": "Apotik Seger Utara",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.540019,
+      "lng": 112.237889,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=172",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=172&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:44.778060+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 52831,
+            "sha256": "81e6cf0bbfb8fc9200caf11ebe265b2cf2c65afbaacd98cdd2a42df8690fa8a0",
+            "elapsed": 0.422
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 51237,
+            "sha256": "41ab0b3d156773233e636550a6c4f50b16856eb93fdd7fd53db5c9101bd896b8",
+            "elapsed": 0.734
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.063
+      },
+      "namesV2": [
+        "Apotik Seger Utara"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 173,
+      "nameV1": "Apotik Seger Selatan",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.540033,
+      "lng": 112.237859,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=173",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=173&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:45.329626+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 53129,
+            "sha256": "6157198f50c6aa3f36c4548379e7776762cbd3b7d3177748d2579f82b7985519",
+            "elapsed": 0.5
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 53152,
+            "sha256": "bdedc5da427407a79591cb92fdb4a83ecf6048becd31c20d3fad6dfbbc0e0a63",
+            "elapsed": 0.593
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.734
+      },
+      "namesV2": [
+        "Apotik Seger Selatan"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 174,
+      "nameV1": "Kodim Utara",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.543061,
+      "lng": 112.237347,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=174",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=174&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:45.833780+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 57896,
+            "sha256": "805625418425ae07ec3a7a6866a8d575986bb8e3535f763a91e53c24e1f38576",
+            "elapsed": 0.765
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 59042,
+            "sha256": "7fef417cef19bff3f8053d9eb3c1514fd24206b52441d7adcfbc5c6b248681a6",
+            "elapsed": 0.937
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.234
+      },
+      "namesV2": [
+        "Kodim Utara"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 175,
+      "nameV1": "Kodim Selatan",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.53,
+      "lng": 112.25,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=175",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=175&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:46.062074+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 84476,
+            "sha256": "fb1f1a5f2f0197412ec3be2928e3b366542684521715dd495930270aa3723239",
+            "elapsed": 0.5
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 84587,
+            "sha256": "46fd59d0e8d38ef1d9a966232f4e5c9493bec8ae1e3c15195e04c1e7a5f4a9de",
+            "elapsed": 1.187
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.516
+      },
+      "namesV2": [
+        "Kodim Selatan"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 176,
+      "nameV1": "Bank Jatim Utara",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.544082,
+      "lng": 112.237175,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=176",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=176&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:47.068565+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 58585,
+            "sha256": "9fea09ef40fa04be96a764253398cd345a0b5f995408bd2d2ac485b96c113271",
+            "elapsed": 0.391
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 58562,
+            "sha256": "a85d7bebe25cd795d1d7d8122df543746e84e0ec5cbd6ab2a25d7ea982447457",
+            "elapsed": 0.594
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.812
+      },
+      "namesV2": [
+        "Bank Jatim Utara"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 177,
+      "nameV1": "Bank Jatim Selatan",
+      "groupV1": "Jalan Wachid Hasyim",
+      "categoryV2": "Jalan Perkotaan",
+      "lat": -7.544763,
+      "lng": 112.237003,
+      "statusV2": "online",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=177",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=177&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:47.584140+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 51368,
+            "sha256": "c238c7022bbf6c0f147b6c145e827d697fbaaf070aee15f28965c9a8aee8b9e3",
+            "elapsed": 0.375
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 51403,
+            "sha256": "359e6a5083f4218ab8311876a79f6721f982195539e6db4f33eb6e11a54281e9",
+            "elapsed": 0.562
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.734
+      },
+      "namesV2": [
+        "Bank Jatim Selatan"
+      ],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 178,
+      "nameV1": "Jembatan Van Henggel Utara",
+      "groupV1": "Jalan Wachid Hasyim",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=178",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=178&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:47.885878+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 67728,
+            "sha256": "1861cae9bb13681b1270cb607c73d49bce8dc6feb62f7b403902417bcda0dd57",
+            "elapsed": 0.485
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 66535,
+            "sha256": "c8d1067dd6db070f726a577e8a2dfb33db9f7b2af8fb370a8d2f0c4a067dd4c5",
+            "elapsed": 0.985
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 1.172
+      },
+      "namesV2": [],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    },
+    {
+      "monitor": 179,
+      "nameV1": "Jembatan Van Henggel Selatan",
+      "groupV1": "Jalan Wachid Hasyim",
+      "statusV1": "Connected",
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=179",
+      "streamTemplate": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=179&mode=jpeg&scale=100&maxfps=10&token={TOKEN_SEMENTARA}",
+      "probe": {
+        "checkedAt": "2026-11-02T03:48:48.311459+00:00",
+        "httpStatus": 200,
+        "headers": {
+          "server": "ZoneMinder Video Server/1.36.33",
+          "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+          "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+        },
+        "frames": [
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 49793,
+            "sha256": "1140419bd367be60be0c5e9645073b6184a67f9fffd61d3012122fe0e26271b3",
+            "elapsed": 0.453
+          },
+          {
+            "dimensions": [
+              640,
+              480
+            ],
+            "bytes": 49694,
+            "sha256": "5b6849a0bd207ce91aef535f646f4c014ad8a976a5072f68331c77642275532f",
+            "elapsed": 0.625
+          }
+        ],
+        "framesDiffer": true,
+        "durationSeconds": 0.859
+      },
+      "namesV2": [],
+      "observedStatus": "scene_received",
+      "deliveredResolution": [
+        640,
+        480
+      ],
+      "note": "Dua frame JPEG diterima; tidak membuktikan jam kamera sinkron atau uptime jangka panjang."
+    }
+  ],
+  "method": {
+    "date": "2026-11-02",
+    "timezone": "Asia/Jakarta",
+    "streamWindowWIB": "10:48:35–10:50:24",
+    "maxConcurrency": 2,
+    "requestParameters": {
+      "mode": "jpeg",
+      "scale": 100,
+      "maxfps": 2
+    },
+    "timeoutSeconds": 12,
+    "requestedFramesPerCamera": 2,
+    "tlsVerification": "Disabled for diagnostic reads after CA-chain verification failed. Do not use this setting in production."
+  },
+  "summary": {
+    "v1Groups": 17,
+    "v1ListedMonitorIds": 75,
+    "v1ReportedStatusIds": 76,
+    "v1VisibleConnectedCards": 62,
+    "v2Cards": 65,
+    "v2UniqueMonitorIds": 63,
+    "unionUniqueMonitorIds": 76,
+    "sceneReceived": 63,
+    "sceneFullHD": 1,
+    "sceneVGA": 62,
+    "placeholderErrors": 4,
+    "timeouts": 9
+  },
+  "qualityProbes": {
+    "hd96": {
+      "checkedAt": "2026-11-02T03:51:52.441801+00:00",
+      "httpStatus": 200,
+      "headers": {
+        "server": "ZoneMinder Video Server/1.36.33",
+        "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "content-length": "232398",
+        "content-type": "image/jpeg"
+      },
+      "frames": [
+        {
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "bytes": 232398,
+          "sha256": "6feae90e76969769504096bb6d9241e71a3974c20cf13045e739f536c835adb6",
+          "elapsed": 2.609
+        }
+      ],
+      "framesDiffer": false,
+      "durationSeconds": 2.641
+    },
+    "half98": {
+      "checkedAt": "2026-11-02T03:51:55.086525+00:00",
+      "httpStatus": 200,
+      "headers": {
+        "server": "ZoneMinder Video Server/1.36.33",
+        "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "content-length": "18627",
+        "content-type": "image/jpeg"
+      },
+      "frames": [
+        {
+          "dimensions": [
+            320,
+            240
+          ],
+          "bytes": 18627,
+          "sha256": "00b4efed51c93b61e1849c9193cd1b77134baff30cbc00c77d4e4dce517c4df7",
+          "elapsed": 0.781
+        }
+      ],
+      "framesDiffer": false,
+      "durationSeconds": 0.781
+    },
+    "width1920_98": {
+      "checkedAt": "2026-11-02T03:51:55.870508+00:00",
+      "httpStatus": 200,
+      "headers": {
+        "server": "ZoneMinder Video Server/1.36.33",
+        "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "content-length": "61494",
+        "content-type": "image/jpeg"
+      },
+      "frames": [
+        {
+          "dimensions": [
+            640,
+            480
+          ],
+          "bytes": 61494,
+          "sha256": "fdf04f45200b0ea575b558dbf5b44236416cf2c1f493898d52d5f204b02cefe2",
+          "elapsed": 1.328
+        }
+      ],
+      "framesDiffer": false,
+      "durationSeconds": 1.328
+    }
+  },
+  "extraProbes": {
+    "default_98": {
+      "checkedAt": "2026-11-02T03:48:58.011440+00:00",
+      "httpStatus": 200,
+      "headers": {
+        "server": "ZoneMinder Video Server/1.36.33",
+        "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+      },
+      "frames": [
+        {
+          "dimensions": [
+            640,
+            480
+          ],
+          "bytes": 61486,
+          "sha256": "f4f8f22bbac112fca2c1a0f44c70765e49cc41a466a7d708532fa7b9c365c746",
+          "elapsed": 0.391
+        },
+        {
+          "dimensions": [
+            640,
+            480
+          ],
+          "bytes": 61511,
+          "sha256": "2fa5945eea58102490160fc7e272b8429c60870af700e048804b715db4d97e2b",
+          "elapsed": 0.469
+        }
+      ],
+      "framesDiffer": true,
+      "durationSeconds": 0.547
+    },
+    "native_120": {
+      "checkedAt": "2026-11-02T03:48:58.557194+00:00",
+      "error": "Failed to perform, curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 12 seconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+      "durationSeconds": 13.032
+    },
+    "crossOrigin_98": {
+      "checkedAt": "2026-11-02T03:49:11.578106+00:00",
+      "httpStatus": 200,
+      "headers": {
+        "server": "ZoneMinder Video Server/1.36.33",
+        "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "content-length": "61373",
+        "content-type": "image/jpeg"
+      },
+      "frames": [
+        {
+          "dimensions": [
+            640,
+            480
+          ],
+          "bytes": 61373,
+          "sha256": "d824f9f0935d8244f8b9c0684052e52024c6adc6637208915847c40e95b67248",
+          "elapsed": 0.484
+        }
+      ],
+      "framesDiffer": false,
+      "durationSeconds": 0.484
+    },
+    "v2Token_98": {
+      "checkedAt": "2026-11-02T03:49:12.069361+00:00",
+      "httpStatus": 200,
+      "headers": {
+        "server": "ZoneMinder Video Server/1.36.33",
+        "cache-control": "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+        "content-type": "multipart/x-mixed-replace; boundary=ZoneMinderFrame"
+      },
+      "frames": [
+        {
+          "dimensions": [
+            640,
+            480
+          ],
+          "bytes": 61403,
+          "sha256": "1e8268fa7f836502f53052ecac27e6548555bcc141bca28336d61478a16da2b2",
+          "elapsed": 0.547
+        }
+      ],
+      "framesDiffer": false,
+      "durationSeconds": 0.578
+    }
+  },
+  "crossOriginBrowserProbe": {
+    "origin": "null (sandboxed iframe)",
+    "directImage": "loaded 640x480",
+    "fetch": "TypeError / CORS unavailable"
+  },
+  "v2Entries": [
+    {
+      "id": "3",
+      "nama": "Alun-alun Jombang - Lapangan Sintetis",
+      "lat": "-7.557116",
+      "lng": "112.233742",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 120,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=120"
+    },
+    {
+      "id": "7",
+      "nama": "Alun-alun Jombang - Area Tempat Duduk",
+      "lat": "-7.557355",
+      "lng": "112.233968",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 121,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=121"
+    },
+    {
+      "id": "8",
+      "nama": "Alun-alun Jombang - Area Playgorund",
+      "lat": "-7.557361",
+      "lng": "112.233619",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 122,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=122"
+    },
+    {
+      "id": "10",
+      "nama": "Alun-alun Jombang - Parkiran Selatan",
+      "lat": "-7.557653",
+      "lng": "112.233399",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 123,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=123"
+    },
+    {
+      "id": "11",
+      "nama": "Sentra Wisata Kuliner 1",
+      "lat": "-7.554665",
+      "lng": "112.230223",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 98,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=98"
+    },
+    {
+      "id": "12",
+      "nama": "Sentra Wisata Kuliner 2",
+      "lat": "-7.554739",
+      "lng": "112.230685",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 100,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=100"
+    },
+    {
+      "id": "13",
+      "nama": "Sentra Wisata Kuliner 3",
+      "lat": "-7.554782",
+      "lng": "112.23105",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 100,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=100"
+    },
+    {
+      "id": "14",
+      "nama": "Sentra Wisata Kuliner 4",
+      "lat": "-7.55493",
+      "lng": "112.231501",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 101,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=101"
+    },
+    {
+      "id": "15",
+      "nama": "Sentra Wisata Kuliner 6",
+      "lat": "-7.555164",
+      "lng": "112.230749",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 98,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=98"
+    },
+    {
+      "id": "16",
+      "nama": "Sentra Wisata Kuliner 7",
+      "lat": "-7.555388",
+      "lng": "112.230019",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 104,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=104"
+    },
+    {
+      "id": "17",
+      "nama": "Sentra Wisata Kuliner 5",
+      "lat": "-7.55509",
+      "lng": "112.230062",
+      "kategori": "Area Publik",
+      "status": "online",
+      "monitor": 102,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=102"
+    },
+    {
+      "id": "19",
+      "nama": "Perbatasan Mojoagung (Barat)",
+      "lat": "-7.56178",
+      "lng": "112.367262",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 96,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=96"
+    },
+    {
+      "id": "20",
+      "nama": "Perbatasan Mojoagung (Timur)",
+      "lat": "-7.560418",
+      "lng": "112.36868",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 106,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=106"
+    },
+    {
+      "id": "21",
+      "nama": "Perbatasan Rejoagung Ngoro (Selatan)",
+      "lat": "-7.725663",
+      "lng": "112.278342",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 107,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=107"
+    },
+    {
+      "id": "22",
+      "nama": "Perbatasan Rejoagung Ngoro (Utara)",
+      "lat": "-7.724962",
+      "lng": "112.27846",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 108,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=108"
+    },
+    {
+      "id": "23",
+      "nama": "Perbatasan Bandarkedungmulyo (Timur)",
+      "lat": "-7.597072",
+      "lng": "112.118278",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 109,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=109"
+    },
+    {
+      "id": "24",
+      "nama": "Perbatasan Bandarkedungmulyo (Barat)",
+      "lat": "-7.597072",
+      "lng": "112.118278",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 110,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=110"
+    },
+    {
+      "id": "25",
+      "nama": "Perbatasan Kabuh (Arah Jombang)",
+      "lat": "-7.397451",
+      "lng": "112.215729",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 111,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=111"
+    },
+    {
+      "id": "26",
+      "nama": "Perbatasan Kabuh (Tapen)",
+      "lat": "-7.398983",
+      "lng": "112.215729",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 112,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=112"
+    },
+    {
+      "id": "27",
+      "nama": "Perbatasan Jombok Ngoro (Selatan)",
+      "lat": "-7.688622",
+      "lng": "112.218647",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 113,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=113"
+    },
+    {
+      "id": "28",
+      "nama": "Perbatasan Jombok Ngoro (Utara)",
+      "lat": "-7.687947",
+      "lng": "112.218892",
+      "kategori": "Perbatasan",
+      "status": "online",
+      "monitor": 114,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=114"
+    },
+    {
+      "id": "29",
+      "nama": "Simpang Mojongapit (Barat)",
+      "lat": "-7.538296",
+      "lng": "112.248344",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 139,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=139"
+    },
+    {
+      "id": "30",
+      "nama": "Simpang Mojongapit (Timur)",
+      "lat": "-7.538211",
+      "lng": "112.249718",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 140,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=140"
+    },
+    {
+      "id": "31",
+      "nama": "Simpang Mojongapit (Utara)",
+      "lat": "-7.537615",
+      "lng": "112.249676",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 141,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=141"
+    },
+    {
+      "id": "32",
+      "nama": "Simpang Keplaksari (Timur)",
+      "lat": "-7.537998",
+      "lng": "112.264224",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 133,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=133"
+    },
+    {
+      "id": "33",
+      "nama": "Simpang Keplaksari (Barat)",
+      "lat": "-7.537849",
+      "lng": "112.263",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 134,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=134"
+    },
+    {
+      "id": "34",
+      "nama": "Simpang Keplaksari (Utara)",
+      "lat": "-7.537147",
+      "lng": "112.263623",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 138,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=138"
+    },
+    {
+      "id": "35",
+      "nama": "Simpang Terminal (Utara)",
+      "lat": "-7.533744",
+      "lng": "112.26286",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 136,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=136"
+    },
+    {
+      "id": "36",
+      "nama": "Simpang Terminal (Selatan)",
+      "lat": "-7.534977",
+      "lng": "112.262388",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 137,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=137"
+    },
+    {
+      "id": "37",
+      "nama": "Simpang Terminal (Barat)",
+      "lat": "-7.533999",
+      "lng": "112.262259",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 135,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=135"
+    },
+    {
+      "id": "38",
+      "nama": "Simpang Stadion (Selatan)",
+      "lat": "-7.538955",
+      "lng": "112.245297",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 142,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=142"
+    },
+    {
+      "id": "39",
+      "nama": "Simpang Weru (Selatan)",
+      "lat": "-7.533105",
+      "lng": "112.251027",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 143,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=143"
+    },
+    {
+      "id": "40",
+      "nama": "Simpang Weru (Utara)",
+      "lat": "-7.532403",
+      "lng": "112.251241",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 144,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=144"
+    },
+    {
+      "id": "41",
+      "nama": "Simpang Tugu (Utara)",
+      "lat": "-7.544167",
+      "lng": "112.237144",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 145,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=145"
+    },
+    {
+      "id": "42",
+      "nama": "Simpang Tugu (Selatan)",
+      "lat": "-7.544688",
+      "lng": "112.237058",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 147,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=147"
+    },
+    {
+      "id": "44",
+      "nama": "Simpang Tugu (Timur)",
+      "lat": "-7.544518",
+      "lng": "112.237326",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 148,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=148"
+    },
+    {
+      "id": "47",
+      "nama": "Simpang Tugu (Barat)",
+      "lat": "-7.544433",
+      "lng": "112.236811",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 146,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=146"
+    },
+    {
+      "id": "48",
+      "nama": "Simpang RSUD (Utara)",
+      "lat": "-7.54874",
+      "lng": "112.236371",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 149,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=149"
+    },
+    {
+      "id": "49",
+      "nama": "Simpang RSUD (Selatan)",
+      "lat": "-7.549145",
+      "lng": "112.236285",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 152,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=152"
+    },
+    {
+      "id": "50",
+      "nama": "Simpang RSUD (Timur)",
+      "lat": "-7.548974",
+      "lng": "112.236628",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 151,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=151"
+    },
+    {
+      "id": "51",
+      "nama": "Simpang RSUD (Barat)",
+      "lat": "-7.548847",
+      "lng": "112.23577",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 150,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=150"
+    },
+    {
+      "id": "52",
+      "nama": "Simpang Kebonrojo (Barat)",
+      "lat": "-7.553654",
+      "lng": "112.235042",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 153,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=153"
+    },
+    {
+      "id": "53",
+      "nama": "Simpang Kebonrojo (Timur)",
+      "lat": "-7.553867",
+      "lng": "112.236029",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 154,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=154"
+    },
+    {
+      "id": "54",
+      "nama": "Simpang SMAN 2 Jombang (Utara)",
+      "lat": "-7.551357",
+      "lng": "112.227788",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 155,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=155"
+    },
+    {
+      "id": "55",
+      "nama": "Simpang SMAN 2 Jombang (Selatan)",
+      "lat": "-7.55242",
+      "lng": "112.227444",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 157,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=157"
+    },
+    {
+      "id": "56",
+      "nama": "Simpang SMAN 2 Jombang (Timur)",
+      "lat": "-7.551952",
+      "lng": "112.228001",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 158,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=158"
+    },
+    {
+      "id": "57",
+      "nama": "Simpang SMAN 2 Jombang (Barat)",
+      "lat": "-7.55174",
+      "lng": "112.227209",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 156,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=156"
+    },
+    {
+      "id": "58",
+      "nama": "Simpang Sengon (Timur)",
+      "lat": "-7.550549",
+      "lng": "112.221817",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 159,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=159"
+    },
+    {
+      "id": "59",
+      "nama": "Simpang Sengon (Selatan)",
+      "lat": "-7.550719",
+      "lng": "112.221088",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 162,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=162"
+    },
+    {
+      "id": "60",
+      "nama": "Simpang Sengon (Barat)",
+      "lat": "-7.550187",
+      "lng": "112.221131",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 161,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=161"
+    },
+    {
+      "id": "61",
+      "nama": "Simpang Sengon (Utara)",
+      "lat": "-7.549783",
+      "lng": "112.221646",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 160,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=160"
+    },
+    {
+      "id": "62",
+      "nama": "Simpang PG Jombang (Timur)",
+      "lat": "-7.537275",
+      "lng": "112.227016",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 163,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=163"
+    },
+    {
+      "id": "63",
+      "nama": "Simpang PG Jombang (Barat)",
+      "lat": "-7.53702",
+      "lng": "112.2262",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 165,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=165"
+    },
+    {
+      "id": "64",
+      "nama": "Simpang PG Jombang (Selatan)",
+      "lat": "-7.537743",
+      "lng": "112.226457",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 164,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=164"
+    },
+    {
+      "id": "65",
+      "nama": "Simpang KA Pandanwangi (Utara)",
+      "lat": "-7.560461",
+      "lng": "112.225384",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 166,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=166"
+    },
+    {
+      "id": "66",
+      "nama": "Simpang KA Pandanwangi (Timur)",
+      "lat": "-7.560844",
+      "lng": "112.225771",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 167,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=167"
+    },
+    {
+      "id": "67",
+      "nama": "Simpang KA Pandanwangi (Selatan)",
+      "lat": "-7.561471",
+      "lng": "112.225159",
+      "kategori": "Persimpangan",
+      "status": "online",
+      "monitor": 168,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=168"
+    },
+    {
+      "id": "68",
+      "nama": "Ringin Contong",
+      "lat": "-7.539179",
+      "lng": "112.23812",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 170,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=170"
+    },
+    {
+      "id": "69",
+      "nama": "BCA Selatan",
+      "lat": "-7.539176",
+      "lng": "112.238052",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 171,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=171"
+    },
+    {
+      "id": "70",
+      "nama": "Apotik Seger Utara",
+      "lat": "-7.540019",
+      "lng": "112.237889",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 172,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=172"
+    },
+    {
+      "id": "71",
+      "nama": "Apotik Seger Selatan",
+      "lat": "-7.540033",
+      "lng": "112.237859",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 173,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=173"
+    },
+    {
+      "id": "72",
+      "nama": "Kodim Utara",
+      "lat": "-7.543061",
+      "lng": "112.237347",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 174,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=174"
+    },
+    {
+      "id": "73",
+      "nama": "Kodim Selatan",
+      "lat": "-7.53",
+      "lng": "112.25",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 175,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=175"
+    },
+    {
+      "id": "74",
+      "nama": "Bank Jatim Utara",
+      "lat": "-7.544082",
+      "lng": "112.237175",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 176,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=176"
+    },
+    {
+      "id": "75",
+      "nama": "Bank Jatim Selatan",
+      "lat": "-7.544763",
+      "lng": "112.237003",
+      "kategori": "Jalan Perkotaan",
+      "status": "online",
+      "monitor": 177,
+      "endpoint": "https://cctv.jombangkab.go.id/zm/cgi-bin/nph-zms?monitor=177"
+    }
+  ]
+}

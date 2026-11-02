@@ -1,0 +1,2140 @@
+[
+  {
+    "id": 96,
+    "name": "Perbatasan Mojoagung (Barat)",
+    "aliases": [
+      "Perbatasan Mojoagung (Barat)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:23.026850+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.56178,
+      "lng": 112.367262
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.56178,
+        "lng": 112.367262
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/96.webp",
+      "capturedAt": "2026-11-02T03:51:52.441801+00:00",
+      "width": 1280,
+      "height": 720
+    }
+  },
+  {
+    "id": 98,
+    "name": "Sentra PKL Jombang Kuliner 1",
+    "aliases": [
+      "Sentra Wisata Kuliner 1",
+      "Sentra Wisata Kuliner 6"
+    ],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:35.287504+00:00",
+    "positionStatus": "conflict",
+    "position": null,
+    "positionCandidates": [
+      {
+        "lat": -7.555164,
+        "lng": 112.230749
+      },
+      {
+        "lat": -7.554665,
+        "lng": 112.230223
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/98.webp",
+      "capturedAt": "2026-11-02T03:51:55.870508+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 99,
+    "name": "Sentra PKL Jombang Kuliner 2",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:35.287504+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": {
+      "url": "/snapshots/99.webp",
+      "capturedAt": "2026-11-02T03:48:35.287504+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 100,
+    "name": "Sentra PKL Jombang Kuliner 3",
+    "aliases": [
+      "Sentra Wisata Kuliner 2",
+      "Sentra Wisata Kuliner 3"
+    ],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:36.365783+00:00",
+    "positionStatus": "conflict",
+    "position": null,
+    "positionCandidates": [
+      {
+        "lat": -7.554782,
+        "lng": 112.23105
+      },
+      {
+        "lat": -7.554739,
+        "lng": 112.230685
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/100.webp",
+      "capturedAt": "2026-11-02T03:48:36.365783+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 101,
+    "name": "Sentra PKL Jombang Kuliner 4",
+    "aliases": [
+      "Sentra Wisata Kuliner 4"
+    ],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:36.435507+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.55493,
+      "lng": 112.231501
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55493,
+        "lng": 112.231501
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/101.webp",
+      "capturedAt": "2026-11-02T03:48:36.435507+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 102,
+    "name": "Sentra PKL Jombang Kuliner 5",
+    "aliases": [
+      "Sentra Wisata Kuliner 5"
+    ],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:37.357797+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.55509,
+      "lng": 112.230062
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55509,
+        "lng": 112.230062
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/102.webp",
+      "capturedAt": "2026-11-02T03:48:37.357797+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 104,
+    "name": "Sentra PKL Jombang Kuliner 7",
+    "aliases": [
+      "Sentra Wisata Kuliner 7"
+    ],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:37.407443+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.555388,
+      "lng": 112.230019
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.555388,
+        "lng": 112.230019
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/104.webp",
+      "capturedAt": "2026-11-02T03:48:37.407443+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 105,
+    "name": "Sentra PKL Jombang Kuliner 8",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:38.473663+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": {
+      "url": "/snapshots/105.webp",
+      "capturedAt": "2026-11-02T03:48:38.473663+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 106,
+    "name": "Perbatasan Mojoagung Arah Mojokerto",
+    "aliases": [
+      "Perbatasan Mojoagung (Timur)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:38.481180+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.560418,
+      "lng": 112.36868
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.560418,
+        "lng": 112.36868
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/106.webp",
+      "capturedAt": "2026-11-02T03:48:38.481180+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 107,
+    "name": "Perbatasan Rejoagung Arah Kandangan",
+    "aliases": [
+      "Perbatasan Rejoagung Ngoro (Selatan)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:39.844579+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.725663,
+      "lng": 112.278342
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.725663,
+        "lng": 112.278342
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/107.webp",
+      "capturedAt": "2026-11-02T03:48:39.844579+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 108,
+    "name": "Perbatasan Rejoagung Arah Ngoro",
+    "aliases": [
+      "Perbatasan Rejoagung Ngoro (Utara)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:40.053647+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.724962,
+      "lng": 112.27846
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.724962,
+        "lng": 112.27846
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/108.webp",
+      "capturedAt": "2026-11-02T03:48:40.053647+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 109,
+    "name": "Perbatasan BandarKM Arah Jombang",
+    "aliases": [
+      "Perbatasan Bandarkedungmulyo (Timur)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:40.914947+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.597072,
+      "lng": 112.118278
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.597072,
+        "lng": 112.118278
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/109.webp",
+      "capturedAt": "2026-11-02T03:48:40.914947+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 110,
+    "name": "Perbatasan BandarKM Arah Nganjuk",
+    "aliases": [
+      "Perbatasan Bandarkedungmulyo (Barat)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:41.105610+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.597072,
+      "lng": 112.118278
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.597072,
+        "lng": 112.118278
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/110.webp",
+      "capturedAt": "2026-11-02T03:48:41.105610+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 111,
+    "name": "Perbatasan Kabuh Arah Tapen",
+    "aliases": [
+      "Perbatasan Kabuh (Arah Jombang)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:42.010212+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.397451,
+      "lng": 112.215729
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.397451,
+        "lng": 112.215729
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/111.webp",
+      "capturedAt": "2026-11-02T03:48:42.010212+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 112,
+    "name": "Perbatasan Kabuh Arah Jombang",
+    "aliases": [
+      "Perbatasan Kabuh (Tapen)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:42.176231+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.398983,
+      "lng": 112.215729
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.398983,
+        "lng": 112.215729
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/112.webp",
+      "capturedAt": "2026-11-02T03:48:42.176231+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 113,
+    "name": "Perbatasan Jombok Ngoro Arah Kediri",
+    "aliases": [
+      "Perbatasan Jombok Ngoro (Selatan)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:43.031136+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.688622,
+      "lng": 112.218647
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.688622,
+        "lng": 112.218647
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/113.webp",
+      "capturedAt": "2026-11-02T03:48:43.031136+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 114,
+    "name": "Perbatasan Jombok Arah Jombang",
+    "aliases": [
+      "Perbatasan Jombok Ngoro (Utara)"
+    ],
+    "category": "Perbatasan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:43.357908+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.687947,
+      "lng": 112.218892
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.687947,
+        "lng": 112.218892
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/114.webp",
+      "capturedAt": "2026-11-02T03:48:43.357908+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 120,
+    "name": "Alun-alun · Lapangan Sintetis",
+    "aliases": [
+      "Alun-alun Jombang - Lapangan Sintetis"
+    ],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:48:49.058853+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.557116,
+      "lng": 112.233742
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.557116,
+        "lng": 112.233742
+      }
+    ],
+    "snapshot": null
+  },
+  {
+    "id": 121,
+    "name": "Alun-alun · Area Tempat Duduk",
+    "aliases": [
+      "Alun-alun Jombang - Area Tempat Duduk"
+    ],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:48:49.183793+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.557355,
+      "lng": 112.233968
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.557355,
+        "lng": 112.233968
+      }
+    ],
+    "snapshot": null
+  },
+  {
+    "id": 122,
+    "name": "Alun-alun · Area Playground",
+    "aliases": [
+      "Alun-alun Jombang - Area Playgorund"
+    ],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:49:52.385066+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.557361,
+      "lng": 112.233619
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.557361,
+        "lng": 112.233619
+      }
+    ],
+    "snapshot": null
+  },
+  {
+    "id": 123,
+    "name": "Alun-alun · Parkiran Selatan",
+    "aliases": [
+      "Alun-alun Jombang - Parkiran Selatan"
+    ],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:49:02.083524+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.557653,
+      "lng": 112.233399
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.557653,
+        "lng": 112.233399
+      }
+    ],
+    "snapshot": null
+  },
+  {
+    "id": 124,
+    "name": "Alun-alun · Tempat Duduk Timur",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:49:49.501434+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 125,
+    "name": "Alun-alun · Pintu Barat Tengah",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:49:02.209876+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 126,
+    "name": "Alun-alun · Alun-alun Utara",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:49:15.105232+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 127,
+    "name": "Alun-alun · Pintu Barat Selatan",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:49:15.229533+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 128,
+    "name": "Alun-alun · Pendopo Alun-alun Utara",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "placeholder_error",
+    "auditDate": "2026-11-02T03:49:28.112673+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 129,
+    "name": "Alun-alun · Gerbang Alun-alun Selatan",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "placeholder_error",
+    "auditDate": "2026-11-02T03:49:28.238016+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 130,
+    "name": "Alun-alun · Jalan Alun-alun Tengah",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "placeholder_error",
+    "auditDate": "2026-11-02T03:49:37.494588+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 131,
+    "name": "Alun-alun · Pojok Alun-alun Timur Utara",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "placeholder_error",
+    "auditDate": "2026-11-02T03:49:38.609198+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 132,
+    "name": "Alun-alun · Pojok Alun-alun Utara Timur",
+    "aliases": [],
+    "category": "Area Publik",
+    "resolution": null,
+    "auditStatus": "timeout",
+    "auditDate": "2026-11-02T03:49:39.366251+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": null
+  },
+  {
+    "id": 133,
+    "name": "Keplak Sari Arah Timur",
+    "aliases": [
+      "Simpang Keplaksari (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:05.519240+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.537998,
+      "lng": 112.264224
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.537998,
+        "lng": 112.264224
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/133.webp",
+      "capturedAt": "2026-11-02T03:50:05.519240+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 134,
+    "name": "Keplak Sari Barat",
+    "aliases": [
+      "Simpang Keplaksari (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:06.430296+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.537849,
+      "lng": 112.263
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.537849,
+        "lng": 112.263
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/134.webp",
+      "capturedAt": "2026-11-02T03:50:06.430296+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 135,
+    "name": "Simpang Terminal Timur",
+    "aliases": [
+      "Simpang Terminal (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:07.476237+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.533999,
+      "lng": 112.262259
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.533999,
+        "lng": 112.262259
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/135.webp",
+      "capturedAt": "2026-11-02T03:50:07.476237+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 136,
+    "name": "Simpang Terminal Utara",
+    "aliases": [
+      "Simpang Terminal (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:07.983024+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.533744,
+      "lng": 112.26286
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.533744,
+        "lng": 112.26286
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/136.webp",
+      "capturedAt": "2026-11-02T03:50:07.983024+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 137,
+    "name": "Simpang terminal Selatan",
+    "aliases": [
+      "Simpang Terminal (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:08.471063+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.534977,
+      "lng": 112.262388
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.534977,
+        "lng": 112.262388
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/137.webp",
+      "capturedAt": "2026-11-02T03:50:08.471063+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 138,
+    "name": "Keplak Sari Utara",
+    "aliases": [
+      "Simpang Keplaksari (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:06.959762+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.537147,
+      "lng": 112.263623
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.537147,
+        "lng": 112.263623
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/138.webp",
+      "capturedAt": "2026-11-02T03:50:06.959762+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 139,
+    "name": "Mojongapit Barat",
+    "aliases": [
+      "Simpang Mojongapit (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:02.521862+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.538296,
+      "lng": 112.248344
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.538296,
+        "lng": 112.248344
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/139.webp",
+      "capturedAt": "2026-11-02T03:50:02.521862+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 140,
+    "name": "Mojongapit Timur",
+    "aliases": [
+      "Simpang Mojongapit (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:04.504997+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.538211,
+      "lng": 112.249718
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.538211,
+        "lng": 112.249718
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/140.webp",
+      "capturedAt": "2026-11-02T03:50:04.504997+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 141,
+    "name": "Mojongapit Utara",
+    "aliases": [
+      "Simpang Mojongapit (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:05.414146+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.537615,
+      "lng": 112.249676
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.537615,
+        "lng": 112.249676
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/141.webp",
+      "capturedAt": "2026-11-02T03:50:05.414146+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 142,
+    "name": "Stadion Selatan",
+    "aliases": [
+      "Simpang Stadion (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:08.942486+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.538955,
+      "lng": 112.245297
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.538955,
+        "lng": 112.245297
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/142.webp",
+      "capturedAt": "2026-11-02T03:50:08.942486+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 143,
+    "name": "Weru Selatan",
+    "aliases": [
+      "Simpang Weru (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:09.464531+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.533105,
+      "lng": 112.251027
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.533105,
+        "lng": 112.251027
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/143.webp",
+      "capturedAt": "2026-11-02T03:50:09.464531+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 144,
+    "name": "Weru Utara",
+    "aliases": [
+      "Simpang Weru (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:09.642486+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.532403,
+      "lng": 112.251241
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.532403,
+        "lng": 112.251241
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/144.webp",
+      "capturedAt": "2026-11-02T03:50:09.642486+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 145,
+    "name": "Taman Informasi Utara",
+    "aliases": [
+      "Simpang Tugu (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:10.586489+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.544167,
+      "lng": 112.237144
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.544167,
+        "lng": 112.237144
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/145.webp",
+      "capturedAt": "2026-11-02T03:50:10.586489+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 146,
+    "name": "Taman Informasi Barat",
+    "aliases": [
+      "Simpang Tugu (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:10.666262+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.544433,
+      "lng": 112.236811
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.544433,
+        "lng": 112.236811
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/146.webp",
+      "capturedAt": "2026-11-02T03:50:10.666262+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 147,
+    "name": "Taman Informasi Selatan",
+    "aliases": [
+      "Simpang Tugu (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:11.540446+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.544688,
+      "lng": 112.237058
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.544688,
+        "lng": 112.237058
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/147.webp",
+      "capturedAt": "2026-11-02T03:50:11.540446+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 148,
+    "name": "Taman Informasi Timur",
+    "aliases": [
+      "Simpang Tugu (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:11.672878+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.544518,
+      "lng": 112.237326
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.544518,
+        "lng": 112.237326
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/148.webp",
+      "capturedAt": "2026-11-02T03:50:11.672878+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 149,
+    "name": "Simpang RSUD Utara",
+    "aliases": [
+      "Simpang RSUD (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:12.450561+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.54874,
+      "lng": 112.236371
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.54874,
+        "lng": 112.236371
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/149.webp",
+      "capturedAt": "2026-11-02T03:50:12.450561+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 150,
+    "name": "Simpang RSUD Barat",
+    "aliases": [
+      "Simpang RSUD (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:12.624028+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.548847,
+      "lng": 112.23577
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.548847,
+        "lng": 112.23577
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/150.webp",
+      "capturedAt": "2026-11-02T03:50:12.624028+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 151,
+    "name": "Simpang RSUD Timur",
+    "aliases": [
+      "Simpang RSUD (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:13.468526+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.548974,
+      "lng": 112.236628
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.548974,
+        "lng": 112.236628
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/151.webp",
+      "capturedAt": "2026-11-02T03:50:13.468526+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 152,
+    "name": "Simpang RSUD Selatan",
+    "aliases": [
+      "Simpang RSUD (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:13.644713+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.549145,
+      "lng": 112.236285
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.549145,
+        "lng": 112.236285
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/152.webp",
+      "capturedAt": "2026-11-02T03:50:13.644713+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 153,
+    "name": "Kebonrojo Barat",
+    "aliases": [
+      "Simpang Kebonrojo (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:14.202887+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.553654,
+      "lng": 112.235042
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.553654,
+        "lng": 112.235042
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/153.webp",
+      "capturedAt": "2026-11-02T03:50:14.202887+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 154,
+    "name": "Kebonrojo Timur",
+    "aliases": [
+      "Simpang Kebonrojo (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:14.660591+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.553867,
+      "lng": 112.236029
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.553867,
+        "lng": 112.236029
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/154.webp",
+      "capturedAt": "2026-11-02T03:50:14.660591+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 155,
+    "name": "SMA 2 Utara",
+    "aliases": [
+      "Simpang SMAN 2 Jombang (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:15.207470+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.551357,
+      "lng": 112.227788
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.551357,
+        "lng": 112.227788
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/155.webp",
+      "capturedAt": "2026-11-02T03:50:15.207470+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 156,
+    "name": "SMA 2 Barat",
+    "aliases": [
+      "Simpang SMAN 2 Jombang (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:15.663871+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.55174,
+      "lng": 112.227209
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55174,
+        "lng": 112.227209
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/156.webp",
+      "capturedAt": "2026-11-02T03:50:15.663871+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 157,
+    "name": "SMA 2 Selatan",
+    "aliases": [
+      "Simpang SMAN 2 Jombang (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:16.194952+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.55242,
+      "lng": 112.227444
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55242,
+        "lng": 112.227444
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/157.webp",
+      "capturedAt": "2026-11-02T03:50:16.194952+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 158,
+    "name": "SMA 2 Timur",
+    "aliases": [
+      "Simpang SMAN 2 Jombang (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:16.641038+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.551952,
+      "lng": 112.228001
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.551952,
+        "lng": 112.228001
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/158.webp",
+      "capturedAt": "2026-11-02T03:50:16.641038+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 159,
+    "name": "Sengon Timur",
+    "aliases": [
+      "Simpang Sengon (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:17.655765+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.550549,
+      "lng": 112.221817
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.550549,
+        "lng": 112.221817
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/159.webp",
+      "capturedAt": "2026-11-02T03:50:17.655765+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 160,
+    "name": "Sengon Utara",
+    "aliases": [
+      "Simpang Sengon (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:18.207960+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.549783,
+      "lng": 112.221646
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.549783,
+        "lng": 112.221646
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/160.webp",
+      "capturedAt": "2026-11-02T03:50:18.207960+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 161,
+    "name": "Sengon Barat",
+    "aliases": [
+      "Simpang Sengon (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:18.663633+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.550187,
+      "lng": 112.221131
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.550187,
+        "lng": 112.221131
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/161.webp",
+      "capturedAt": "2026-11-02T03:50:18.663633+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 162,
+    "name": "Sengon Selatan",
+    "aliases": [
+      "Simpang Sengon (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:19.411436+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.550719,
+      "lng": 112.221088
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.550719,
+        "lng": 112.221088
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/162.webp",
+      "capturedAt": "2026-11-02T03:50:19.411436+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 163,
+    "name": "Pabrik Gula Timur",
+    "aliases": [
+      "Simpang PG Jombang (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:19.799341+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.537275,
+      "lng": 112.227016
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.537275,
+        "lng": 112.227016
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/163.webp",
+      "capturedAt": "2026-11-02T03:50:19.799341+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 164,
+    "name": "Pabrik Gula Selatan",
+    "aliases": [
+      "Simpang PG Jombang (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:20.374872+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.537743,
+      "lng": 112.226457
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.537743,
+        "lng": 112.226457
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/164.webp",
+      "capturedAt": "2026-11-02T03:50:20.374872+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 165,
+    "name": "Pabrik Gula Barat",
+    "aliases": [
+      "Simpang PG Jombang (Barat)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:20.893379+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.53702,
+      "lng": 112.2262
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.53702,
+        "lng": 112.2262
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/165.webp",
+      "capturedAt": "2026-11-02T03:50:20.893379+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 166,
+    "name": "Jomplangan KA Pandan Utara",
+    "aliases": [
+      "Simpang KA Pandanwangi (Utara)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:21.422480+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.560461,
+      "lng": 112.225384
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.560461,
+        "lng": 112.225384
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/166.webp",
+      "capturedAt": "2026-11-02T03:50:21.422480+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 167,
+    "name": "Jomplangan KA Pandan Timur",
+    "aliases": [
+      "Simpang KA Pandanwangi (Timur)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:22.040354+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.560844,
+      "lng": 112.225771
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.560844,
+        "lng": 112.225771
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/167.webp",
+      "capturedAt": "2026-11-02T03:50:22.040354+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 168,
+    "name": "Jomplangan KA Pandan Selatan",
+    "aliases": [
+      "Simpang KA Pandanwangi (Selatan)"
+    ],
+    "category": "Persimpangan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:50:22.428894+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.561471,
+      "lng": 112.225159
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.561471,
+        "lng": 112.225159
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/168.webp",
+      "capturedAt": "2026-11-02T03:50:22.428894+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 170,
+    "name": "Ringin Contong",
+    "aliases": [
+      "Ringin Contong"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:44.016409+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.539179,
+      "lng": 112.23812
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.539179,
+        "lng": 112.23812
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/170.webp",
+      "capturedAt": "2026-11-02T03:48:44.016409+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 171,
+    "name": "Depan BCA Selatan",
+    "aliases": [
+      "BCA Selatan"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:44.472045+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.539176,
+      "lng": 112.238052
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.539176,
+        "lng": 112.238052
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/171.webp",
+      "capturedAt": "2026-11-02T03:48:44.472045+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 172,
+    "name": "Apotik Seger Utara",
+    "aliases": [
+      "Apotik Seger Utara"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:44.778060+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.540019,
+      "lng": 112.237889
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.540019,
+        "lng": 112.237889
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/172.webp",
+      "capturedAt": "2026-11-02T03:48:44.778060+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 173,
+    "name": "Apotik Seger Selatan",
+    "aliases": [
+      "Apotik Seger Selatan"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:45.329626+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.540033,
+      "lng": 112.237859
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.540033,
+        "lng": 112.237859
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/173.webp",
+      "capturedAt": "2026-11-02T03:48:45.329626+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 174,
+    "name": "Kodim Utara",
+    "aliases": [
+      "Kodim Utara"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:45.833780+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.543061,
+      "lng": 112.237347
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.543061,
+        "lng": 112.237347
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/174.webp",
+      "capturedAt": "2026-11-02T03:48:45.833780+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 175,
+    "name": "Kodim Selatan",
+    "aliases": [
+      "Kodim Selatan"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:46.062074+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.53,
+      "lng": 112.25
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.53,
+        "lng": 112.25
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/175.webp",
+      "capturedAt": "2026-11-02T03:48:46.062074+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 176,
+    "name": "Bank Jatim Utara",
+    "aliases": [
+      "Bank Jatim Utara"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:47.068565+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.544082,
+      "lng": 112.237175
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.544082,
+        "lng": 112.237175
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/176.webp",
+      "capturedAt": "2026-11-02T03:48:47.068565+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 177,
+    "name": "Bank Jatim Selatan",
+    "aliases": [
+      "Bank Jatim Selatan"
+    ],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:47.584140+00:00",
+    "positionStatus": "source",
+    "position": {
+      "lat": -7.544763,
+      "lng": 112.237003
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.544763,
+        "lng": 112.237003
+      }
+    ],
+    "snapshot": {
+      "url": "/snapshots/177.webp",
+      "capturedAt": "2026-11-02T03:48:47.584140+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 178,
+    "name": "Jembatan Van Henggel Utara",
+    "aliases": [],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:47.885878+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": {
+      "url": "/snapshots/178.webp",
+      "capturedAt": "2026-11-02T03:48:47.885878+00:00",
+      "width": 640,
+      "height": 480
+    }
+  },
+  {
+    "id": 179,
+    "name": "Jembatan Van Henggel Selatan",
+    "aliases": [],
+    "category": "Jalan Perkotaan",
+    "resolution": [
+      640,
+      480
+    ],
+    "auditStatus": "scene_received",
+    "auditDate": "2026-11-02T03:48:48.311459+00:00",
+    "positionStatus": "missing",
+    "position": null,
+    "positionCandidates": [],
+    "snapshot": {
+      "url": "/snapshots/179.webp",
+      "capturedAt": "2026-11-02T03:48:48.311459+00:00",
+      "width": 640,
+      "height": 480
+    }
+  }
+]
