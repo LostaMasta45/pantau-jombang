@@ -39,8 +39,9 @@ export function HomeMotionVideo(){
   },[reconcile]);
   useEffect(()=>{if(activated)reconcile();},[activated,reconcile]);
   function playPause(){
-    if(!activated||video.current?.paused){scrub.current=false;setExploring(false);manuallyPaused.current=false;canAutoPlay.current=true;setActivated(true);reconcile();}
-    else{manuallyPaused.current=true;video.current.pause();}
+    const element=video.current;if(!element)return;
+    if(!activated||element.paused){scrub.current=false;setExploring(false);manuallyPaused.current=false;canAutoPlay.current=true;setActivated(true);reconcile();}
+    else{manuallyPaused.current=true;element.pause();}
   }
   function explore(){
     const next=!scrub.current;scrub.current=next;setExploring(next);setActivated(true);manuallyPaused.current=next;

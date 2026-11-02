@@ -19,7 +19,7 @@ export function HomeScrollStory({children}:{children:ReactNode}){
     let raf=0;let observed=false;let lastChapter=-1;let requested=false;let small=false;
     const seek=()=>{const video=film.current;if(!video||video.seeking||video.readyState<1||!Number.isFinite(video.duration))return;const target=Math.min(video.duration-.05,wantedTime.current*video.duration);if(Math.abs(video.currentTime-target)>.075)video.currentTime=Math.max(0,target);};
     seekRef.current=seek;
-    function render(){
+    const render=()=>{
       raf=0;if(isReduced())return;
       const {start,travel}=geometry.current;const p=clamp((window.scrollY-start)/travel);const focus=Math.sin(Math.PI*clamp(p/0.85));
       root.dataset.progress=p.toFixed(3);
@@ -33,7 +33,7 @@ export function HomeScrollStory({children}:{children:ReactNode}){
       if(nextChapter!==lastChapter){lastChapter=nextChapter;root.dataset.chapter=String(nextChapter);if(chapter.current)chapter.current.textContent=['01 / DARI DEKAT','02 / DARI ATAS','03 / DARI JALAN'][nextChapter];}
       wantedTime.current=clamp((p-.08)/.72);seek();
       if(observed&&p>.025&&!requested&&!document.hidden){requested=true;setLoadFilm(true);}
-    }
+    };
     const request=()=>{if(!raf)raf=requestAnimationFrame(render);};
     const measure=()=>{small=window.matchMedia('(max-width: 760px)').matches;const pinned=getComputedStyle(sticky).position==='sticky';geometry.current={start:root.getBoundingClientRect().top+window.scrollY,travel:Math.max(1,pinned?root.offsetHeight-sticky.offsetHeight:root.offsetHeight*.75)};request();};
     const preferences=()=>{const disabled=isReduced();root.dataset.motion=disabled?'reduced':'scroll';setMotionEnabled(!disabled);if(disabled){for(const ref of [portrait,aerial,street,copy])if(ref.current){ref.current.style.transform='';ref.current.style.opacity='';}film.current?.pause();}measure();};
