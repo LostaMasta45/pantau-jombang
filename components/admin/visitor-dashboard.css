@@ -1,0 +1,49 @@
+.admin-shell .admin-main { max-width: 1580px; }
+.admin-shell .admin-page-heading { margin-bottom: 24px; }
+.admin-shell .admin-page-heading h1 { font-weight: 600; letter-spacing: -.055em; }
+.admin-shell .admin-metrics { gap: 14px; }
+.admin-shell .admin-metric { position: relative; border-radius: 16px; padding: 23px; }
+.admin-shell .admin-metric > div { align-items: center; }
+.visitor-metric-icon { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--border); border-radius: 11px; color: var(--primary); flex: none; }
+.admin-shell .admin-metric-primary .visitor-metric-icon { color: var(--primary-foreground); border-color: color-mix(in srgb, var(--primary-foreground) 25%, transparent); }
+.admin-shell .admin-metric > strong { font-weight: 550; letter-spacing: -.065em; font-size: clamp(32px, 3.2vw, 48px); margin: 20px 0 13px; }
+.admin-shell .admin-metric > small { display: block; padding-top: 14px; border-top: 1px solid var(--border); font-size: 9px; line-height: 1.8; }
+.admin-shell .admin-metric-primary > small { border-color: color-mix(in srgb, var(--primary-foreground) 25%, transparent); }
+.admin-shell .admin-toolbar > select { background-color: var(--surface); border-radius: 11px; font-size: 11px; }
+.admin-shell .admin-sidebar nav a { position: relative; transition: background 160ms ease, color 160ms ease; }
+.admin-shell .admin-sidebar nav a[aria-current=page] { box-shadow: inset 3px 0 var(--primary); }
+.admin-shell .admin-panel { border-radius: 16px; }
+.admin-shell .admin-large-number { font-variant-numeric: tabular-nums; font-weight: 550; }
+.admin-shell .admin-topbar { background: var(--surface); }
+.visitor-refreshing { font-size: 10px; color: var(--muted-foreground); line-height: 1.8; margin: -8px 0 18px; }
+@media (max-width: 1200px) {
+  .admin-shell .admin-metric { padding: 18px; }
+  .admin-shell .admin-metric > div { align-items: flex-start; gap: 7px; }
+  .visitor-metric-icon { width: 29px; height: 29px; border-radius: 9px; }
+  .visitor-metric-icon svg { width: 15px; }
+}
+@media (max-width: 760px) {
+  .admin-shell .admin-sidebar { padding: 20px 16px 0; }
+  .admin-shell .admin-brand { padding-bottom: 16px; }
+  .admin-shell .admin-sidebar nav { margin: 0 -2px; padding: 3px 2px 17px; }
+  .admin-shell .admin-sidebar nav a { border: 1px solid var(--border); border-radius: 24px; min-height: 42px; padding: 10px 14px; }
+  .admin-shell .admin-sidebar nav a[aria-current=page] { border-color: var(--primary); box-shadow: none; }
+  .admin-shell .admin-topbar { height: 62px; padding: 0 16px; }
+  .admin-shell .admin-main { padding: 28px 16px 40px; }
+  .admin-shell .admin-page-heading h1 { font-size: clamp(29px, 8vw, 36px); }
+  .admin-shell .admin-page-heading > div:first-child { min-width: 0; }
+  .admin-shell .admin-page-heading p { font-size: 11px; }
+  .admin-shell .admin-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; }
+  .admin-shell .admin-toolbar > select { width: 100%; min-width: 0; font-size: 16px; }
+  .admin-shell .admin-metrics { gap: 10px; }
+  .admin-shell .admin-metric { padding: 17px 14px; border-radius: 14px; }
+  .admin-shell .admin-metric > div { align-items: center; font-size: 10px; line-height: 1.6; }
+  .admin-shell .admin-metric > strong { font-size: 36px; margin: 20px 0 12px; }
+  .admin-shell .admin-metric > small { font-size: 8px; line-height: 1.8; padding-top: 12px; }
+  .admin-shell .admin-panel { padding: 21px 16px; }
+  .admin-shell .admin-footer { display: flex; align-items: flex-start; flex-direction: column; gap: 10px; line-height: 1.8; }
+}
+@media (max-width: 360px) {
+  .admin-shell .admin-metric > div { flex-direction: column-reverse; align-items: flex-start; gap: 11px; }
+  .admin-shell .admin-metric > strong { font-size: 32px; }
+}

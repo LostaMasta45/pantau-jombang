@@ -1,0 +1,40 @@
+.logo {
+  display: inline-grid;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  max-width: 100%;
+  aspect-ratio: 720 / 403;
+  vertical-align: middle;
+  line-height: 0;
+}
+
+.header { width: 148px; }
+.compact { width: 96px; }
+.sidebar { width: 156px; }
+.feature { width: 180px; }
+.auth { width: 200px; margin: 32px 0 24px; }
+
+.image {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.white { visibility: hidden; }
+:global(html[data-theme='dark']) .color,
+.onDark .color { visibility: hidden; }
+:global(html[data-theme='dark']) .white,
+.onDark .white { visibility: visible; }
+
+@media (max-width: 899px) {
+  .compact { width: 84px; }
+}
+
+@media (max-width: 760px) {
+  .header { width: 116px; }
+  .sidebar { width: 132px; }
+  .auth { width: 180px; }
+}

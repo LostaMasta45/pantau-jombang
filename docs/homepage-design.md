@@ -1,0 +1,35 @@
+# Homepage motion restored - 3 November 2026
+
+The local editorial redesign below was reverted after the owner reported that it replaced the original moving homepage with manually selected image slides. The public site at https://pantaujombang.web.id/ still serves `HomeLandmark`, with the floating Ringin Contong illustration, rotating orbits and floating notes. `app/page.tsx` and `app/home.css` now use that original homepage again. The shared updated `BrandLogo`, `PublicVisitorStats`, global visitor analytics, privacy link and admin link are retained. No analytics backend or database changes were needed.
+
+The removed local design is backed up under `.local/home-motion-recovery/`. Its components remain on disk but are no longer mounted on the homepage. This recovery changes local source only; it does not publish a deployment.
+
+Focused recovery verification: the local homepage returned HTTP 200 with the original hero heading and `HomeLandmark` markup, no slide selector, updated branding and visitor statistics. The served stylesheet includes the original orbit and floating keyframes and infinite orbit rule; `app/home.css` exactly matches the original committed source. Chrome DevTools MCP and direct Playwright attachment to the existing Chrome session timed out, so visual playback was not verified. No build, typecheck, lint or full test suite was run. The local development server is available at http://127.0.0.1:3012/.
+
+The following records the superseded local design for history.
+
+# Homepage and logo update — 3 November 2026
+
+The shared logo uses the owner's colored PNG in light mode and newly supplied white PNG in dark mode. Both are cropped to their visible artwork, resized onto matching transparent canvases and served as WebP. CSS follows the application's saved theme, including manual theme changes. There is no logo background, padding, border or enclosing shape. The dark footer explicitly uses the white logo in either page theme. The original circular favicon remains.
+
+The homepage replaces the earlier orbit composition with an editorial hero, an interactive Ringin Contong canvas, integrated location search, an asymmetric camera selection, numbered instructions and a source attribution panel. The existing search URLs, camera IDs, favorite destination, visitor statistics, privacy links and independent-viewer notices are retained. Illustration, documentation photographs and dated CCTV archives have distinct labels. No preview is described as a live feed.
+
+## Component research and decision
+
+Documentation/source were compared; external demos were not interactively audited.
+
+| Candidate | Use considered | Decision |
+| --- | --- | --- |
+| [Motion Primitives In View](https://motion-primitives.com/docs/in-view), [public source](https://github.com/ibelick/motion-primitives/blob/main/components/core/in-view.tsx) | Once-only section reveals | Inspiration only. Local IntersectionObserver and WAAPI preserve server-rendered visibility and avoid another wrapper dependency. The documentation endpoint returned 403; its indexed documentation and public source were readable. No component source was copied and no license claim is made for imported code from this collection. |
+| [Magic UI Blur Fade](https://magicui.design/docs/components/blur-fade), [free collection MIT license](https://github.com/magicuidesign/magicui/blob/main/LICENSE.md) | Staggered image/text entrances | Not installed. Kept the hierarchy idea but omitted animated blur and copied no source or demo media. Premium offerings are separate. |
+| [React Bits Spotlight Card](https://reactbits.dev/components/spotlight-card), [MIT + Commons Clause license](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md) | Pointer-responsive feature cards | Not installed. Lighting effects add little to location discovery and touch navigation. This is not a plain MIT collection. No code copied. |
+
+Implementation uses local components, existing Next Image and the installed MIT-licensed Motion package. [AnimatePresence](https://motion.dev/docs/react-animate-presence) crossfades manually selected city views; [LazyMotion](https://motion.dev/docs/react-lazy-motion) loads animation features separately. Existing Motion license notice remains in `licenses/Motion-LICENSE.md`. No dependencies were added.
+
+Motion purpose: make occasional homepage entrances and view changes understandable. Reveals run once using transform and opacity for 600 ms, with 50–60 ms stagger and the existing strong ease-out curve. View changes use 250 ms transform/opacity transitions. Keyboard-initiated view changes are immediate; reduced motion skips reveal movement and switches views immediately. Fine-pointer hover feedback uses CSS transitions. Timers are unnecessary; observers, animations and preference listeners are cleaned up on unmount. Functional links and content remain accessible without reveal JavaScript.
+
+## Focused verification
+
+The reported logo issue was checked in connected Chrome (Profile 1 / Reza). At a 1440 px desktop viewport, the white logo was visible in dark mode with a 148 px width; its wrapper had a transparent background, zero padding and zero corner radius. At a 390 × 844 mobile viewport, the logo measured 116 px and changing to light mode displayed the colored asset. No horizontal page overflow was observed at those sampled widths. The interactive view buttons changed their selected state and displayed documentation photography. Console inspection reported no errors; development preload/reduced-motion warnings were present.
+
+No production build, typecheck, lint or test suite was run. These focused observations do not verify every breakpoint, physical device or sustained animation performance. The local development preview remains at http://127.0.0.1:3012/; nothing was published.

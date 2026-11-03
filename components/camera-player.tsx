@@ -6,6 +6,7 @@ import {Input} from '@/components/ui/input';
 import {positionLabel} from '@/lib/presentation';
 import {Button} from '@/components/ui/button';
 import type {Camera} from '@/lib/catalog';
+import {closeCamera,recordCamera} from '@/lib/analytics/client';
 
 type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string};
 type Presentation='compact'|'focus';
@@ -19,7 +20,13 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const [relay,setRelay]=useState(false);const [relayFrames,setRelayFrames]=useState(false);const [relaySequence,setRelaySequence]=useState(0);const [frameUrl,setFrameUrl]=useState<string|null>(null);const [lastFrame,setLastFrame]=useState('');
   const stage=useRef<HTMLDivElement>(null);const playerRoot=useRef<HTMLDivElement>(null);const moreTrigger=useRef<HTMLButtonElement>(null);const shareInput=useRef<HTMLInputElement>(null);const downloadAbort=useRef<AbortController|null>(null);const downloadTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);const downloadUrl=useRef<string|null>(null);const live=useRef<HTMLImageElement>(null);const zoomed=useRef<HTMLDivElement>(null);const fullTrigger=useRef<HTMLButtonElement>(null);
   const pan=useRef({x:0,y:0});const pointer=useRef<{x:number;y:number;left:number;top:number}|null>(null);
+  const telemetryCamera=useRef(camera.id);
   const full=presentation==='focus'||nativeFull;
+  useEffect(()=>{
+    if(telemetryCamera.current!==camera.id){telemetryCamera.current=camera.id;recordCamera(camera.id,paused||!visible?'paused':'connecting');return;}
+    recordCamera(camera.id,phase);
+  },[camera.id,phase,paused,visible]);
+  useEffect(()=>()=>closeCamera(camera.id),[camera.id]);
   useEffect(()=>{
     const visibility=()=>setVisible(!document.hidden);visibility();document.addEventListener('visibilitychange',visibility);
     const fullscreen=()=>setNativeFull(document.fullscreenElement===playerRoot.current);document.addEventListener('fullscreenchange',fullscreen);

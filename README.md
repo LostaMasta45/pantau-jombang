@@ -57,7 +57,13 @@ Sources: [official v1](https://cctv.jombangkab.go.id/v1/), [official v2](https:/
 
 Use the dedicated Vercel project `pantau-jombang`, Node 22, `npm ci`, and the standard Next.js build. The source repository is private; the portfolio application is public. Noindex remains enabled for this pilot. `.env*`, `.vercel/`, `.local/`, dependencies and generated build files are ignored in Git. An optional `NEXT_PUBLIC_SITE_URL` configures canonical metadata; otherwise the deployment URL is used.
 
-Security: no arbitrary upstream URLs, no server-to-camera writes, no privileged credentials, no database or login, no recording, and no private-network camera access. Browser favorites are non-sensitive local preferences. Production rollout must preserve hostname/certificate verification and the bounded source pin policy. Noindex remains enabled for the pilot.
+Security: no arbitrary upstream URLs, no server-to-camera writes, no private camera credentials, no recording, and no private-network camera access. Browser favorites are non-sensitive local preferences. Production rollout must preserve hostname/certificate verification and the bounded source pin policy. Noindex remains enabled for the pilot.
+
+## Admin and visitor analytics
+
+The application now includes `/admin` with email/password login, visitor summaries and daily charts, realtime activity, observed camera connection results, and superadmin-only visitor locations and access management. The homepage has aggregate visitor statistics. Optional geolocation is rounded on the device before transmission; `/privasi` explains collection and provides revocation controls. Public camera viewing remains independent of analytics availability.
+
+The dedicated CCTV Supabase project is `qkxiradqbkboxsvlpgsj`. MCP OAuth authentication and the database migration are complete; RLS, restricted RPC execution, aggregate statistics, retention scheduling and owner access were verified through MCP. Local credentials are configured in the ignored `.env.local`. Production environment setup and publication remain pending. See `docs/admin-analytics.md` for owner activation and retention details. No build, typecheck or application test suite was run for this implementation.
 
 See `VERIFICATION.md` for actual checks and limitations. Do not interpret historical audit health as current online status.
 

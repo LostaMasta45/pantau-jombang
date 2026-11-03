@@ -9,7 +9,7 @@ html[data-theme] {
   --accent: #DDEEE2;
   --accent-foreground: #145F4C;
   --border: #E7D3C1;
-  --input: #E7D3C1;
+  --input: #9B8978;
   --ring: #1E7055;
   --muted-foreground: #674A3B;
   --theme-muted-surface: #F3E9DF;
@@ -30,6 +30,8 @@ html[data-theme] {
   --ui-disabled-bg: #EEF0ED;
   --ui-disabled-text: #56665E;
   --ui-danger-solid: #A83B42;
+  --ui-danger-text: #FFFFFF;
+  --ui-danger-hover: #8E3038;
   --ui-backdrop: #07120FA6;
 }
 html[data-theme=dark] {
@@ -42,7 +44,7 @@ html[data-theme=dark] {
   --accent: #17372B;
   --accent-foreground: #BCE0CB;
   --border: #294237;
-  --input: #294237;
+  --input: #547362;
   --ring: #E7C979;
   --muted-foreground: #A8BDB1;
   --theme-muted-surface: #14271F;
@@ -60,14 +62,14 @@ html[data-theme=dark] {
   --ui-disabled-bg: #17372B;
   --ui-disabled-text: #91A29A;
   --ui-danger-solid: #F39D9A;
+  --ui-danger-text: #3B171B;
+  --ui-danger-hover: #FFC7C3;
   --ui-backdrop: #06251FCC;
 }
 html[data-theme] body { color: var(--foreground); background: var(--background); }
 html[data-theme] :is(a, button, input):focus-visible { outline-color: var(--ring); }
 .theme-toggle { flex: none; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 12px; color: var(--primary); background: var(--surface); }
 .theme-toggle:hover { background: var(--accent); color: var(--accent-foreground); }
-html[data-theme=dark] [data-variant=destructive] { color: #3B171B; }
-html[data-theme] [data-variant=secondary] { color: var(--primary-foreground); }
 .theme-sun { display: none; }
 html[data-theme=dark] .theme-sun { display: block; }
 html[data-theme=dark] .theme-moon { display: none; }
@@ -80,6 +82,8 @@ html[data-theme=dark] .theme-moon { display: none; }
 .not-found-page p { color: var(--muted-foreground); line-height: 1.9; }
 .not-found-page section > p:first-of-type { font-size: 10px; letter-spacing: 1.5px; }
 .not-found-page section > div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.site-brand-link { display: inline-flex; align-items: center; flex: none; max-width: 100%; min-height: 44px; line-height: 0; }
 
 /* One palette for the map, list, favorites, detail sheets and portalled dialogs. */
 html[data-theme] :is(.explorer-app, .explorer-content, .gallery-view) { background: var(--background); color: var(--foreground); }
@@ -163,6 +167,7 @@ html[data-theme] .home-page {
 }
 html[data-theme=dark] .home-page { --home-on-red: #3B171B; --home-red-hover: #FFC7C3; }
 html[data-theme] .home-page .home-primary { color: var(--primary-foreground) !important; background: var(--primary); }
+html[data-theme] .home-page .home-location-search { border-color: var(--input); }
 html[data-theme] .home-page :is(.home-header .brand-icon, .manifesto-label .brand-icon) { color: var(--primary-foreground); background: var(--primary); }
 html[data-theme] .home-page :is(.home-discover, .home-camera-card, .home-category-links a, .landmark-note, .landmark-caption > a) { background: var(--surface); border-color: var(--border); }
 html[data-theme] .home-page :is(.home-camera-card:first-child, .home-manifesto) { background: var(--theme-green-surface); border-color: var(--theme-green-border); }

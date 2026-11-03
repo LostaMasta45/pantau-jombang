@@ -12,6 +12,8 @@ import {CameraPlayer} from '@/components/camera-player';
 import {CameraDetailPanel} from '@/components/camera-detail-panel';
 import {MobileNav} from '@/components/mobile-nav';
 import {ThemeToggle} from '@/components/theme-toggle';
+import {BrandLogo} from '@/components/brand-logo';
+import {PrivacyButton} from '@/components/visitor-analytics';
 import {auditTime} from '@/lib/presentation';
 import type {Camera} from '@/lib/catalog';
 
@@ -25,7 +27,7 @@ function CameraSearch({query,onChange,className=''}:{query:string;onChange:(valu
 }
 
 function DataNotes({total,mapped}:{total:number;mapped:number}){
-  return <div className="explorer-data-notes"><strong>Tentang kamera dan peta</strong><p>{total} kamera publik · {mapped} titik peta · {total-mapped} kamera tanpa titik pasti.</p><p>Koordinat mengikuti katalog dan belum seluruhnya diverifikasi di lapangan. Titik yang belum tersedia atau berkonflik tidak ditebak.</p><p>Foto sampul adalah arsip audit 2 November 2026, bukan kondisi saat ini. Tayangan dan kualitas koneksi mengikuti ketersediaan kamera.</p></div>;
+  return <div className="explorer-data-notes"><strong>Tentang kamera dan peta</strong><p>{total} kamera publik · {mapped} titik peta · {total-mapped} kamera tanpa titik pasti.</p><p>Koordinat mengikuti katalog dan belum seluruhnya diverifikasi di lapangan. Titik yang belum tersedia atau berkonflik tidak ditebak.</p><p>Foto sampul adalah arsip audit 2 November 2026, bukan kondisi saat ini. Tayangan dan kualitas koneksi mengikuti ketersediaan kamera.</p><p><Link href="/privasi">Informasi privasi</Link> · <PrivacyButton/></p></div>;
 }
 
 export function Viewer({cameras}:{cameras:Camera[]}){
@@ -92,7 +94,7 @@ export function Viewer({cameras}:{cameras:Camera[]}){
     <div ref={explorer} className="explorer-app explorer-desktop-upgrade" data-view={view} data-panel={selected?'open':'closed'} data-presentation={presentation} data-keyboard={!lastPointer.current||undefined} onPointerDownCapture={()=>{lastPointer.current=true;}} onKeyDownCapture={()=>{lastPointer.current=false;}}>
       <a href="#camera-list" className="skip-link" onClick={event=>{if(window.matchMedia('(max-width:899px)').matches){event.preventDefault();changeView('list');requestAnimationFrame(()=>cameraList.current?.focus());}}}>Langsung ke daftar kamera</a>
       <header className="app-header">
-        <Link className="brand" href="/" aria-label="Pantau Jombang, beranda"><span className="brand-icon"><CameraIcon size={21}/></span><span>Pantau <strong>Jombang<span>.</span></strong></span><span className="brand-label">RUANG PUBLIK, LEBIH DEKAT</span></Link>
+        <Link className="site-brand-link" href="/" aria-label="Pantau Jombang, beranda"><BrandLogo size="compact"/></Link>
         <nav className="view-switch" aria-label="Tampilan kamera">
           <Button ref={homeButton} variant="ghost" aria-pressed={view==='map'&&!onlyFavorites} className={view==='map'&&!onlyFavorites?'active':''} onClick={()=>changeView('map')}><Map size={17}/>Peta</Button>
           <Button variant="ghost" aria-pressed={view==='list'&&!onlyFavorites} className={view==='list'&&!onlyFavorites?'active':''} onClick={()=>changeView('list')}><LayoutGrid size={17}/>Daftar</Button>
