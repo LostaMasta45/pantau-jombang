@@ -1,0 +1,45 @@
+.mobile-dock.floating-mobile-dock[hidden] { display: none; }
+@media (max-width: 899px) {
+  .mobile-dock.floating-mobile-dock {
+    --dock-green: #145f4c; --dock-deep: #0c382e; --dock-cream: #f8f5ef;
+    left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom)); height: 94px; max-width: 470px;
+    padding: 0 8px 8px; font-family: var(--font-explorer-mobile), system-ui, sans-serif; align-items: end; contain: layout style;
+  }
+  .floating-mobile-dock .floating-dock-surface {
+    position: absolute; z-index: -1; inset: 18px 0 0; border-radius: 27px;
+    background: linear-gradient(140deg, var(--dock-green), var(--dock-deep));
+    border: 1px solid #ffffff24; box-shadow: 0 12px 28px #062b3030, inset 0 1px 0 #ffffff14;
+  }
+  .floating-mobile-dock .floating-dock-track { position: absolute; inset: 25px 8px 8px; pointer-events: none; z-index: -1; }
+  .floating-mobile-dock .floating-dock-indicator { position: absolute; inset: 0 auto 0 0; width: 20%; }
+  .floating-mobile-dock .floating-dock-indicator > span { position: absolute; inset: 0 3px; border-radius: 19px; background: #ffffff13; border: 1px solid #ffffff17; }
+  .floating-mobile-dock .floating-dock-link {
+    position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    min-width: 0; min-height: 44px; height: 61px; gap: 5px; padding: 0;
+    border: 0; border-radius: 19px; background: transparent; color: #ffffffbd;
+    font: inherit; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer;
+  }
+  .floating-mobile-dock .floating-dock-link[aria-current='page'] { color: #fff; }
+  .floating-mobile-dock .floating-dock-symbol { display: grid; place-items: center; width: 36px; height: 27px; flex: none; }
+  .floating-mobile-dock .floating-dock-label { font-size: 10px; line-height: 1.4; font-weight: 550; letter-spacing: .1px; white-space: nowrap; }
+  .floating-mobile-dock .floating-dock-link[aria-current='page'] .floating-dock-label { font-weight: 750; }
+  .floating-mobile-dock .floating-dock-map { height: 86px; justify-content: flex-start; gap: 3px; }
+  .floating-mobile-dock .floating-dock-map .floating-dock-symbol {
+    position: relative; width: 64px; height: 64px; margin-top: -3px; border: 5px solid var(--background);
+    border-radius: 50%; background: var(--dock-cream); color: var(--dock-green);
+    box-shadow: 0 5px 12px #001f2526, inset 0 0 0 1px #145f4c15;
+  }
+  .floating-mobile-dock .floating-dock-compass {
+    position: absolute; inset: 5px; border: 1px dashed #145f4c42; border-radius: 50%;
+  }
+  .floating-mobile-dock .floating-dock-compass:before,
+  .floating-mobile-dock .floating-dock-compass:after { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; }
+  .floating-mobile-dock .floating-dock-compass:before { top: -2px; left: calc(50% - 2px); background: #a83b42; }
+  .floating-mobile-dock .floating-dock-compass:after { bottom: -2px; left: calc(50% - 2px); background: var(--dock-green); }
+  .floating-mobile-dock .floating-dock-needle { display: grid; place-items: center; }
+  .floating-mobile-dock .floating-dock-map-line { position: absolute; width: 12px; height: 2px; bottom: -1px; border-radius: 2px; background: var(--dock-cream); opacity: 0; transition: opacity 140ms ease; }
+  .floating-mobile-dock .floating-dock-map[aria-current='page'] .floating-dock-map-line { opacity: .9; }
+  .floating-mobile-dock .floating-dock-link:focus-visible { outline: 2px solid var(--dock-cream); outline-offset: 2px; }
+  .privacy-page { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+}

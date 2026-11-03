@@ -4,7 +4,6 @@ import Image from 'next/image';
 import {ArrowUpRight,ArrowRight,Camera,Map,MapPin,Search,Star,Expand,ShieldCheck,Route,GitFork,Building2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
-import {MobileNav} from '@/components/mobile-nav';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {HomeLandmark} from '@/components/home-landmark';
 import {BrandLogo} from '@/components/brand-logo';
@@ -44,6 +43,5 @@ export default function HomePage(){
     </main>
     <PublicVisitorStats/>
     <footer className="home-footer"><Link href="/" className="site-brand-link" aria-label="Pantau Jombang, beranda"><BrandLogo size="feature" onDark noTagline/></Link><span>Dibuat untuk lebih dekat dengan kota kita.</span><div><a href="https://cctv.jombangkab.go.id/v2/" target="_blank" rel="noreferrer">Sumber CCTV: Diskominfo Jombang<ArrowUpRight size={12} aria-hidden="true"/></a><Link href="/privasi">Privasi & lokasi</Link><Link href="/admin">Ruang pengelola</Link><span>Penampil independen · 2026</span></div></footer>
-    <MobileNav/>
   </div>;
 }

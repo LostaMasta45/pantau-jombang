@@ -209,6 +209,30 @@ html[data-theme='dark'] .floating-workspace {
 .floating-workspace .floating-panel-trigger { transition: background-color 140ms ease, transform 120ms var(--ease-out); }
 .floating-workspace .floating-panel-trigger:active { transform: scale(.97); }
 @media (max-width: 899px) {
+  .floating-workspace.explorer-app.explorer-desktop-upgrade { grid-template-rows: var(--mobile-header) minmax(0, 1fr); }
+  .floating-workspace .explorer-footer { display: none; }
+  .floating-workspace .camera-list, .floating-workspace .gallery-view { padding-bottom: calc(var(--mobile-dock) + 16px); }
+  .floating-workspace[data-panel='closed'] .map-canvas .leaflet-bottom { bottom: calc(var(--mobile-dock) + 5px); }
+  html[data-theme] .floating-workspace .map-legend {
+    bottom: calc(var(--mobile-dock) + 12px); background: transparent; border: 0;
+    box-shadow: none; padding: 0; gap: 6px; pointer-events: none;
+  }
+  .floating-workspace .map-legend > span {
+    padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+    border-radius: 8px; background: color-mix(in srgb, var(--surface) 88%, transparent);
+    font-size: 10px; line-height: 1.5;
+  }
+  .floating-workspace .map-start-hint {
+    top: 12px; bottom: auto; left: 12px; right: 66px; gap: 10px; padding: 12px;
+    border-radius: 18px; border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+    background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: var(--floating-shadow);
+  }
+  .floating-workspace .map-start-hint > span {
+    display: grid; width: 34px; height: 34px; border-radius: 11px; flex: none;
+    background: var(--accent); color: var(--primary);
+  }
+  .floating-workspace .map-start-hint strong { font-size: 12px; line-height: 1.5; }
+  .floating-workspace .map-start-hint p { font-size: 11px; line-height: 1.6; margin-top: 3px; }
   .floating-workspace .footer-bar.floating-source-trigger { justify-content: center; gap: 8px; font-size: 9px; line-height: 1.5; padding: 6px 12px; }
   .floating-workspace .footer-data-content { left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - 24px); max-width: 420px; max-height: calc(100dvh - var(--mobile-dock) - 100px); padding: 18px; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; animation: none; }
   .floating-workspace .header-actions > button:last-child { display: none; }

@@ -1,16 +1,16 @@
 ﻿'use client';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import {useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
+import {startTransition,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
 import {Collapsible} from 'radix-ui';
-import {Camera as CameraIcon,Search,Star,MapPin,Map,LayoutGrid,ChevronRight,ChevronDown,X,Info,Compass,ArrowRight,Check,SlidersHorizontal,ArrowUpRight,PanelLeftClose,PanelLeftOpen,ArrowLeft} from 'lucide-react';
+import {Camera as CameraIcon,Search,Star,MapPin,Map,LayoutGrid,ChevronRight,ChevronDown,X,Info,Compass,ArrowRight,Check,SlidersHorizontal,ArrowUpRight,PanelLeftClose,PanelLeftOpen} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Dialog,DialogTrigger,DialogClose,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {CategorySelect,ExplorerTip,ExplorerTooltip} from '@/components/ui/explorer-controls';
 import {CameraPlayer} from './camera-player';
 import {CameraDetailPanel} from '@/components/camera-detail-panel';
-import {MobileNav} from '@/components/mobile-nav';
+import {useExplorerMobileNav,type MobileTab} from '@/components/mobile-nav';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {BrandLogo} from '@/components/brand-logo';
 import {PrivacyButton} from '@/components/visitor-analytics';
@@ -84,11 +84,16 @@ export function FloatingViewer({cameras}:{cameras:Camera[]}){
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2600);return()=>clearTimeout(timer);},[notice]);
   const closePanel=useCallback(()=>{
     setSelectedId(null);setPresentation('compact');
-    requestAnimationFrame(()=>{const target=returnFocus.current;if(target?.isConnected&&target.getBoundingClientRect().width)target.focus({preventScroll:true});else if(homeButton.current?.getBoundingClientRect().width)homeButton.current.focus();else explorer.current?.querySelector<HTMLElement>('.dock-map')?.focus({preventScroll:true});});
+    requestAnimationFrame(()=>{const target=returnFocus.current;if(target?.isConnected&&target.getBoundingClientRect().width)target.focus({preventScroll:true});else if(homeButton.current?.getBoundingClientRect().width)homeButton.current.focus();else document.querySelector<HTMLElement>('.floating-dock-map')?.focus({preventScroll:true});});
   },[]);
   const select=useCallback((camera:Camera)=>{returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setEntrance(lastPointer.current);setPresentation('compact');setSelectedId(camera.id);},[]);
   function toggleFavorite(id:number){const exists=favorites.includes(id);setFavorites(items=>items.includes(id)?items.filter(value=>value!==id):[...items,id]);setNotice(exists?'Kamera dihapus dari favorit':'Kamera disimpan ke favorit');}
   function changeView(next:'map'|'list',favorite=false){setView(next);setOnlyFavorites(favorite);}
+  const changeMobileTab=useCallback((tab:MobileTab)=>{
+    if(tab==='info')setInfoOpen(true);
+    else startTransition(()=>{setView(tab==='map'?'map':'list');setOnlyFavorites(tab==='favorites');});
+  },[]);
+  useExplorerMobileNav({active:infoOpen?'info':onlyFavorites?'favorites':view,onChange:changeMobileTab,hidden:!!selected});
   function toggleSidebar(open:boolean){
     setSidebarOpen(open);
     requestAnimationFrame(()=>{if(open)cameraList.current?.closest('aside')?.querySelector<HTMLInputElement>('input')?.focus();else panelTrigger.current?.focus();});
@@ -108,7 +113,7 @@ export function FloatingViewer({cameras}:{cameras:Camera[]}){
           <Button variant="ghost" aria-pressed={view==='list'&&!onlyFavorites} className={view==='list'&&!onlyFavorites?'active':''} onClick={()=>changeView('list')}><LayoutGrid size={17}/>Daftar</Button>
           <Button variant="ghost" aria-pressed={onlyFavorites} className={onlyFavorites?'active':''} onClick={()=>changeView('list',true)}><Star size={17}/>Favorit<span className="favorite-count">{favorites.length}</span></Button>
         </nav>
-        <div className="header-actions"><Link href="/pantau" className="floating-classic-link" prefetch={false}><ArrowLeft size={14}/>Versi awal</Link><ThemeToggle/><ExplorerTip label="Tentang kamera dan peta"><Button variant="ghost" size="icon" aria-label="Tentang kamera dan peta" onClick={()=>setInfoOpen(true)}><Info size={18}/></Button></ExplorerTip></div>
+        <div className="header-actions"><ThemeToggle/><ExplorerTip label="Tentang kamera dan peta"><Button variant="ghost" size="icon" aria-label="Tentang kamera dan peta" onClick={()=>setInfoOpen(true)}><Info size={18}/></Button></ExplorerTip></div>
       </header>
       <main className="explorer-workspace">
         <section className="mobile-discovery" aria-label="Pencarian dan filter kamera">
@@ -169,7 +174,6 @@ export function FloatingViewer({cameras}:{cameras:Camera[]}){
         <Collapsible.Trigger asChild><button type="button" className="footer-bar floating-source-trigger" aria-label="Informasi sumber data"><span><span className="floating-source-dot"/>SUMBER PUBLIK · DISKOMINFO JOMBANG</span><span className="footer-info" aria-hidden="true"><Info size={14}/><ChevronDown size={12}/></span></button></Collapsible.Trigger>
       </Collapsible.Root>
       <div className={`explorer-notice ${notice?'is-visible':''}`} role="status" aria-live="polite">{notice&&<><Check size={15}/>{notice}</>}</div>
-      <MobileNav active={infoOpen?'info':onlyFavorites?'favorites':view} onChange={tab=>{if(tab==='info')setInfoOpen(true);else changeView(tab==='map'?'map':'list',tab==='favorites');}}/>
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}><DialogContent className="data-dialog explorer-mobile-dialog" closeLabel="Tutup informasi kamera dan peta"><div className="explorer-dialog-header"><span className="dialog-sheet-mark" aria-hidden="true"/><DialogTitle>Tentang kamera dan peta</DialogTitle><DialogDescription>Pantau Jombang adalah penampil independen untuk CCTV publik Jombang.</DialogDescription></div><div className="explorer-dialog-body"><DataNotes total={cameras.length} mapped={mapped}/></div><div className="explorer-dialog-footer"><DialogClose asChild><Button className="dialog-done">Mengerti<Check size={17}/></Button></DialogClose></div></DialogContent></Dialog>
     </div>
   </ExplorerTooltip.Provider>;
