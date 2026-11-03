@@ -1,6 +1,12 @@
 # Statistik pengunjung: sumber, status, dan cara memeriksa
 
-## Hasil pemeriksaan 3 November 2026
+## Status produksi setelah deployment ? 3 November 2026
+
+Produksi sudah aktif di https://pantaujombang.web.id. Endpoint config mengembalikan `enabled=true`; statistik mengembalikan `collection.enabled=true` dan `reason=active`. Saat verifikasi, satu browser nyata tercatat sebagai online 1, pengunjung hari ini 1, dan total kunjungan 1. Dua pembukaan halaman pada browser tersebut menghasilkan dua event tanpa menggandakan pengunjung/sesi. Angka ini adalah snapshot verifikasi, bukan angka yang dijamin tetap sama.
+
+Dashboard menerima pesan `changed` melalui WebSocket dan mengambil ringkasan baru 2.710 ms setelah pesan pada sampel yang diukur, tanpa menunggu polling 30 detik. Counter publik tetap diperbarui melalui polling/cache; tidak dijanjikan mengikuti dashboard secara instan. Detail deployment dan batas pemeriksaan: `deployment-2026-11-03.md`.
+
+## Hasil pemeriksaan sebelum deployment ? 3 November 2026
 
 MCP yang terhubung menunjuk proyek Pantau Jombang `qkxiradqbkboxsvlpgsj`. Query baca saja ke `cctv_public_stats()` menghasilkan online 0, hari ini 0 dan total kunjungan 0, dengan `startedAt=null`. Tabel event, sesi dan agregat harian semuanya memiliki 0 baris. Tidak ada data contoh yang dimasukkan saat pekerjaan UI ini.
 
