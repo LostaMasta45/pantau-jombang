@@ -1,3 +1,19 @@
+# Interactive Ringin Contong GLB - 3 November 2026
+
+Color correction: the supplied GLB assigns white (`#ffffff`, Material_11) to `Green_Corrugated_Tank_Drum`. `lib/landmark-materials.ts` now corrects this specific drum to reference green (`#00703e`, sampled from the original illustration), before geometry batching. White ribs/trim and the other materials are preserved. The supplied and served GLB binaries remain unchanged. Three.js material/color guidance was consulted for this fix.
+
+Focused color regression check executed against the actual GLB and `applyLandmarkMaterials`: reproduced white drum, confirmed corrected green `#00703e`, and confirmed all 13 other materials unchanged. Homepage returned HTTP 200. Chrome DevTools again timed out connecting; rendered color has not been visually verified. No broad checks were run.
+
+The homepage mounts `HomeLandmarkModel` inside the existing `HomeLandmark` artboard. The owner's original GLB is served unchanged from `public/models/menara-ringin-contong.glb` (745,196 bytes). `lib/landmark-scene.ts` lazily loads Three.js and batches the static model's 334 meshes into 14 material groups. Mouse/touch orbit, pan and zoom remain. Autoplay ramps smoothly to a slow turn (approximately 200 seconds per revolution, 600 seconds with reduced motion), pauses during interaction, and resumes gradually 1.8 seconds after release. Rendering stops offscreen and in hidden tabs; resources are disposed on unmount. The existing PNG remains as the loading/error fallback. Touch gestures are confined to the canvas; the rest of the page remains scrollable.
+
+Final presentation: play/pause, reset and retry buttons are removed. Mobile only (760px or narrower) shows three small gesture hints: one finger to rotate, two fingers to pan, pinch to zoom. Desktop has no visible tutorial. Side decoration is reduced to a soft halo, one orbit with green/red satellites, one small gold accent and the existing footprint. Floating note cards, the extra orbit, large background lettering and side labels are removed.
+
+Focused verification requested by the owner: GLTFLoader successfully parsed the served asset (334 meshes, 14 materials; dimensions 11.43 x 26.58 x 11.43). The local homepage returned HTTP 200 with both the model component and ornaments. The GLB URL returned HTTP 200 and exactly matches the supplied binary. Chrome DevTools MCP timed out twice connecting to the existing browser; actual mouse/touch interaction and visual playback remain unverified. No build, typecheck, lint, E2E or full test suite ran. Source changes are local, with development server at http://127.0.0.1:3012/; no deployment performed.
+
+Final autoplay/UI refinement was inspected in source only; no new tests, browser checks, build, typecheck or lint ran, following the owner's testing preference. Earlier focused color/model/HTTP checks above remain the checks actually performed. Only homepage/model changes and their dependencies are included for commit/push; unrelated analytics/privacy and `/baru` changes remain in the working tree.
+
+Guides already consulted: Motion router, Animate, Three.js interaction/loaders/fundamentals/geometry/material resources, Vercel React best practices, installed Next.js lazy-loading and server/client guides, and official OrbitControls/GLTFLoader/Color documentation.
+
 # Homepage motion restored - 3 November 2026
 
 The local editorial redesign below was reverted after the owner reported that it replaced the original moving homepage with manually selected image slides. The public site at https://pantaujombang.web.id/ still serves `HomeLandmark`, with the floating Ringin Contong illustration, rotating orbits and floating notes. `app/page.tsx` and `app/home.css` now use that original homepage again. The shared updated `BrandLogo`, `PublicVisitorStats`, global visitor analytics, privacy link and admin link are retained. No analytics backend or database changes were needed.

@@ -103,8 +103,7 @@ body:has(.home-page) { background: var(--background); }
 .home-footer a:focus-visible { outline-color: #E7C979; }
 .home-footer > div > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
-/* Owner PNG hero: a server-rendered composition, continuous CSS motion.
-   No timer, scroll threshold, hover pause, or per-frame React updates. */
+/* Server-rendered ornaments stay independent of the interactive 3D canvas. */
 .home-landmark { position: relative; isolation: isolate; overflow: clip; }
 .landmark-hero-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); align-items: center; gap: clamp(24px, 4vw, 65px); max-width: 1600px; margin: auto; padding: 30px 5% 36px; }
 .landmark-copy { position: relative; z-index: 2; min-width: 0; padding-block: 28px; }
@@ -120,7 +119,7 @@ body:has(.home-page) { background: var(--background); }
 .landmark-halo { position: absolute; inset: 14% 4% 5%; border-radius: 50%; background: radial-gradient(ellipse, #DDEEE2 0%, #DDEEE27D 43%, #F8F5EF00 71%); }
 .landmark-orbit-plane { position: absolute; inset: 21% -2% 14%; transform: rotate(-20deg) scaleY(.52); border-radius: 50%; }
 .landmark-orbit-plane-two { inset: 14% 3% 9%; transform: rotate(27deg) scaleY(.68); }
-.home-landmark .landmark-ring-spin { position: absolute; inset: 0; border: 1px solid #145F4C42; border-radius: 50%; animation: landmark-orbit 24s linear infinite !important; }
+.home-landmark .landmark-ring-spin { position: absolute; inset: 0; border: 1px solid #145F4C29; border-radius: 50%; animation: landmark-orbit 48s linear infinite !important; }
 .home-landmark .landmark-orbit-plane-two .landmark-ring-spin { border: 1px dashed #A83B4242; animation-duration: 34s !important; animation-direction: reverse !important; }
 .landmark-satellite { position: absolute; width: 14px; height: 14px; border: 4px solid var(--home-bg); box-sizing: content-box; border-radius: 50%; }
 .landmark-satellite-green { top: 12%; left: 12%; background: var(--home-green); }
@@ -128,10 +127,32 @@ body:has(.home-page) { background: var(--background); }
 .landmark-satellite-gold { top: 3%; right: 27%; background: var(--home-gold); }
 .home-landmark .landmark-tower { position: absolute; z-index: 2; top: 1%; bottom: 5%; left: 15%; right: 15%; margin: 0; transform-origin: 50% 85%; animation: landmark-float 8s ease-in-out infinite !important; }
 .landmark-tower-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.landmark-model { position: absolute; z-index: 2; inset: 0 0 1%; margin: 0; pointer-events: none; }
+.landmark-model-stage { position: absolute; inset: 0 7% 2%; }
+.landmark-model-poster { position: absolute; inset: 0 9%; opacity: 1; transition: opacity .4s ease; }
+.landmark-model-poster img { width: 100%; height: 100%; object-fit: contain; }
+.landmark-model-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .4s ease; }
+.landmark-model[data-status="ready"] .landmark-model-canvas { opacity: 1; }
+.landmark-model[data-status="ready"] .landmark-model-poster { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+.landmark-model-canvas canvas { display: block; width: 100%; height: 100%; pointer-events: auto; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.landmark-model-canvas canvas:active { cursor: grabbing; }
+.landmark-model-canvas canvas:focus-visible { outline: 2px solid var(--home-green); outline-offset: -3px; border-radius: 24px; }
+.landmark-model-hints { display: none; }
+@media (max-width: 760px) {
+  .landmark-model-hints { position: absolute; inset: auto 7% 0; display: flex; align-items: center; justify-content: center; gap: clamp(14px, 5vw, 28px); min-height: 42px; color: var(--home-muted); }
+  .landmark-model-hints > span { display: flex; align-items: center; gap: 7px; }
+  .landmark-model-hints > span > span { display: grid; gap: 2px; font-size: 9px; line-height: 1.3; }
+  .landmark-model-hints svg { flex: none; color: var(--home-green); opacity: .7; }
+  .landmark-model-hints strong { color: var(--home-green); font-size: 11px; font-weight: 500; }
+  .landmark-model-stage { inset: 0 6% 13%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landmark-model-canvas, .landmark-model-poster { transition: none !important; }
+}
 .landmark-footprint { position: absolute; left: 24%; right: 22%; bottom: 3%; height: 7%; border-radius: 50%; background: radial-gradient(ellipse, #145F4C29, transparent 68%); }
 .home-landmark .landmark-spark { position: absolute; z-index: 3; line-height: 1; animation: landmark-orbit 22s linear infinite !important; }
 .landmark-spark-one { left: 9%; top: 17%; font-size: 59px; color: var(--home-red); }
-.landmark-spark-two { right: 1%; bottom: 19%; font-size: 43px; color: var(--home-gold); }
+.landmark-spark-two { right: 4%; bottom: 24%; font-size: 24px; color: var(--home-gold); }
 .home-landmark .landmark-spark-two { animation-direction: reverse !important; animation-duration: 28s !important; }
 .landmark-cross { position: absolute; color: var(--home-green); font-size: 23px; font-weight: 300; line-height: 1; }
 .landmark-cross-one { left: 6%; bottom: 29%; }
@@ -257,7 +278,7 @@ body:has(.home-page) { background: var(--background); }
   .landmark-note-icon { width: 26px; height: 26px; border-radius: 8px; }
   .landmark-note-icon svg { width: 16px; height: 16px; }
   .landmark-spark-one { font-size: 44px; left: 6%; top: 15%; }
-  .landmark-spark-two { font-size: 34px; right: 0; bottom: 9%; }
+  .landmark-spark-two { font-size: 22px; right: 2%; bottom: 22%; }
   .landmark-art-label { top: 3%; font-size: 7px; }
   .landmark-side-label { font-size: 7px; right: -1%; top: 18%; }
   .landmark-caption { max-width: 510px; margin: auto; gap: 10px; }
@@ -321,7 +342,7 @@ body:has(.home-page) { background: var(--background); }
    Chrome reports reduced motion. Reduce amplitude/speed without freezing it. */
 @media (prefers-reduced-motion: reduce) {
   .home-landmark .landmark-tower { animation: landmark-float-soft 10s ease-in-out infinite !important; }
-  .home-landmark .landmark-ring-spin { animation: landmark-orbit 38s linear infinite !important; }
+  .home-landmark .landmark-ring-spin { animation: landmark-orbit 96s linear infinite !important; }
   .home-landmark .landmark-orbit-plane-two .landmark-ring-spin { animation: landmark-orbit 52s linear infinite reverse !important; }
   .home-landmark .landmark-spark { animation: landmark-orbit 34s linear infinite !important; }
   .home-landmark .landmark-spark-two { animation: landmark-orbit 42s linear infinite reverse !important; }
