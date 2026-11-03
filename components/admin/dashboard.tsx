@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import {motion} from 'motion/react';
+import type {REALTIME_SUBSCRIBE_STATES} from '@supabase/supabase-js';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {Activity, ArrowUpRight, Camera, ChartNoAxesCombined, CircleUserRound, LayoutDashboard, LogOut, MapPin, Radio, RefreshCw, ShieldCheck, Users} from 'lucide-react';
@@ -83,7 +84,7 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
       if (!alive) return;
       const channel = client.channel('cctv:admin', {config: {private: true}})
         .on('broadcast', {event: 'changed'}, changed)
-        .subscribe(status => {if (alive) setRealtime(status === 'SUBSCRIBED');});
+        .subscribe((status: REALTIME_SUBSCRIBE_STATES) => {if (alive) setRealtime(status === 'SUBSCRIBED');});
       unsubscribe = () => {void client.removeChannel(channel);};
     }).catch(() => {if (alive) setRealtime(false);});
     return () => {alive = false; abort.abort(); clearInterval(timer); clearTimeout(scheduled); unsubscribe(); document.removeEventListener('visibilitychange', visibility);};
