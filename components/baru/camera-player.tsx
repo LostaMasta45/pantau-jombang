@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Camera as CameraIcon,Maximize,Minimize,Play,Pause,RotateCcw,ZoomIn,ZoomOut,Download,LoaderCircle,Radio,WifiOff,Expand,Minimize2,Star,ChevronDown,MoreHorizontal,Share2,Check,Info,X,MapPin,TriangleAlert} from 'lucide-react';
+import {Camera as CameraIcon,Maximize,Minimize,Play,Pause,RotateCcw,ZoomIn,ZoomOut,Download,LoaderCircle,Radio,WifiOff,Expand,Minimize2,Star,ChevronDown,Share2,Check,Info,X,MapPin,TriangleAlert} from 'lucide-react';
 import {DropdownMenu,Collapsible} from 'radix-ui';
 import {Input} from '@/components/ui/input';
 import {positionLabel} from '@/lib/presentation';
@@ -8,11 +8,12 @@ import {Button} from '@/components/ui/button';
 import type {Camera} from '@/lib/catalog';
 import {closeCamera,recordCamera} from '@/lib/analytics/client';
 import {CameraLoader} from './camera-loader';
+import type {CameraHealth} from '@/lib/camera-health';
 
 type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string};
 type Presentation='compact'|'focus';
-export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite}:{
-  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;
+export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange}:{
+  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;
 }){
   const [descriptor,setDescriptor]=useState<Descriptor|null>(null);const [phase,setPhase]=useState<'connecting'|'connected'|'unavailable'|'paused'>('connecting');
   const [reason,setReason]=useState('');const [retry,setRetry]=useState(0);const [paused,setPaused]=useState(false);const [visible,setVisible]=useState(true);
@@ -28,6 +29,9 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     recordCamera(camera.id,phase);
   },[camera.id,phase,paused,visible]);
   useEffect(()=>()=>closeCamera(camera.id),[camera.id]);
+  useEffect(()=>{
+    if(phase==='connected'||phase==='unavailable')onHealthChange?.(camera.id,phase);
+  },[camera.id,phase,onHealthChange]);
   useEffect(()=>{
     const visibility=()=>setVisible(!document.hidden);visibility();document.addEventListener('visibilitychange',visibility);
     const fullscreen=()=>setNativeFull(document.fullscreenElement===playerRoot.current);document.addEventListener('fullscreenchange',fullscreen);
@@ -164,7 +168,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
       <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={presentation==='focus'} onClick={()=>{if(nativeFull)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{nativeFull?'Keluar':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
       <Button variant="ghost" size="icon" className={`player-favorite ${favorite?'is-favorite':''}`} aria-label={favorite?'Hapus kamera dari favorit':'Simpan kamera ke favorit'} aria-pressed={favorite} title={favorite?'Hapus dari favorit':'Simpan ke favorit'} onClick={onToggleFavorite}><Star size={17} fill={favorite?'currentColor':'none'}/></Button>
       <DropdownMenu.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
-        <DropdownMenu.Trigger asChild><Button ref={moreTrigger} variant="ghost" className="camera-more-trigger" aria-label="Opsi kamera lainnya" onPointerDown={()=>setMenuKeyboard(false)} onKeyDown={()=>setMenuKeyboard(true)}><span>Lainnya</span><ChevronDown className="camera-more-chevron" size={14}/><MoreHorizontal className="camera-more-icon" size={20}/></Button></DropdownMenu.Trigger>
+        <DropdownMenu.Trigger asChild><Button ref={moreTrigger} variant="ghost" className="camera-more-trigger" aria-label="Detail dan opsi kamera" onPointerDown={()=>setMenuKeyboard(false)} onKeyDown={()=>setMenuKeyboard(true)}><span>Detail</span><ChevronDown className="camera-more-chevron" size={14}/></Button></DropdownMenu.Trigger>
         <DropdownMenu.Portal container={nativeFull?playerRoot.current:undefined}><DropdownMenu.Content className="explorer-menu-content" data-keyboard={menuKeyboard||undefined} align="end" sideOffset={7} collisionPadding={12}>
           <DropdownMenu.Item className="explorer-menu-item" onSelect={()=>void share()}>{copied?<Check size={16}/>:<Share2 size={16}/>}Bagikan tautan</DropdownMenu.Item>
           <DropdownMenu.Item className="explorer-menu-item" disabled={saving||!isConnected} onSelect={()=>void save()}>{saving?<LoaderCircle size={16} className="spin"/>:<Download size={16}/>}Unduh foto terkini</DropdownMenu.Item>

@@ -56,3 +56,32 @@ visual check of the About dialog and the desktop/tablet boundary was not complet
 The About dialog uses the same header/body/footer layout as the checked filter.
 No build, typecheck, lint, full suite or unrelated browser audit was run. Device
 emulation does not verify a physical phone or its virtual keyboard.
+
+## Follow-up: dark fullscreen controls and camera availability (3 November 2026)
+
+- Updated `components/baru/camera-player.tsx` and `app/pantau/explorer.css`:
+  Jeda/Putar and Detail remain readable on narrow screens; Lainnya is now
+  labelled Detail. Native fullscreen has explicit dark control surfaces and
+  readable disabled states. The existing fullscreen-contained Radix portal is
+  retained.
+- Added `lib/camera-health.ts`, `components/baru/use-camera-health.ts` and
+  `app/api/camera-health/route.ts`. Opening the map checks current snapshots in
+  batches of four, retries failed cameras once and caches results for 90 seconds.
+  There is no every-second polling. A shared session failure leaves unknown
+  cameras unclassified. Player success/failure updates the same map state;
+  pausing does not mark a camera unavailable.
+- `components/baru/camera-map.tsx` uses red markers with a cross for failures,
+  preserves the red state when selected and adds a legend and status tooltips.
+  Unchecked cameras retain category colours and say Belum diperiksa.
+- Targeted Chrome DevTools DOM/style checks confirmed native fullscreen in dark
+  mode, readable Jeda and Detail controls, a menu inside the fullscreen element,
+  and pause changing the phase to paused and the action to Putar. No screenshots
+  or visual verification were used. At an emulated width of 360px, Jeda and
+  Detail labels were visible and the action row had no horizontal overflow.
+  The new endpoint initially returned 403
+  locally; matching Origin against the request Host fixed it (subsequent 200).
+- Current source checks: cameras 120, 121, 122, 128, 129, 131 and 173 returned
+  snapshots; camera 130 failed both attempts. Camera 130 has no catalogue
+  coordinates, so no map position was invented for it. Results are time-specific.
+- Read the React performance skill and local Next.js CSS, route-handler and
+  client-component guides. No build, typecheck, lint, full suite or deployment.

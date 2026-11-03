@@ -9,6 +9,7 @@ import {Input} from '@/components/ui/input';
 import {Dialog,DialogTrigger,DialogClose,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {CategorySelect,ExplorerTip,ExplorerTooltip} from '@/components/ui/explorer-controls';
 import {CameraPlayer} from './camera-player';
+import {useCameraHealth} from './use-camera-health';
 import {CameraDetailPanel} from '@/components/camera-detail-panel';
 import {useExplorerMobileNav,type MobileTab} from '@/components/mobile-nav';
 import {ThemeToggle} from '@/components/theme-toggle';
@@ -42,6 +43,7 @@ export function FloatingViewer({cameras}:{cameras:Camera[]}){
   const [sidebarOpen,setSidebarOpen]=useState(true);const [desktop,setDesktop]=useState(false);
   const panelTrigger=useRef<HTMLButtonElement>(null);
   const [hasViewedMap,setHasViewedMap]=useState(false);const [notice,setNotice]=useState('');const [entrance,setEntrance]=useState(false);
+  const {health,report:reportHealth}=useCameraHealth(cameras,ready&&view==='map');
   const explorer=useRef<HTMLDivElement>(null);const detailHeading=useRef<HTMLHeadingElement>(null);const cameraList=useRef<HTMLDivElement>(null);const returnFocus=useRef<HTMLElement|null>(null);const homeButton=useRef<HTMLButtonElement>(null);
   const lastPointer=useRef(false);
   const selected=cameras.find(camera=>camera.id===selectedId)||null;
@@ -151,7 +153,7 @@ export function FloatingViewer({cameras}:{cameras:Camera[]}){
           <div className="sidebar-foot"><span className="floating-location-mark"><MapPin size={17}/></span><span>Jombang, Jawa Timur<small>{mapped} titik peta · {cameras.length} kamera publik</small></span><ArrowUpRight size={15} aria-hidden="true"/></div>
         </aside>
         <section className="explorer-content" aria-label={view==='map'?'Peta kamera Jombang':'Galeri kamera Jombang'}>
-          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}>{hasViewedMap?<MapView cameras={filtered} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen}/>:null}</div>
+          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}>{hasViewedMap?<MapView cameras={filtered} health={health} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen}/>:null}</div>
           {view==='list'&&<div className="gallery-view">
             <div className="gallery-heading"><div><p className="eyebrow">{onlyFavorites?'TERSIMPAN UNTUKMU':'JELAJAHI RUANG PUBLIK'}</p><h2>{onlyFavorites?'Sudut kota pilihanmu.':'Jombang dalam pandangan.'}</h2><p>Pilih kamera untuk menonton. Foto sampul adalah arsip audit, bukan live.</p></div><span className="gallery-result-count">{filtered.length}<small>kamera</small></span></div>
             <div className="camera-grid">{filtered.map(camera=><article className={`gallery-card ${selectedId===camera.id?'selected':''}`} key={camera.id}>
@@ -165,7 +167,7 @@ export function FloatingViewer({cameras}:{cameras:Camera[]}){
           {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} heading={
             <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.id).padStart(2,'0')}</span></p><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
           }>
-            <CameraPlayer key={selected.id} camera={selected} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)}/>
+            <CameraPlayer key={selected.id} camera={selected} onHealthChange={reportHealth} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)}/>
           </CameraDetailPanel>}
         </section>
       </main>
