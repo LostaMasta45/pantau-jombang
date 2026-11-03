@@ -15,6 +15,9 @@
 .feature { width: 180px; }
 .auth { width: 200px; margin: 32px 0 24px; }
 
+.noTagline { aspect-ratio: 792 / 384; }
+.noTagline.header { width: 152px; }
+
 .image {
   grid-area: 1 / 1;
   display: block;
@@ -35,6 +38,8 @@
 
 @media (max-width: 760px) {
   .header { width: 116px; }
+  .noTagline.header { width: 112px; }
+  .noTagline.feature { width: 160px; }
   .sidebar { width: 132px; }
   .auth { width: 180px; }
 }
