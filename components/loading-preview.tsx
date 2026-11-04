@@ -1,0 +1,121 @@
+'use client';
+
+import {useEffect, useRef, useState} from 'react';
+import Link from 'next/link';
+import {ArrowLeft, ArrowUpRight, Expand, RotateCcw, X} from 'lucide-react';
+import {LazyMotion, domAnimation} from 'motion/react';
+import {BrandLogo} from '@/components/brand-logo';
+import {ThemeToggle} from '@/components/theme-toggle';
+import {HomeLoadingScreen, loadingConcepts, type LoadingConcept} from '@/components/home-loading-screen';
+import {MapLoadingConceptScreen, mapLoadingConcepts, type MapLoadingConcept} from '@/components/map-loading-concepts';
+import './loading-preview.css';
+
+type ExpandedConcept = {kind: 'home'; id: LoadingConcept} | {kind: 'map'; id: MapLoadingConcept};
+const allConcepts = [...loadingConcepts, ...mapLoadingConcepts];
+
+export function LoadingPreview() {
+  const [replays, setReplays] = useState<Record<string, number>>({});
+  const [expanded, setExpanded] = useState<ExpandedConcept | null>(null);
+  const [expandedReplay, setExpandedReplay] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => { document.documentElement.style.overflow = previousOverflow; };
+  }, [expanded]);
+
+  function replay(id: string) {
+    setReplays(values => ({...values, [id]: (values[id] ?? 0) + 1}));
+  }
+
+  function expand(concept: ExpandedConcept) {
+    setExpandedReplay(0);
+    setExpanded(concept);
+    dialogRef.current?.showModal();
+  }
+
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <div className="loading-lab">
+        <header className="loading-lab-header">
+          <Link href="/" className="site-brand-link" aria-label="Pantau Jombang, beranda"><BrandLogo noTagline /></Link>
+          <div className="loading-lab-header-actions">
+            <Link href="/" className="loading-lab-back"><ArrowLeft size={15} aria-hidden="true" />Beranda</Link>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main id="loading-concepts" className="loading-lab-main">
+          <div className="loading-lab-intro">
+            <div>
+              <p className="loading-lab-eyebrow"><span />PANTAU MOTION LAB <span className="loading-lab-edition">/ 02</span></p>
+              <h1>Sebelum kota<br /><em>terlihat.</em></h1>
+              <p className="loading-lab-description">Empat gerak untuk membuka peta. Empat cara menyambut kota.<br />Temukan gerakan yang terasa paling Jombang.</p>
+            </div>
+            <div className="loading-lab-intro-aside">
+              <span className="loading-lab-count">{String(allConcepts.length).padStart(2, '0')}<span>IDE LOADING</span></span>
+              <button type="button" className="loading-lab-button" onClick={() => setReplays(values => Object.fromEntries(allConcepts.map(concept => [concept.id, (values[concept.id] ?? 0) + 1])))}><RotateCcw size={15} aria-hidden="true" />Putar ulang semua</button>
+            </div>
+          </div>
+          <nav className="loading-lab-sections" aria-label="Kelompok ide loading"><a href="#ide-peta">01 / Peta<span>4 ide baru</span></a><a href="#ide-pembuka">02 / Pembuka &amp; kamera<span>4 ide</span></a></nav>
+          <section className="loading-lab-section" id="ide-peta" aria-labelledby="map-concepts-heading">
+            <div className="loading-lab-section-heading"><div><p className="loading-lab-eyebrow">01 / MENJELAJAHI KOTA</p><h2 id="map-concepts-heading">Peta mulai <em>terbuka.</em></h2></div><p>Potongan jalan, lipatan, dan titik lokasi.<br />Gerakan kecil sebelum kamu mulai menjelajah.</p></div>
+            <div className="loading-lab-grid">
+              {mapLoadingConcepts.map((concept, index) => <article className="loading-lab-card" key={concept.id} aria-labelledby={`concept-${concept.id}`}>
+                <div className="loading-lab-card-heading">
+                  <span className="loading-lab-number">0{index + 1}</span>
+                  <div><h3 id={`concept-${concept.id}`}>{concept.name}</h3><p>{concept.description}</p></div>
+                  <span className="loading-lab-style">{concept.style}</span>
+                </div>
+                <div className="loading-lab-canvas"><MapLoadingConceptScreen key={replays[concept.id] ?? 0} concept={concept.id} /></div>
+                <footer className="loading-lab-card-footer">
+                  <span><span className="loading-lab-loop-dot" />Loop otomatis</span>
+                  <div>
+                    <button type="button" className="loading-lab-button" onClick={() => replay(concept.id)} aria-label={`Putar ulang ${concept.name}`}><RotateCcw size={14} aria-hidden="true" /><span>Putar ulang</span></button>
+                    <button type="button" className="loading-lab-icon-button" onClick={() => expand({kind: 'map', id: concept.id})} aria-label={`Layar penuh ${concept.name}`} title="Layar penuh"><Expand size={16} aria-hidden="true" /></button>
+                  </div>
+                </footer>
+              </article>)}
+            </div>
+          </section>
+          <section className="loading-lab-section" id="ide-pembuka" aria-labelledby="home-concepts-heading">
+            <div className="loading-lab-section-heading"><div><p className="loading-lab-eyebrow">02 / DALAM PANDANGAN</p><h2 id="home-concepts-heading">Kamera dan <em>kota.</em></h2></div><p>Empat konsep pembuka sebelumnya.<br />Dari sapuan kamera sampai fokus lensa.</p></div>
+          <div className="loading-lab-grid">
+            {loadingConcepts.map((concept, index) => (
+              <article className="loading-lab-card" key={concept.id} aria-labelledby={`concept-${concept.id}`}>
+                <div className="loading-lab-card-heading">
+                  <span className="loading-lab-number">0{index + 1}</span>
+                  <div><h3 id={`concept-${concept.id}`}>{concept.name}</h3><p>{concept.description}</p></div>
+                  <span className="loading-lab-style">{concept.style}</span>
+                </div>
+                <div className="loading-lab-canvas"><HomeLoadingScreen key={replays[concept.id] ?? 0} concept={concept.id} /></div>
+                <footer className="loading-lab-card-footer">
+                  <span><span className="loading-lab-loop-dot" />Loop otomatis</span>
+                  <div>
+                    <button type="button" className="loading-lab-button" onClick={() => replay(concept.id)} aria-label={`Putar ulang ${concept.name}`}><RotateCcw size={14} aria-hidden="true" /><span>Putar ulang</span></button>
+                    <button type="button" className="loading-lab-icon-button" onClick={() => expand({kind: 'home', id: concept.id})} aria-label={`Layar penuh ${concept.name}`} title="Layar penuh"><Expand size={16} aria-hidden="true" /></button>
+                  </div>
+                </footer>
+              </article>
+            ))}
+          </div>
+          </section>
+          <footer className="loading-lab-footer"><p>Gerak kecil, sebelum cerita kota dimulai.</p><span>PRATINJAU ANIMASI · BUKAN TAYANGAN CCTV</span></footer>
+        </main>
+        <dialog ref={dialogRef} className="loading-lab-dialog" aria-label="Pratinjau loading layar penuh" onClose={() => setExpanded(null)}>
+          <div className="loading-lab-dialog-controls">
+            <Link href="/" className="loading-lab-button" onClick={() => dialogRef.current?.close()}>Buka beranda<ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <div>
+              <ThemeToggle />
+              <button type="button" className="loading-lab-button" onClick={() => setExpandedReplay(value => value + 1)}><RotateCcw size={15} aria-hidden="true" />Putar ulang</button>
+              <button type="button" className="loading-lab-icon-button" autoFocus onClick={() => dialogRef.current?.close()} aria-label="Tutup layar penuh"><X size={21} aria-hidden="true" /></button>
+            </div>
+          </div>
+          {expanded?.kind === 'home' && <HomeLoadingScreen key={`${expanded.id}-${expandedReplay}`} concept={expanded.id} fullscreen />}
+          {expanded?.kind === 'map' && <MapLoadingConceptScreen key={`${expanded.id}-${expandedReplay}`} concept={expanded.id} fullscreen />}
+        </dialog>
+      </div>
+    </LazyMotion>
+  );
+}
