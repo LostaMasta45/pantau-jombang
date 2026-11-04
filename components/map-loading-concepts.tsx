@@ -1,6 +1,7 @@
 'use client';
 
 import {MapPin, Navigation2} from 'lucide-react';
+import type {CSSProperties} from 'react';
 import './home-loading-screen.css';
 import './map-loading-concepts.css';
 
@@ -12,6 +13,11 @@ export const mapLoadingConcepts = [
 ] as const;
 
 export type MapLoadingConcept = typeof mapLoadingConcepts[number]['id'];
+export type MapLoadingMotion = 'full' | 'reduced';
+
+function motionDelay(seconds: number): CSSProperties {
+  return {'--map-idea-delay': `${seconds}s`} as CSSProperties;
+}
 
 /** Decorative street plan, shared across crops so every tile really connects. */
 function StreetPlan() {
@@ -38,21 +44,21 @@ function MapPlate() {
 
 function TileMotion() {
   return <div className="map-idea-art map-idea-tiles">
-    <div className="map-idea-tile-grid">{Array.from({length: 9}, (_, index) => <div className="map-idea-tile" key={index} style={{animationDelay: `${index * .1}s`}}>
+    <div className="map-idea-tile-grid">{Array.from({length: 9}, (_, index) => <div className="map-idea-tile" data-map-motion key={index} style={motionDelay(index * .1)}>
       <svg viewBox={`${index % 3 * 100} ${Math.floor(index / 3) * 80} 100 80`} preserveAspectRatio="none" fill="none"><StreetPlan /></svg>
     </div>)}</div>
-    <div className="map-idea-tile-pin"><MapPin size={30} fill="var(--theme-secondary)" stroke="var(--surface)" strokeWidth={1.5} /></div>
+    <div className="map-idea-tile-pin" data-map-motion><MapPin size={30} fill="var(--theme-secondary)" stroke="var(--surface)" strokeWidth={1.5} /></div>
     <span className="map-idea-caption">JOMBANG / SETIAP SUDUT TERHUBUNG</span>
   </div>;
 }
 
 const routePath = 'M28 180H88V144H168V79H264';
 
-function RouteMotion() {
+export function MapRouteLoadingArt() {
   return <div className="map-idea-art map-idea-route">
     <div className="map-idea-plate"><MapPlate />
       <svg className="map-idea-route-line" viewBox="0 0 300 240" fill="none"><path d={routePath} stroke="var(--surface)" strokeWidth="10" strokeLinejoin="round" /><path d={routePath} stroke="var(--primary)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><circle cx="28" cy="180" r="5" fill="var(--surface)" stroke="var(--primary)" strokeWidth="2" /></svg>
-      <div className="map-idea-route-traveler"><span><Navigation2 size={12} fill="currentColor" /></span></div>
+      <div className="map-idea-route-traveler" data-map-motion><span><Navigation2 size={12} fill="currentColor" /></span></div>
       <div className="map-idea-destination"><MapPin size={27} fill="var(--theme-secondary)" stroke="var(--surface)" strokeWidth={1.5} /></div>
       <span className="map-idea-route-label">TUJUANMU</span>
     </div>
@@ -62,9 +68,9 @@ function RouteMotion() {
 
 function FoldMotion() {
   return <div className="map-idea-art map-idea-fold">
-    <div className="map-idea-fold-sheet">{[0, 1, 2].map(index => <div className={`map-idea-fold-panel map-idea-fold-panel-${index}`} key={index}>
+    <div className="map-idea-fold-sheet">{[0, 1, 2].map(index => <div className={`map-idea-fold-panel map-idea-fold-panel-${index}`} data-map-motion={index !== 1 || undefined} key={index}>
       <svg viewBox={`${index * 100} 0 100 240`} preserveAspectRatio="none" fill="none"><StreetPlan /></svg>
-      {index === 1 && <span className="map-idea-fold-pin"><MapPin size={29} fill="var(--theme-secondary)" stroke="var(--surface)" strokeWidth={1.5} /></span>}
+      {index === 1 && <span className="map-idea-fold-pin" data-map-motion><MapPin size={29} fill="var(--theme-secondary)" stroke="var(--surface)" strokeWidth={1.5} /></span>}
     </div>)}</div>
     <span className="map-idea-caption">SATU LEMBAR / BANYAK CERITA</span>
   </div>;
@@ -75,22 +81,22 @@ const locations = [{left: '22%', top: '24%'}, {left: '77%', top: '23%'}, {left: 
 function LocateMotion() {
   return <div className="map-idea-art map-idea-locate">
     <div className="map-idea-plate"><MapPlate />
-      {locations.map((point, index) => <div className="map-idea-location-pin" key={index} style={{...point, animationDelay: `${index * .35}s`}}><MapPin size={23} fill="var(--primary)" stroke="var(--surface)" strokeWidth={1.5} /></div>)}
-      <div className="map-idea-my-location"><span /><i /><b /></div>
-      <div className="map-idea-locator"><i /><i /><i /><i /></div>
+      {locations.map((point, index) => <div className="map-idea-location-pin" data-map-motion key={index} style={{...point, ...motionDelay(index * .35)}}><MapPin size={23} fill="var(--primary)" stroke="var(--surface)" strokeWidth={1.5} /></div>)}
+      <div className="map-idea-my-location"><span data-map-motion /><i data-map-motion /><b /></div>
+      <div className="map-idea-locator" data-map-motion><i /><i /><i /><i /></div>
       <span className="map-idea-location-label">KAMU DI SINI</span>
     </div>
     <span className="map-idea-caption">JOMBANG / LEBIH DEKAT DENGANMU</span>
   </div>;
 }
 
-const mapAnimations = {tiles: TileMotion, route: RouteMotion, fold: FoldMotion, locate: LocateMotion};
+const mapAnimations = {tiles: TileMotion, route: MapRouteLoadingArt, fold: FoldMotion, locate: LocateMotion};
 
-export function MapLoadingConceptScreen({concept, fullscreen = false}: {concept: MapLoadingConcept; fullscreen?: boolean}) {
+export function MapLoadingConceptScreen({concept, fullscreen = false, motion = 'reduced'}: {concept: MapLoadingConcept; fullscreen?: boolean; motion?: MapLoadingMotion}) {
   const info = mapLoadingConcepts.find(item => item.id === concept)!;
   const Animation = mapAnimations[concept];
 
-  return <section className={`home-loader map-idea-screen${fullscreen ? ' home-loader-fullscreen' : ''}`} aria-label={`Ide loading peta: ${info.name}`}>
+  return <section className={`home-loader map-idea-screen${fullscreen ? ' home-loader-fullscreen' : ''}`} data-motion={motion} aria-label={`Ide loading peta: ${info.name}`}>
     <div className="home-loader-grid" aria-hidden="true" />
     <div className="home-loader-top"><span>PANTAU<span className="home-loader-brand-dot">.</span><small>JOMBANG</small></span><span className="home-loader-preview-label">PETA / PRATINJAU</span></div>
     <div className="home-loader-content">
@@ -98,8 +104,8 @@ export function MapLoadingConceptScreen({concept, fullscreen = false}: {concept:
       <div className="home-loader-copy"><h3>{info.headline}</h3><p>Kotamu, satu pandangan lebih dekat.</p></div>
     </div>
     <div className="home-loader-bottom" aria-hidden="true">
-      <div className="home-loader-status"><span>{info.status}<span className="map-idea-status-dots">{[0, 1, 2].map(index => <span key={index} style={{animationDelay: `${index * .3}s`}}>.</span>)}</span></span><span>MOHON TUNGGU</span></div>
-      <div className="home-loader-track"><div className="map-idea-progress" /></div>
+      <div className="home-loader-status"><span>{info.status}<span className="map-idea-status-dots">{[0, 1, 2].map(index => <span data-map-motion key={index} style={motionDelay(index * .3)}>.</span>)}</span></span><span>MOHON TUNGGU</span></div>
+      <div className="home-loader-track"><div className="map-idea-progress" data-map-motion /></div>
     </div>
   </section>;
 }

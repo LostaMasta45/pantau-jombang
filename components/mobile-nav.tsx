@@ -7,7 +7,7 @@ import {LazyMotion,m} from 'motion/react';
 import {createContext,useContext,useEffect,useState,useSyncExternalStore,type Dispatch,type SetStateAction,type ReactNode,type PointerEvent} from 'react';
 
 export type MobileTab='home'|'map'|'list'|'favorites'|'info';
-type Navigation={active:MobileTab;onChange:(tab:MobileTab)=>void;hidden:boolean};
+type Navigation={active:MobileTab;onChange:(tab:MobileTab)=>void;hidden:boolean;loading?:boolean};
 const NavigationContext=createContext<Dispatch<SetStateAction<Navigation|null>>|null>(null);
 const loadFeatures=()=>import('./explorer-motion-features').then(module=>module.default);
 const MotionLink=m.create(Link);
@@ -27,9 +27,9 @@ const items=[
   {id:'info',label:'Tentang',icon:Info,href:'/#tentang'},
 ] as const;
 
-export function useExplorerMobileNav({active,onChange,hidden}:Navigation){
+export function useExplorerMobileNav({active,onChange,hidden,loading=false}:Navigation){
   const setNavigation=useContext(NavigationContext);
-  useEffect(()=>{setNavigation?.({active,onChange,hidden});},[active,onChange,hidden,setNavigation]);
+  useEffect(()=>{setNavigation?.({active,onChange,hidden,loading});},[active,onChange,hidden,loading,setNavigation]);
   useEffect(()=>()=>setNavigation?.(null),[setNavigation]);
 }
 
@@ -40,25 +40,27 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   const publicPage=!/^\/(admin|auth)(\/|$)/.test(pathname);
   return <NavigationContext.Provider value={setNavigation}>
     {children}
-    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/privasi'?'info':'home'} onChange={explorer?navigation?.onChange:undefined} hidden={explorer&&navigation?.hidden}/>}
+    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/privasi'?'info':'home'} onChange={explorer?navigation?.onChange:undefined} hidden={explorer&&navigation?.hidden} loading={explorer&&navigation?.loading}/>}
   </NavigationContext.Provider>;
 }
 
-export function MobileNav({active='home',onChange,hidden=false}:{active?:MobileTab|null;onChange?:(tab:MobileTab)=>void;hidden?:boolean}){
+export function MobileNav({active='home',onChange,hidden=false,loading=false}:{active?:MobileTab|null;onChange?:(tab:MobileTab)=>void;hidden?:boolean;loading?:boolean}){
   const pathname=usePathname();
   // Subscribe directly: the installed Motion hook caches the initial preference.
   const reduced=useSyncExternalStore(subscribeReducedMotion,readReducedMotion,serverReducedMotion);
   const [keyboard,setKeyboard]=useState(false);
   const [pending,setPending]=useState<MobileTab|null>(null);
   const [mapPressed,setMapPressed]=useState(false);
-  useEffect(()=>setPending(null),[active,pathname]);
+  useEffect(()=>setPending(null),[pathname]);
+  useEffect(()=>{if(!loading&&active===pending)setPending(null);},[active,pending,loading]);
   const current=pending??active;
+  const mapBusy=loading||pending==='map';
   const duration=keyboard?0:.24;
   const activeIndex=Math.max(0,items.findIndex(item=>item.id===current));
   const press=keyboard?undefined:reduced?{opacity:.72}:{transform:'scale(0.95)'};
 
   return <LazyMotion features={loadFeatures} strict>
-    <nav className="mobile-dock floating-mobile-dock" hidden={hidden} aria-label="Navigasi utama mobile" onPointerDownCapture={()=>setKeyboard(false)} onKeyDownCapture={()=>setKeyboard(true)}>
+    <nav className="mobile-dock floating-mobile-dock" hidden={hidden} data-map-loading={mapBusy||undefined} aria-label="Navigasi utama mobile" onPointerDownCapture={()=>setKeyboard(false)} onKeyDownCapture={()=>setKeyboard(true)}>
       <div className="floating-dock-surface" aria-hidden="true"/>
       <div className="floating-dock-track" aria-hidden="true">
         <m.div className="floating-dock-indicator" initial={false} animate={{transform:`translateX(${activeIndex*100}%)`,opacity:current==='map'?0:1}} transition={{transform:{duration:reduced?0:duration,ease:[.77,0,.175,1]},opacity:{duration:keyboard?0:.12}}}><span/></m.div>
@@ -67,7 +69,9 @@ export function MobileNav({active='home',onChange,hidden=false}:{active?:MobileT
         const content=<>
           <span className="floating-dock-symbol">
             {id==='map'?<>
-              <m.span className="floating-dock-compass" aria-hidden="true" initial={false} animate={{transform:reduced?'rotate(0deg)':mapPressed?'rotate(35deg)':current==='map'?'rotate(0deg)':'rotate(-35deg)'}} transition={{duration,ease:[.23,1,.32,1]}}/>
+              <span className="floating-dock-orbit" aria-hidden="true"><m.span className="floating-dock-compass" initial={false} animate={{transform:reduced?'rotate(0deg)':mapPressed?'rotate(35deg)':current==='map'?'rotate(0deg)':'rotate(-35deg)'}} transition={{duration,ease:[.23,1,.32,1]}}/></span>
+              <span className="floating-dock-map-loading" aria-hidden="true"/>
+              <span className="floating-dock-map-ripple" aria-hidden="true"/>
               <m.span className="floating-dock-needle" initial={false} animate={{transform:reduced?'rotate(0deg) scale(1)':mapPressed?'rotate(-22deg) scale(0.82)':current==='map'?'rotate(0deg) scale(1)':'rotate(20deg) scale(0.92)'}} transition={reduced||keyboard?{duration:0}:mapPressed?{duration:.12,ease:[.23,1,.32,1]}:{type:'spring',duration:.5,bounce:.2}}><Icon size={27} strokeWidth={1.8} fill="currentColor" aria-hidden="true"/></m.span>
             </>:<Icon size={21} strokeWidth={1.8} aria-hidden="true"/>}
           </span>
@@ -79,7 +83,7 @@ export function MobileNav({active='home',onChange,hidden=false}:{active?:MobileT
           onPointerDown:(event:PointerEvent<HTMLElement>)=>{if(event.button===0)setMapPressed(true);},
           onPointerUp:()=>setMapPressed(false),onPointerCancel:()=>setMapPressed(false),onPointerLeave:()=>setMapPressed(false),
         }:{})};
-        return onChange&&id!=='home'?<m.button {...interaction} key={id} type="button" className={className} aria-current={current===id?'page':undefined} onClick={()=>{setPending(id);onChange(id);}}>{content}</m.button>:<MotionLink {...interaction} key={id} href={href} prefetch={false} onNavigate={()=>setPending(id)} className={className} aria-current={current===id?'page':undefined}>{content}</MotionLink>;
+        return onChange&&id!=='home'?<m.button {...interaction} key={id} type="button" className={className} aria-current={current===id?'page':undefined} aria-busy={id==='map'&&mapBusy||undefined} onClick={()=>{setMapPressed(false);setPending(id);onChange(id);}}>{content}</m.button>:<MotionLink {...interaction} key={id} href={href} prefetch={false} onNavigate={()=>{setMapPressed(false);setPending(id);}} className={className} aria-current={current===id?'page':undefined} aria-busy={id==='map'&&mapBusy||undefined}>{content}</MotionLink>;
       })}
     </nav>
   </LazyMotion>;

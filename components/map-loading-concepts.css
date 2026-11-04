@@ -4,21 +4,21 @@
 .map-idea-streets, .map-idea-route-line { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .map-idea-caption { position: absolute; bottom: -12px; left: 0; right: 0; text-align: center; font-size: 5px; letter-spacing: 1.5px; color: var(--muted-foreground); }
 .map-idea-status-dots { display: inline-flex; }
-.map-idea-status-dots > span { animation: map-idea-fade 1.8s linear infinite; }
-.home-loader-track > .map-idea-progress { animation: map-idea-progress 3.2s linear infinite; }
+.map-idea-status-dots > span { --map-idea-animation: map-idea-fade 1.8s linear infinite; }
+.home-loader-track > .map-idea-progress { --map-idea-animation: map-idea-progress 3.2s linear infinite; }
 @keyframes map-idea-fade { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes map-idea-progress { from { transform: translateX(-105%); } to { transform: translateX(340%); } }
 
 /* Nine crops of the same street plan settle into a connected grid. */
 .map-idea-tile-grid { position: absolute; inset: 9px 7px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; transform: perspective(700px) rotateX(16deg) rotateZ(-7deg); }
-.map-idea-tile { overflow: hidden; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); animation: map-idea-tile-arrive 5.6s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite both; }
+.map-idea-tile { overflow: hidden; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); --map-idea-animation: map-idea-tile-arrive 5.6s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite both; }
 .map-idea-tile > svg { display: block; width: 100%; height: 100%; }
-.map-idea-tile-pin { position: absolute; left: calc(50% - 15px); top: 34%; animation: map-idea-pin-arrive 5.6s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite both; }
+.map-idea-tile-pin { position: absolute; left: calc(50% - 15px); top: 34%; --map-idea-animation: map-idea-pin-arrive 5.6s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite both; }
 @keyframes map-idea-tile-arrive { 0%, 5% { opacity: 0; transform: translateY(18px) scale(.94); } 26%, 78% { opacity: 1; transform: translateY(0) scale(1); } 94%, 100% { opacity: 0; transform: translateY(-6px) scale(.97); } }
 @keyframes map-idea-pin-arrive { 0%, 25% { opacity: 0; transform: translateY(-10px); } 40%, 82% { opacity: 1; transform: translateY(0); } 94%, 100% { opacity: 0; transform: translateY(-4px); } }
 
 /* A full-size carrier makes percentage transforms follow the responsive map. */
-.map-idea-route-traveler { position: absolute; inset: 0; pointer-events: none; animation: map-idea-follow-route 6.4s linear infinite; }
+.map-idea-route-traveler { position: absolute; inset: 0; pointer-events: none; --map-idea-animation: map-idea-follow-route 6.4s linear infinite; }
 .map-idea-route-traveler > span { display: grid; place-items: center; width: 23px; height: 23px; border: 3px solid var(--surface); border-radius: 50%; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 25%, transparent); transform: translate(-50%, -50%); }
 .map-idea-destination { position: absolute; left: 88%; top: 32.9167%; transform: translate(-50%, -100%); }
 .map-idea-route-label { position: absolute; left: 67%; top: 16%; padding: 4px 5px; background: var(--surface); color: var(--primary); border: 1px solid var(--border); border-radius: 4px; font-size: 5px; font-weight: 700; letter-spacing: .7px; }
@@ -38,19 +38,19 @@
 .map-idea-fold-sheet { position: absolute; inset: 22px 4px 32px; display: flex; transform: rotateX(24deg) rotateZ(-10deg); transform-style: preserve-3d; }
 .map-idea-fold-panel { position: relative; width: 33.3333%; height: 100%; border-block: 1px solid var(--border); background: var(--surface); transform-origin: left center; backface-visibility: hidden; }
 .map-idea-fold-panel > svg { display: block; width: 100%; height: 100%; }
-.map-idea-fold-panel-0 { border-left: 1px solid var(--border); border-radius: 5px 0 0 5px; overflow: hidden; animation: map-idea-fold-left 6.4s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; transform-origin: right center; }
+.map-idea-fold-panel-0 { border-left: 1px solid var(--border); border-radius: 5px 0 0 5px; overflow: hidden; --map-idea-animation: map-idea-fold-left 6.4s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; transform-origin: right center; }
 .map-idea-fold-panel-1 { z-index: 1; border-inline: 1px solid var(--border); }
-.map-idea-fold-panel-2 { border-right: 1px solid var(--border); border-radius: 0 5px 5px 0; overflow: hidden; animation: map-idea-fold-right 6.4s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; }
-.map-idea-fold-pin { position: absolute; left: calc(50% - 14px); top: 29%; animation: map-idea-pin-arrive 6.4s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite; }
+.map-idea-fold-panel-2 { border-right: 1px solid var(--border); border-radius: 0 5px 5px 0; overflow: hidden; --map-idea-animation: map-idea-fold-right 6.4s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; }
+.map-idea-fold-pin { position: absolute; left: calc(50% - 14px); top: 29%; --map-idea-animation: map-idea-pin-arrive 6.4s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite; }
 @keyframes map-idea-fold-left { 0%, 12%, 100% { transform: rotateY(-58deg); } 40%, 76% { transform: rotateY(0deg); } }
 @keyframes map-idea-fold-right { 0%, 12%, 100% { transform: rotateY(58deg); } 46%, 76% { transform: rotateY(0deg); } }
 
-.map-idea-location-pin { position: absolute; transform: translate(-50%, -100%); animation: map-idea-location-appear 6.4s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite both; }
+.map-idea-location-pin { position: absolute; transform: translate(-50%, -100%); --map-idea-animation: map-idea-location-appear 6.4s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite both; }
 .map-idea-my-location { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); }
-.map-idea-my-location > :is(span, i) { position: absolute; inset: -12px; border: 1px solid var(--primary); border-radius: 50%; animation: map-idea-location-pulse 3.2s linear infinite; }
-.map-idea-my-location > i { animation-delay: 1.6s; }
+.map-idea-my-location > :is(span, i) { position: absolute; inset: -12px; border: 1px solid var(--primary); border-radius: 50%; --map-idea-animation: map-idea-location-pulse 3.2s linear infinite; }
+.map-idea-my-location > i { --map-idea-delay: 1.6s; }
 .map-idea-my-location > b { display: block; width: 16px; height: 16px; border: 3px solid var(--surface); border-radius: 50%; background: var(--primary); }
-.map-idea-locator { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; animation: map-idea-search 6.4s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; }
+.map-idea-locator { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; --map-idea-animation: map-idea-search 6.4s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; }
 .map-idea-locator > i { position: absolute; width: 11px; height: 11px; border: solid var(--theme-secondary); }
 .map-idea-locator > i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; }
 .map-idea-locator > i:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
@@ -61,11 +61,13 @@
 @keyframes map-idea-location-pulse { from { transform: scale(.7); opacity: .5; } to { transform: scale(1.9); opacity: 0; } }
 @keyframes map-idea-search { 0%, 8% { transform: translate(-170%, -90%); opacity: 0; } 20% { transform: translate(-170%, -90%); opacity: 1; } 45% { transform: translate(40%, 20%); opacity: 1; } 65%, 86% { transform: translate(-50%, -50%); opacity: 1; } 100% { transform: translate(-50%, -50%); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .map-idea-screen *, .map-idea-screen *::before, .map-idea-screen *::after { animation: none; }
-  .map-idea-route-traveler { transform: translate(56%, 60%); }
-  .map-idea-fold-panel { transform: none; }
-  .map-idea-locator { transform: translate(-50%, -50%); }
-  .map-idea-my-location > :is(span, i) { opacity: .25; }
-  .home-loader-track > .map-idea-progress { transform: translateX(110%); }
-}
+/* The lab's explicit choice overrides the site's blanket reduced-motion reset.
+   Static per-element variables keep one definition for each animation. */
+.map-idea-screen[data-motion=full] [data-map-motion] { animation: var(--map-idea-animation) !important; animation-delay: var(--map-idea-delay, 0s) !important; }
+.map-idea-screen[data-motion=reduced] [data-map-motion] { animation: map-idea-soft-pulse 4.8s linear infinite !important; animation-delay: var(--map-idea-delay, 0s) !important; }
+.map-idea-screen[data-motion=reduced] .map-idea-route-traveler { transform: translate(56%, 60%); }
+.map-idea-screen[data-motion=reduced] .map-idea-fold-panel { transform: none; }
+.map-idea-screen[data-motion=reduced] .map-idea-locator { transform: translate(-50%, -50%); }
+.map-idea-screen[data-motion=reduced] .map-idea-my-location > :is(span, i) { opacity: .25; }
+.map-idea-screen[data-motion=reduced] .home-loader-track > .map-idea-progress { transform: translateX(110%); }
+@keyframes map-idea-soft-pulse { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }

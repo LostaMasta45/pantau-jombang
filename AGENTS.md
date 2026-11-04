@@ -7,3 +7,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Push dan deployment
+
+- Push dan deploy hanya boleh dilakukan setelah ada perintah eksplisit terbaru dari pengguna. Permintaan implementasi atau perbaikan tidak otomatis mengizinkan push/deploy.
+- Tetap kerjakan dan periksa perubahan secara lokal selama menunggu perintah tersebut. Preferensi ini ditegaskan pada 4 November 2026.

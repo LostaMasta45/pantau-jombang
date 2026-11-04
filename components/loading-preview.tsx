@@ -7,7 +7,7 @@ import {LazyMotion, domAnimation} from 'motion/react';
 import {BrandLogo} from '@/components/brand-logo';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {HomeLoadingScreen, loadingConcepts, type LoadingConcept} from '@/components/home-loading-screen';
-import {MapLoadingConceptScreen, mapLoadingConcepts, type MapLoadingConcept} from '@/components/map-loading-concepts';
+import {MapLoadingConceptScreen, mapLoadingConcepts, type MapLoadingConcept, type MapLoadingMotion} from '@/components/map-loading-concepts';
 import './loading-preview.css';
 
 type ExpandedConcept = {kind: 'home'; id: LoadingConcept} | {kind: 'map'; id: MapLoadingConcept};
@@ -17,6 +17,8 @@ export function LoadingPreview() {
   const [replays, setReplays] = useState<Record<string, number>>({});
   const [expanded, setExpanded] = useState<ExpandedConcept | null>(null);
   const [expandedReplay, setExpandedReplay] = useState(0);
+  // A motion lab explicitly previews movement, independently of OS defaults.
+  const [mapMotion, setMapMotion] = useState<MapLoadingMotion>('full');
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export function LoadingPreview() {
           </div>
           <nav className="loading-lab-sections" aria-label="Kelompok ide loading"><a href="#ide-peta">01 / Peta<span>4 ide baru</span></a><a href="#ide-pembuka">02 / Pembuka &amp; kamera<span>4 ide</span></a></nav>
           <section className="loading-lab-section" id="ide-peta" aria-labelledby="map-concepts-heading">
-            <div className="loading-lab-section-heading"><div><p className="loading-lab-eyebrow">01 / MENJELAJAHI KOTA</p><h2 id="map-concepts-heading">Peta mulai <em>terbuka.</em></h2></div><p>Potongan jalan, lipatan, dan titik lokasi.<br />Gerakan kecil sebelum kamu mulai menjelajah.</p></div>
+            <div className="loading-lab-section-heading"><div><p className="loading-lab-eyebrow">01 / MENJELAJAHI KOTA</p><h2 id="map-concepts-heading">Peta mulai <em>terbuka.</em></h2></div><div className="loading-lab-map-options"><p>Potongan jalan, lipatan, dan titik lokasi.<br />Pilih gerakan yang nyaman untuk pratinjaumu.</p><div className="loading-lab-motion-options" role="group" aria-label="Gerakan pratinjau peta"><button type="button" className="loading-lab-button" aria-pressed={mapMotion === 'full'} onClick={() => setMapMotion('full')}>Gerakan penuh</button><button type="button" className="loading-lab-button" aria-pressed={mapMotion === 'reduced'} onClick={() => setMapMotion('reduced')}>Gerakan ringan</button></div></div></div>
             <div className="loading-lab-grid">
               {mapLoadingConcepts.map((concept, index) => <article className="loading-lab-card" key={concept.id} aria-labelledby={`concept-${concept.id}`}>
                 <div className="loading-lab-card-heading">
@@ -68,7 +70,7 @@ export function LoadingPreview() {
                   <div><h3 id={`concept-${concept.id}`}>{concept.name}</h3><p>{concept.description}</p></div>
                   <span className="loading-lab-style">{concept.style}</span>
                 </div>
-                <div className="loading-lab-canvas"><MapLoadingConceptScreen key={replays[concept.id] ?? 0} concept={concept.id} /></div>
+                <div className="loading-lab-canvas"><MapLoadingConceptScreen key={replays[concept.id] ?? 0} concept={concept.id} motion={mapMotion} /></div>
                 <footer className="loading-lab-card-footer">
                   <span><span className="loading-lab-loop-dot" />Loop otomatis</span>
                   <div>
@@ -113,7 +115,7 @@ export function LoadingPreview() {
             </div>
           </div>
           {expanded?.kind === 'home' && <HomeLoadingScreen key={`${expanded.id}-${expandedReplay}`} concept={expanded.id} fullscreen />}
-          {expanded?.kind === 'map' && <MapLoadingConceptScreen key={`${expanded.id}-${expandedReplay}`} concept={expanded.id} fullscreen />}
+          {expanded?.kind === 'map' && <MapLoadingConceptScreen key={`${expanded.id}-${expandedReplay}`} concept={expanded.id} motion={mapMotion} fullscreen />}
         </dialog>
       </div>
     </LazyMotion>

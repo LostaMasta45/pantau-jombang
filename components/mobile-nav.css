@@ -33,6 +33,11 @@
   .floating-mobile-dock .floating-dock-compass {
     position: absolute; inset: 5px; border: 1px dashed #145f4c42; border-radius: 50%;
   }
+  .floating-mobile-dock .floating-dock-orbit { position: absolute; inset: 0; border-radius: 50%; animation: floating-map-orbit 16s linear infinite !important; }
+  .floating-mobile-dock .floating-dock-map-loading { position: absolute; inset: -2px; border: 2px solid transparent; border-top-color: var(--dock-green); border-right-color: var(--dock-green); border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity 160ms linear; }
+  .floating-mobile-dock[data-map-loading] .floating-dock-map-loading { opacity: 1; animation: floating-map-orbit 1.2s linear infinite !important; }
+  .floating-mobile-dock .floating-dock-map-ripple { position: absolute; inset: -6px; border: 1px solid var(--dock-cream); border-radius: 50%; opacity: 0; pointer-events: none; }
+  .floating-mobile-dock[data-map-loading] .floating-dock-map-ripple { animation: floating-map-ripple 1.8s linear infinite !important; }
   .floating-mobile-dock .floating-dock-compass:before,
   .floating-mobile-dock .floating-dock-compass:after { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; }
   .floating-mobile-dock .floating-dock-compass:before { top: -2px; left: calc(50% - 2px); background: #a83b42; }
@@ -42,4 +47,12 @@
   .floating-mobile-dock .floating-dock-map[aria-current='page'] .floating-dock-map-line { opacity: .9; }
   .floating-mobile-dock .floating-dock-link:focus-visible { outline: 2px solid var(--dock-cream); outline-offset: 2px; }
   .privacy-page { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+}
+@keyframes floating-map-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes floating-map-ripple { from { transform: scale(.85); opacity: .65; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes floating-map-soft-pulse { 0%, 100% { opacity: .2; } 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .floating-mobile-dock .floating-dock-orbit { animation-duration: 32s !important; }
+  .floating-mobile-dock[data-map-loading] .floating-dock-map-loading { animation-duration: 3.2s !important; }
+  .floating-mobile-dock[data-map-loading] .floating-dock-map-ripple { animation: floating-map-soft-pulse 4.8s linear infinite !important; }
 }

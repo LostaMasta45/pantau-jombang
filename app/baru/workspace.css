@@ -209,6 +209,7 @@ html[data-theme='dark'] .floating-workspace {
 .floating-workspace .floating-panel-trigger { transition: background-color 140ms ease, transform 120ms var(--ease-out); }
 .floating-workspace .floating-panel-trigger:active { transform: scale(.97); }
 @media (max-width: 899px) {
+  .floating-workspace.explorer-app.explorer-desktop-upgrade[data-presentation='compact'] .camera-detail { bottom: calc(var(--mobile-dock) + 8px); max-height: calc(100% - var(--mobile-dock) - 16px); }
   .floating-workspace.explorer-app.explorer-desktop-upgrade { grid-template-rows: var(--mobile-header) minmax(0, 1fr); }
   .floating-workspace .explorer-footer { display: none; }
   .floating-workspace .camera-list, .floating-workspace .gallery-view { padding-bottom: calc(var(--mobile-dock) + 16px); }

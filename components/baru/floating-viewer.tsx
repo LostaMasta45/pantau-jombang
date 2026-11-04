@@ -14,11 +14,11 @@ import {useExplorerMobileNav,type MobileTab} from '@/components/mobile-nav';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {BrandLogo} from '@/components/brand-logo';
 import {PrivacyButton} from '@/components/visitor-analytics';
-import {MapLoading} from '@/components/map-loading';
+import {MapLoading,useMapEntry} from '@/components/map-loading';
 import {CameraLoader} from '@/components/camera-loader';
 import type {Camera} from '@/lib/catalog';
 
-const MapView=dynamic(()=>import('./camera-map'),{loading:()=> <MapLoading/>});
+const MapView=dynamic(()=>import('./camera-map'),{loading:()=>null});
 const CameraPlayer=dynamic(()=>import('./camera-player').then(module=>module.CameraPlayer),{loading:()=> <CameraLoader name="pilihanmu"/>});
 const CameraDetailPanel=dynamic(()=>import('@/components/camera-detail-panel').then(module=>module.CameraDetailPanel),{loading:()=> <aside className="camera-detail" aria-busy="true"><p role="status">Menyiapkan detail kamera…</p></aside>});
 const CATEGORIES=['Semua','Area Publik','Persimpangan','Perbatasan','Jalan Perkotaan'];
@@ -44,6 +44,8 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const [filterOpen,setFilterOpen]=useState(false);
   const [sidebarOpen,setSidebarOpen]=useState(true);const [desktop,setDesktop]=useState(false);
   const [mapReady,setMapReady]=useState(false);const [mapCameraIds,setMapCameraIds]=useState<number[]>([]);
+  const [mapEntrySequence,setMapEntrySequence]=useState(0);
+  const {loading:mapLoading,leaving:mapLeaving,dismiss:dismissMapEntry}=useMapEntry(view==='map',mapReady,mapEntrySequence);
   const onMapReady=useCallback(()=>setMapReady(true),[]);
   const onMapViewport=useCallback((ids:number[])=>setMapCameraIds(previous=>previous.length===ids.length&&previous.every((id,index)=>id===ids[index])?previous:ids),[]);
   const panelTrigger=useRef<HTMLButtonElement>(null);
@@ -96,14 +98,15 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
     setSelectedId(null);setPresentation('compact');
     requestAnimationFrame(()=>{const target=returnFocus.current;if(target?.isConnected&&target.getBoundingClientRect().width)target.focus({preventScroll:true});else if(homeButton.current?.getBoundingClientRect().width)homeButton.current.focus();else document.querySelector<HTMLElement>('.floating-dock-map')?.focus({preventScroll:true});});
   },[]);
-  const select=useCallback((camera:Camera)=>{returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setEntrance(lastPointer.current);setPresentation('compact');setSelectedId(camera.id);},[]);
+  const select=useCallback((camera:Camera)=>{dismissMapEntry();returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setEntrance(lastPointer.current);setPresentation('compact');setSelectedId(camera.id);},[dismissMapEntry]);
   const toggleFavorite=useCallback((id:number)=>{const exists=favorites.includes(id);setFavorites(items=>items.includes(id)?items.filter(value=>value!==id):[...items,id]);setNotice(exists?'Kamera dihapus dari favorit':'Kamera disimpan ke favorit');},[favorites]);
-  function changeView(next:'map'|'list',favorite=false){if(next==='map')setHasViewedMap(true);setView(next);setOnlyFavorites(favorite);}
+  function changeView(next:'map'|'list',favorite=false){if(next==='map'){setHasViewedMap(true);setMapEntrySequence(value=>value+1);}setSelectedId(null);setPresentation('compact');setInfoOpen(false);setView(next);setOnlyFavorites(favorite);}
   const changeMobileTab=useCallback((tab:MobileTab)=>{
     if(tab==='info')setInfoOpen(true);
-    else startTransition(()=>changeView(tab==='map'?'map':'list',tab==='favorites'));
+    else if(tab==='map')changeView('map');
+    else startTransition(()=>changeView('list',tab==='favorites'));
   },[]);
-  useExplorerMobileNav({active:infoOpen?'info':onlyFavorites?'favorites':view,onChange:changeMobileTab,hidden:!!selected});
+  useExplorerMobileNav({active:infoOpen?'info':onlyFavorites?'favorites':view,onChange:changeMobileTab,hidden:!!selected&&presentation==='focus',loading:mapLoading});
   function toggleSidebar(open:boolean){
     setSidebarOpen(open);
     requestAnimationFrame(()=>{if(open)cameraList.current?.closest('aside')?.querySelector<HTMLInputElement>('input')?.focus();else panelTrigger.current?.focus();});
@@ -154,7 +157,7 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
           <div className="sidebar-foot"><span className="floating-location-mark"><MapPin size={17}/></span><span>Jombang, Jawa Timur<small>{mapped} titik peta · {cameras.length} kamera publik</small></span><ArrowUpRight size={15} aria-hidden="true"/></div>
         </aside>
         <section className="explorer-content" aria-label={view==='map'?'Peta kamera Jombang':'Galeri kamera Jombang'}>
-          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}>{hasViewedMap?<MapView cameras={filtered} health={health} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen} onReady={onMapReady} onViewportChange={onMapViewport}/>:null}</div>
+          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}><div className="map-entry-content" inert={mapLoading} aria-hidden={mapLoading||undefined}>{hasViewedMap?<MapView cameras={filtered} health={health} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen} onReady={onMapReady} onViewportChange={onMapViewport}/>:null}</div>{mapLoading&&<MapLoading key={mapEntrySequence} leaving={mapLeaving} onSkip={dismissMapEntry}/>}</div>
           {view==='list'&&<div className="gallery-view">
             <div className="gallery-heading"><div><p className="eyebrow">{onlyFavorites?'TERSIMPAN UNTUKMU':'JELAJAHI RUANG PUBLIK'}</p><h2>{onlyFavorites?'Sudut kota pilihanmu.':'Jombang dalam pandangan.'}</h2><p>Pilih kamera untuk menonton. Sampul berlabel arsip atau foto area, bukan live.</p></div><span className="gallery-result-count">{filtered.length}<small>kamera</small></span></div>
             <div className="camera-grid">{filtered.map(camera=><CameraGalleryCard camera={camera} selected={selectedId===camera.id} favorite={favorites.includes(camera.id)} status={health[camera.id]?.status} onSelect={select} onToggleFavorite={toggleFavorite} key={camera.id}/>)}</div>{!filtered.length&&empty}

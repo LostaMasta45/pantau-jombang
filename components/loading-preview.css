@@ -44,6 +44,9 @@
 .loading-lab-section-heading h2 { margin: 0; font-size: clamp(28px, 3.5vw, 42px); line-height: 1.15; font-weight: 600; letter-spacing: -.05em; }
 .loading-lab-section-heading h2 em { color: var(--primary); font-family: Georgia, serif; font-weight: 400; }
 .loading-lab-section-heading > p { margin: 0; color: var(--muted-foreground); font-size: 11px; line-height: 1.8; }
+.loading-lab-map-options > p { margin: 0 0 12px; color: var(--muted-foreground); font-size: 11px; line-height: 1.8; }
+.loading-lab-motion-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.loading-lab-motion-options .loading-lab-button[aria-pressed=true] { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
 .loading-lab-dialog-controls { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left)); }
 .loading-lab :is(button, a):focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 @media (hover: hover) and (pointer: fine) {
