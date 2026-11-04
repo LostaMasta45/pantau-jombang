@@ -1,0 +1,10 @@
+.gallery-photo > .camera-thumbnail-label { position: absolute; bottom: 8px; left: 8px; padding: 4px 6px; border-radius: 4px; background: var(--surface); color: var(--primary); font-size: 8px; letter-spacing: .6px; }
+.camera-unavailable-label { position: absolute; top: 10px; left: 10px; padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--theme-secondary) 30%, transparent); border-radius: 5px; color: var(--theme-secondary); background: var(--theme-secondary-surface); font-size: 9px; font-weight: 700; }
+.floating-workspace .camera-row[data-health=unavailable], .floating-workspace .gallery-card[data-health=unavailable] { border-color: color-mix(in srgb, var(--theme-secondary) 40%, var(--border)); }
+.floating-workspace .camera-row[data-health=unavailable] { background: color-mix(in srgb, var(--theme-secondary-surface) 55%, var(--surface)); }
+.floating-workspace .camera-row[data-health=unavailable] .camera-tile { color: var(--theme-secondary); background: var(--theme-secondary-surface); }
+.floating-workspace [data-health=unavailable] .camera-name strong, .floating-workspace [data-health=unavailable] .gallery-caption h3, .floating-workspace .camera-name .camera-health-label { color: var(--theme-secondary); }
+.camera-health-label { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 650; }
+.camera-health-label::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.camera-list .camera-row { content-visibility: auto; contain-intrinsic-size: auto 86px; }
+.camera-grid .gallery-card { content-visibility: auto; contain-intrinsic-size: auto 360px; }

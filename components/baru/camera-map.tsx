@@ -1,27 +1,41 @@
 'use client';
 import {useEffect,useRef,useState,memo} from 'react';
-import L from 'leaflet';
-import 'leaflet.markercluster';
+import type * as Leaflet from 'leaflet';
 import {Expand,MapPin,TriangleAlert} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import type {Camera} from '@/lib/catalog';
 import type {CameraHealthMap} from '@/lib/camera-health';
+import {MapInitialView} from './map-initial-view';
+import {MAP_TILE_URL} from '@/lib/map-tiles';
+
+// Preload the map chunk during SSR without running Leaflet's DOM code on the server.
+const L:typeof Leaflet|null=typeof window==='undefined'?null:require('leaflet');
+if(typeof window!=='undefined')require('leaflet.markercluster');
 
 const iconSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>';
 const colors:Record<string,string>={'Perbatasan':'border','Persimpangan':'junction','Jalan Perkotaan':'road','Area Publik':'public'};
-const makeIcon=(camera:Camera,active=false,unavailable=false)=>L.divIcon({className:`camera-marker-wrapper ${unavailable?'has-unavailable':''}`,html:`<span class="map-camera-icon ${colors[camera.category]||'public'} ${active?'selected':''} ${unavailable?'is-unavailable':''}">${iconSvg}<span class="marker-stem"></span>${unavailable?'<span class="marker-unavailable-badge" aria-hidden="true">×</span>':''}</span>`,iconSize:[44,48],iconAnchor:[22,46],tooltipAnchor:[0,-44]});
+const makeIcon=(camera:Camera,active=false,unavailable=false)=>L!.divIcon({className:`camera-marker-wrapper ${unavailable?'has-unavailable':''}`,html:`<span class="map-camera-icon ${colors[camera.category]||'public'} ${active?'selected':''} ${unavailable?'is-unavailable':''}">${iconSvg}<span class="marker-stem"></span>${unavailable?'<span class="marker-unavailable-badge" aria-hidden="true">×</span>':''}</span>`,iconSize:[44,48],iconAnchor:[22,46],tooltipAnchor:[0,-44]});
 
-function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=true}:{cameras:Camera[];health:CameraHealthMap;selected:Camera|null;onSelect:(camera:Camera)=>void;active?:boolean;sidebarOpen?:boolean}){
-  const container=useRef<HTMLDivElement>(null);const map=useRef<L.Map|null>(null);const cluster=useRef<L.MarkerClusterGroup|null>(null);
-  const markers=useRef(new Map<number,{marker:L.Marker;camera:Camera}>());const currentSelection=useRef<number|null>(null);
+function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=true,onReady,onViewportChange}:{cameras:Camera[];health:CameraHealthMap;selected:Camera|null;onSelect:(camera:Camera)=>void;active?:boolean;sidebarOpen?:boolean;onReady?:()=>void;onViewportChange?:(ids:number[])=>void}){
+  const container=useRef<HTMLDivElement>(null);const map=useRef<Leaflet.Map|null>(null);const cluster=useRef<Leaflet.MarkerClusterGroup|null>(null);
+  const markers=useRef(new Map<number,{marker:Leaflet.Marker;camera:Camera}>());const currentSelection=useRef<number|null>(null);
+  const markerStates=useRef(new Map<number,string>());
   const onSelectRef=useRef(onSelect);onSelectRef.current=onSelect;
   const healthRef=useRef(health);healthRef.current=health;
-  const padding=useRef({topLeft:L.point(55,90),bottomRight:L.point(55,70)});
+  const onReadyRef=useRef(onReady);onReadyRef.current=onReady;
+  const initialPosition=useRef(selected?.position);
+  const padding=useRef<{topLeft:Leaflet.PointExpression;bottomRight:Leaflet.PointExpression}>({topLeft:[55,90],bottomRight:[55,70]});
   const [ready,setReady]=useState(false);const [tileError,setTileError]=useState(false);
+  const [tilesReady,setTilesReady]=useState(false);
   useEffect(()=>{
-    if(!container.current)return;
-    const instance=L.map(container.current,{center:[-7.5461,112.2331],zoom:12,zoomControl:false,attributionControl:true,preferCanvas:true});map.current=instance;
-    const tiles=L.tileLayer(process.env.NEXT_PUBLIC_MAP_TILE_URL||'https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',keepBuffer:2}).addTo(instance);
+    if(!container.current||!L)return;
+    const small=window.matchMedia('(max-width:899px)').matches;
+    const position=initialPosition.current;
+    const instance=L.map(container.current,{center:position?[position.lat,position.lng]:[-7.5461,112.2331],zoom:12,zoomControl:false,attributionControl:true,preferCanvas:true,fadeAnimation:!small});map.current=instance;
+    const tiles=L.tileLayer(MAP_TILE_URL,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',keepBuffer:small?0:2,updateWhenIdle:true,updateWhenZooming:false});
+    tiles.once('load',()=>{setTilesReady(true);onReadyRef.current?.();});
+    tiles.on('tileloadstart',event=>{const tile=event.tile as HTMLImageElement;tile.decoding='async';tile.fetchPriority='high';});
+    tiles.addTo(instance);
     let failures=0;tiles.on('tileerror',()=>{failures++;if(failures>=3)setTileError(true);});tiles.on('tileload',()=>{failures=0;setTileError(false);});
     L.control.zoom({position:'bottomleft',zoomInTitle:'Perbesar peta',zoomOutTitle:'Perkecil peta'}).addTo(instance);
     L.control.scale({position:'bottomleft',imperial:false}).addTo(instance);
@@ -29,36 +43,49 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
     let timer:ReturnType<typeof setTimeout>;
     const observer=new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>instance.invalidateSize({pan:false}),100);});observer.observe(container.current);
     setReady(true);
-    return()=>{clearTimeout(timer);observer.disconnect();instance.remove();map.current=null;cluster.current=null;markers.current.clear();};
+    return()=>{clearTimeout(timer);observer.disconnect();instance.remove();map.current=null;cluster.current=null;markers.current.clear();markerStates.current.clear();};
   },[]);
   useEffect(()=>{
-    if(!ready||!cluster.current)return;
+    if(!ready||!cluster.current||!L)return;
     const layer=cluster.current;layer.clearLayers();
     const visible=cameras.filter(c=>c.position);
+    const nextMarkers:Leaflet.Marker[]=[];
     for(const camera of visible){
       let entry=markers.current.get(camera.id);
       if(!entry){
-        const marker=L.marker([camera.position!.lat,camera.position!.lng],{icon:makeIcon(camera,camera.id===currentSelection.current),title:camera.name,alt:camera.name,keyboard:true});
+        const status=healthRef.current[camera.id]?.status;
+        const marker=L.marker([camera.position!.lat,camera.position!.lng],{icon:makeIcon(camera,camera.id===currentSelection.current,status==='unavailable'),title:camera.name,alt:camera.name,keyboard:true});
         const label=document.createElement('span');label.textContent=camera.name;marker.bindTooltip(label,{direction:'top'});
         marker.on('click',()=>onSelectRef.current(camera));entry={marker,camera};markers.current.set(camera.id,entry);
       }
-      layer.addLayer(entry.marker);
+      nextMarkers.push(entry.marker);
     }
+    layer.addLayers(nextMarkers);
   },[cameras,ready]);
   useEffect(()=>{
+    const instance=map.current;if(!ready||!active||!instance||!onViewportChange)return;
+    const report=()=>{const bounds=instance.getBounds();onViewportChange(cameras.filter(camera=>camera.position&&bounds.contains([camera.position.lat,camera.position.lng])).map(camera=>camera.id));};
+    report();instance.on('moveend',report);
+    return()=>{instance.off('moveend',report);};
+  },[ready,active,cameras,onViewportChange]);
+  useEffect(()=>{
     if(!ready)return;
+    let changed=false;
     for(const {marker,camera} of markers.current.values()){
       const result=health[camera.id];const unavailable=result?.status==='unavailable';
+      const state=`${camera.id===selected?.id}:${result?.status??'unknown'}`;
+      if(markerStates.current.get(camera.id)===state)continue;
+      markerStates.current.set(camera.id,state);changed=true;
       const label=`${camera.name} — ${unavailable?'Indikasi tidak tersedia':result?.status==='connected'?'Gambar berhasil diterima':'Belum diperiksa'}`;
       marker.setIcon(makeIcon(camera,camera.id===selected?.id,unavailable));
       const tooltip=document.createElement('span');tooltip.textContent=label;marker.setTooltipContent(tooltip);
       marker.options.title=label;marker.options.alt=label;
       const element=marker.getElement();element?.setAttribute('title',label);element?.setAttribute('aria-label',label);
     }
-    cluster.current?.refreshClusters();
+    if(changed)cluster.current?.refreshClusters();
   },[health,ready,cameras,selected?.id]);
   useEffect(()=>{
-    if(!ready||!map.current||!active)return;
+    if(!ready||!map.current||!active||!L)return;
     const previous=markers.current.get(currentSelection.current!);if(previous)previous.marker.setIcon(makeIcon(previous.camera,false,healthRef.current[previous.camera.id]?.status==='unavailable'));
     currentSelection.current=selected?.id??null;
     const entry=selected?markers.current.get(selected.id):undefined;if(entry)entry.marker.setIcon(makeIcon(entry.camera,true,healthRef.current[entry.camera.id]?.status==='unavailable'));
@@ -91,9 +118,9 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
     const detail=container.current?.closest('.explorer-workspace')?.querySelector('.camera-detail');if(detail)observer.observe(detail);
     return()=>{observer.disconnect();container.current?.style.removeProperty('--map-preview-height');};
   },[selected,ready,active,cameras,sidebarOpen]);
-  const fit=()=>{const positions=cameras.flatMap(c=>c.position?[L.latLng(c.position.lat,c.position.lng)]:[]);if(positions.length)map.current?.fitBounds(L.latLngBounds(positions),{paddingTopLeft:padding.current.topLeft,paddingBottomRight:padding.current.bottomRight,maxZoom:15,animate:false});};
+  const fit=()=>{if(!L)return;const positions=cameras.flatMap(c=>c.position?[L.latLng(c.position.lat,c.position.lng)]:[]);if(positions.length)map.current?.fitBounds(L.latLngBounds(positions),{paddingTopLeft:padding.current.topLeft,paddingBottomRight:padding.current.bottomRight,maxZoom:15,animate:false});};
   return <div className="map-surface">
-    <div ref={container} className="map-canvas" role="region" aria-label="Peta lokasi kamera Jombang. Daftar kamera juga tersedia untuk navigasi keyboard."/>
+    <div ref={container} className="map-canvas" role="region" aria-label="Peta lokasi kamera Jombang. Daftar kamera juga tersedia untuk navigasi keyboard.">{!tilesReady&&<MapInitialView position={initialPosition.current}/>}</div>
     <div className="map-heading"><span className="map-heading-icon"><MapPin size={17}/></span><div><strong>Jelajahi Jombang</strong><span>{cameras.filter(c=>c.position).length} lokasi di peta</span></div></div>
     <div className="map-tools"><Button variant="outline" onClick={fit} title="Lihat semua titik kamera" aria-label="Lihat semua titik kamera"><Expand size={17}/><span>Semua titik</span></Button></div>
     <div className="map-legend"><span><i className="legend-public"/>Area publik</span><span><i className="legend-junction"/>Persimpangan</span><span><i className="legend-border"/>Perbatasan</span><span><i className="legend-road"/>Jalan kota</span><span><i className="legend-unavailable"/>Tidak tersedia ({cameras.filter(camera=>camera.position&&health[camera.id]?.status==='unavailable').length})</span></div>

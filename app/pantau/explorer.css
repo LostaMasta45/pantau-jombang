@@ -443,3 +443,11 @@ html[data-theme=dark] .explorer-desktop-upgrade{--explorer-raised:#14271F;--expl
   .explorer-desktop-upgrade .camera-state-overlay,.explorer-desktop-upgrade .explorer-notice{transition:none}
   .explorer-select-content,.explorer-menu-content,.explorer-tooltip,.footer-data-content,.explorer-desktop-upgrade .camera-information{animation:none}
 }
+.map-initial-view{display:none}
+@media(max-width:899px){
+  .map-initial-view{display:block;position:absolute;inset:0;z-index:199;overflow:hidden;pointer-events:none}
+  .map-initial-view img{position:absolute;display:block;width:256px;height:256px;max-width:none}
+  .map-initial-attribution{position:absolute;right:0;bottom:calc(var(--mobile-dock) + 5px);padding:0 5px;background:var(--surface);color:var(--foreground);font:10px/1.6 system-ui,sans-serif}
+  .map-initial-attribution a{pointer-events:auto}
+  html[data-theme=dark] .explorer-desktop-upgrade .map-initial-view{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.45)}
+}
