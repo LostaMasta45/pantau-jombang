@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
+import { preload } from 'react-dom';
 import { HomeLandmarkModel } from './home-landmark-model';
 import Link from 'next/link';
 import { ArrowDownRight, ArrowUpRight, Camera, MapPin, Sparkles } from 'lucide-react';
 
 export function HomeLandmark({ children }: { children: ReactNode }) {
+  preload('/models/menara-ringin-contong-ready.glb', {as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'high'});
   return <section className="home-landmark" aria-labelledby="hero-title">
     <div className="landmark-hero-layout">
       <div className="landmark-copy">{children}<a className="landmark-scroll-link" href="#pilihan"><span><ArrowDownRight size={17} aria-hidden="true" /></span>Kenali sudut kotamu</a></div>

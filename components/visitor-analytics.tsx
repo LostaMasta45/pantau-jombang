@@ -1,15 +1,20 @@
 'use client';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {MapPin, ShieldCheck} from 'lucide-react';
-import {Dialog, DialogContent, DialogDescription, DialogTitle} from '@/components/ui/dialog';
+import Link from 'next/link';
 import type {AnalyticsEvent, CameraPhase} from '@/lib/analytics/types';
 import {observedCamera} from '@/lib/analytics/client';
 import './visitor-analytics.css';
 
 const preferenceKey = 'pantau:location-choice';
-function read(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
-function write(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* Storage can be unavailable in private mode. */ } }
+const locationChangeEvent = 'pantau:location-choice';
+const memoryStorage = new Map<string, string>();
+function read(key: string) { try { return localStorage.getItem(key); } catch { return memoryStorage.get(key) ?? null; } }
+function write(key: string, value: string) { memoryStorage.set(key, value); try { localStorage.setItem(key, value); } catch { /* Keep the choice for this page when storage is unavailable. */ } }
+function chooseLocation(value: string) {
+  write(preferenceKey, value);
+  window.dispatchEvent(new Event(locationChangeEvent));
+}
 let queue: Promise<unknown> = Promise.resolve();
 async function send(event: AnalyticsEvent): Promise<{visitId?: string} | null> {
   const job = async () => {
@@ -34,38 +39,39 @@ async function locationRequest(method: 'POST' | 'DELETE', body?: Record<string, 
   return result as {revision?: number};
 }
 
+async function revokeLocation() {
+  chooseLocation('revoked'); write('pantau:location-delete-pending', 'true');
+  await locationRequest('DELETE');
+  write('pantau:location-delete-pending', 'false');
+}
+
 export function VisitorAnalytics() {
   const path = usePathname();
   const [enabled, setEnabled] = useState(false); const [visitId, setVisitId] = useState<string>();
-  const [open, setOpen] = useState(false); const [choice, setChoice] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
+  const [choice, setChoice] = useState<string | null>(null);
   const epoch = useRef(0); const working = useRef(false); const autoVisit = useRef('');
   const camera = useRef<{cameraId: number; status: CameraPhase} | undefined>(undefined);
   const visit = useRef<string | undefined>(undefined);
   useEffect(() => { visit.current = visitId; }, [visitId]);
 
   const revoke = useCallback(async () => {
-    ++epoch.current; setBusy(true); working.current = true;
-    write(preferenceKey, 'revoked'); write('pantau:location-delete-pending', 'true'); setChoice('revoked');
-    try {
-      await locationRequest('DELETE'); write('pantau:location-delete-pending', 'false');
-      setMessage('Persetujuan dicabut dan lokasi browser ini sudah dihapus.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Penghapusan belum berhasil. Coba lagi.'); }
-    finally { working.current = false; setBusy(false); }
+    ++epoch.current; working.current = false;
+    try { await revokeLocation(); } catch { /* Retry pending deletion on the next visit. */ }
   }, []);
 
   useEffect(() => {
     let alive = true; setChoice(read(preferenceKey));
     void fetch('/api/analytics/config', {cache: 'no-store'}).then(r => r.json()).then(value => { if (alive) setEnabled(value.enabled === true); }).catch(() => {});
-    const manage = () => { setMessage(''); setChoice(read(preferenceKey)); setOpen(true); };
-    const storage = (event: StorageEvent) => {
-      if (event.key !== preferenceKey) return;
-      setChoice(event.newValue);
-      if (event.newValue !== 'granted') {++epoch.current; working.current = false; setBusy(false);}
+    const syncChoice = () => {
+      const next = read(preferenceKey); setChoice(next);
+      if (next !== 'granted') {++epoch.current; working.current = false;}
     };
-    window.addEventListener('pantau:privacy', manage); window.addEventListener('storage', storage);
+    const storage = (event: StorageEvent) => {
+      if (event.key === preferenceKey || event.key === null) syncChoice();
+    };
+    window.addEventListener(locationChangeEvent, syncChoice); window.addEventListener('storage', storage);
     if (read('pantau:location-delete-pending') === 'true') void revoke();
-    return () => { alive = false; window.removeEventListener('pantau:privacy', manage); window.removeEventListener('storage', storage); };
+    return () => { alive = false; window.removeEventListener(locationChangeEvent, syncChoice); window.removeEventListener('storage', storage); };
   }, [revoke]);
 
   useEffect(() => {
@@ -102,45 +108,39 @@ export function VisitorAnalytics() {
     return () => { alive = false; clearInterval(timer); window.removeEventListener('pantau:camera', cameraEvent); document.removeEventListener('visibilitychange', heartbeat); };
   }, [enabled, path]);
 
-  useEffect(() => {
-    if (!enabled || !visitId || choice || (path !== '/' && path !== '/pantau')) return;
-    const interact = () => {
-      window.removeEventListener('pointerdown', interact); window.removeEventListener('keydown', interact);
-      setOpen(true);
-    };
-    window.addEventListener('pointerdown', interact, {once: true}); window.addEventListener('keydown', interact, {once: true});
-    return () => { window.removeEventListener('pointerdown', interact); window.removeEventListener('keydown', interact); };
-  }, [enabled, visitId, choice, path]);
-
   const share = useCallback(async (automatic = false) => {
     if (working.current || !enabled || !visit.current) return;
-    if (!navigator.geolocation) { setMessage('Browser ini belum mendukung lokasi. Kamu tetap bisa menjelajah.'); return; }
-    const version = ++epoch.current; working.current = true; setBusy(true); setMessage('Meminta lokasi perkiraan…');
+    if (!navigator.geolocation) { chooseLocation('unavailable'); return; }
+    const version = ++epoch.current; working.current = true;
     const currentVisit = visit.current;
+    autoVisit.current = currentVisit;
     try {
-      // Invoke on the click itself. Raw coordinates never leave this callback's local scope.
-      const position = new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject,
+      // Only the browser asks for permission. Raw coordinates stay in this callback.
+      const point = await new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject,
         {enableHighAccuracy: false, timeout: 10000, maximumAge: 0}));
-      const consent = queue.then(() => locationRequest('POST', {action: 'consent'}));
-      const [point, authorization] = await Promise.all([position, consent]);
-      if (version !== epoch.current || read(preferenceKey) === 'revoked' && automatic) return;
+      if (version !== epoch.current || automatic && read(preferenceKey) !== 'granted') return;
+      // Persist the browser's decision even when the analytics server is unavailable.
+      chooseLocation('granted');
+      await queue;
+      if (version !== epoch.current) return;
+      const authorization = await locationRequest('POST', {action: 'consent'});
+      if (version !== epoch.current) return;
       if (authorization.revision === undefined) throw new Error('Persetujuan belum tersimpan.');
       await locationRequest('POST', {action: 'location', revision: authorization.revision,
         lat: Math.round(point.coords.latitude*100)/100, lng: Math.round(point.coords.longitude*100)/100,
         accuracy: Math.max(800, point.coords.accuracy)});
       if (version !== epoch.current) return;
-      write(preferenceKey, 'granted'); write('pantau:location-visit', currentVisit);
-      setChoice('granted'); setMessage('Terima kasih. Hanya area perkiraan yang dibagikan ke superadmin.');
+      write('pantau:location-visit', currentVisit);
     } catch (error) {
       if (version !== epoch.current) return;
       const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
-      setMessage(code === 1 ? 'Izin lokasi ditolak. Semua fitur tetap bisa digunakan.' : code === 3 ? 'Lokasi terlalu lama merespons. Kamu bisa mencoba lagi.' : error instanceof Error ? error.message : 'Lokasi belum tersedia. Kamu tetap bisa menjelajah.');
       if (code === 1) {
         // Clear any location shared earlier, including a concurrent request from another tab.
-        await revoke(); write(preferenceKey, 'denied'); setChoice('denied');
-        setMessage('Izin lokasi ditolak. Semua fitur tetap bisa digunakan.');
+        await revoke(); chooseLocation('denied');
+      } else if (read(preferenceKey) !== 'granted') {
+        chooseLocation('unavailable');
       }
-    } finally { if (version === epoch.current) { working.current = false; setBusy(false); } }
+    } finally { if (version === epoch.current) working.current = false; }
   }, [enabled, revoke]);
 
   useEffect(() => {
@@ -162,30 +162,21 @@ export function VisitorAnalytics() {
     }).catch(() => {});
   }, [enabled, visitId, choice, path, share]);
 
-  const dismiss = () => {
-    if (busy) return;
-    if (!choice) { write(preferenceKey, 'skipped'); setChoice('skipped'); }
-    setOpen(false);
-  };
-  return <Dialog open={open} onOpenChange={value => value ? setOpen(true) : dismiss()}>
-    <DialogContent className="visitor-consent" overlayClassName="visitor-consent-overlay" closeLabel="Tutup pengaturan lokasi" onInteractOutside={event => {if (busy) event.preventDefault();}} onEscapeKeyDown={event => {if (busy) event.preventDefault();}}>
-      <span className="visitor-consent-icon"><MapPin size={25}/></span>
-      <DialogTitle>{choice === 'granted' ? 'Lokasi yang kamu bagikan.' : 'Boleh bagikan lokasi perkiraanmu?'}</DialogTitle>
-      <DialogDescription>Lokasi sekitar 1 km akan terlihat oleh superadmin untuk mengetahui persebaran pengunjung. Ini opsional; kamu tetap bisa menggunakan semua fitur tanpa membagikan lokasi.</DialogDescription>
-      <p className="visitor-consent-detail"><ShieldCheck size={17}/>Diambil sekali per sesi berizin, tanpa melacak pergerakan. Lokasi ditampilkan hingga 24 jam, dibersihkan berkala, dan dapat kamu hapus kapan saja.</p>
-      {!enabled && <p className="visitor-consent-message">Berbagi lokasi belum tersedia saat ini.</p>}
-      {enabled && !visitId && <p className="visitor-consent-message">Buka <a href="/">beranda</a> untuk memulai sesi dan membagikan lokasi. Pencabutan izin tetap tersedia di sini.</p>}
-      {message && <p className="visitor-consent-message" role="status">{message}</p>}
-      <div className="visitor-consent-actions">
-        <button type="button" className="visitor-consent-primary" disabled={busy || !enabled || !visitId} onClick={() => void share()}>{busy ? 'Memproses…' : choice === 'granted' ? 'Perbarui lokasi' : 'Bagikan lokasi'}</button>
-        {choice === 'granted' || readPending(choice) ? <button type="button" disabled={busy} onClick={() => void revoke()}>Cabut izin & hapus lokasi</button> : <button type="button" disabled={busy} onClick={dismiss}>Lewati</button>}
-      </div>
-      <a href="/privasi" className="visitor-privacy-link" onClick={() => setOpen(false)}>Baca informasi privasi</a>
-    </DialogContent>
-  </Dialog>;
+  return null;
 }
-function readPending(choice: string | null) { return choice === 'revoked'; }
 
 export function PrivacyButton() {
-  return <button type="button" className="privacy-manage-button" onClick={() => window.dispatchEvent(new Event('pantau:privacy'))}>Privasi & lokasi</button>;
+  return <Link href="/privasi#lokasi" className="privacy-manage-button">Privasi & lokasi</Link>;
+}
+
+export function RevokeLocationButton() {
+  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
+  const remove = async () => {
+    if (busy) return;
+    setBusy(true); setMessage('');
+    try { await revokeLocation(); setMessage('Persetujuan dicabut dan lokasi browser ini sudah dihapus.'); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Penghapusan belum berhasil. Coba lagi.'); }
+    finally { setBusy(false); }
+  };
+  return <div><button type="button" className="privacy-manage-button" disabled={busy} onClick={() => void remove()}>{busy ? 'Menghapus…' : 'Cabut izin & hapus lokasi'}</button>{message && <p role="status">{message}</p>}</div>;
 }

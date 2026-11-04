@@ -1,12 +1,10 @@
 import {
-  ACESFilmicToneMapping, Box3, BufferGeometry, Color, DirectionalLight,
+  ACESFilmicToneMapping, Color, DirectionalLight,
   Group, HemisphereLight, Material, Mesh, PerspectiveCamera, Scene,
   Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { applyLandmarkMaterials } from './landmark-materials';
 
 export type LandmarkController = {
   dispose: () => void;
@@ -17,33 +15,20 @@ type Callbacks = {
   onError: () => void;
 };
 
-// This asset is static and untextured. Batch its 334 pieces by material so
-// orbiting needs only 14 model draw calls, including on mobile.
-function batchModel(source: Group) {
-  const batches = new Map<Material, BufferGeometry[]>();
-  const originals = new Set<BufferGeometry>();
-  source.updateMatrixWorld(true);
-  source.traverse(object => {
-    if (!(object instanceof Mesh) || Array.isArray(object.material)) return;
-    const geometry = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
-    geometry.applyMatrix4(object.matrixWorld);
-    const batch = batches.get(object.material) ?? [];
-    batch.push(geometry);
-    batches.set(object.material, batch);
-    originals.add(object.geometry);
-  });
-  const model = new Group();
-  for (const [material, geometries] of batches) {
-    const merged = mergeGeometries(geometries);
-    if (merged) {
-      model.add(new Mesh(merged, material));
-      geometries.forEach(geometry => geometry.dispose());
-    } else {
-      geometries.forEach(geometry => model.add(new Mesh(geometry, material)));
-    }
-  }
-  originals.forEach(geometry => geometry.dispose());
-  return model;
+let modelBytes: Promise<ArrayBuffer> | undefined;
+function loadModelBytes() {
+  // Share the preload across React remounts without aborting another scene's
+  // request. Each live scene still owns and disposes its parsed GPU resources.
+  modelBytes ??= fetch('/models/menara-ringin-contong-ready.glb', { priority: 'high' })
+    .then(response => {
+      if (!response.ok) throw new Error(`Landmark model: HTTP ${response.status}`);
+      return response.arrayBuffer();
+    })
+    .catch(error => {
+      modelBytes = undefined;
+      throw error;
+    });
+  return modelBytes;
 }
 
 function disposeModel(model: Group) {
@@ -57,9 +42,10 @@ function disposeModel(model: Group) {
 }
 
 export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks): LandmarkController {
-  const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+  const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setClearColor(new Color(0x000000), 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const pixelRatioLimit = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 1.75;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
   const canvas = renderer.domElement;
@@ -101,15 +87,14 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
   let lastTime = 0;
   let running = false;
   const initialPosition = new Vector3();
-  const request = new AbortController();
 
   function render(time: number) {
     const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 1 / 60;
     lastTime = time;
-    // One full turn takes about 200 seconds. Keep autoplay for the owner's
-    // requested presentation; reduced motion makes it three times slower.
-    controls.autoRotate = !interacting && time >= resumeAt;
-    const targetSpeed = controls.autoRotate ? (motion.matches ? 0.1 : 0.3) : 0;
+    // One full turn takes about 200 seconds. Respect reduced motion by
+    // keeping the model stationary until the visitor interacts.
+    controls.autoRotate = !motion.matches && !interacting && time >= resumeAt;
+    const targetSpeed = controls.autoRotate ? 0.3 : 0;
     controls.autoRotateSpeed += (targetSpeed - controls.autoRotateSpeed) * (1 - Math.exp(-2 * delta));
     controls.update(delta);
     renderer.render(scene, camera);
@@ -196,11 +181,7 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
   document.addEventListener('visibilitychange', updateVisibility);
   resize();
 
-  fetch('/models/menara-ringin-contong.glb', { signal: request.signal })
-    .then(response => {
-      if (!response.ok) throw new Error(`Landmark model: HTTP ${response.status}`);
-      return response.arrayBuffer();
-    })
+  loadModelBytes()
     .then(data => {
       if (disposed) return;
       return new GLTFLoader().parseAsync(data, '/models/');
@@ -208,17 +189,12 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
     .then(gltf => {
       if (!gltf) return;
       if (disposed) { disposeModel(gltf.scene); return; }
-      applyLandmarkMaterials(gltf.scene);
-      model = batchModel(gltf.scene);
-      const bounds = new Box3().setFromObject(model);
-      const center = bounds.getCenter(new Vector3());
-      const scale = 4 / bounds.getSize(new Vector3()).y;
-      model.scale.setScalar(scale);
-      model.position.copy(center).multiplyScalar(-scale);
+      // Materials, transforms and the 14 draw-call batches are baked offline.
+      model = gltf.scene;
       scene.add(model);
       loaded = true;
       resize();
-      // Render once before fading out the poster.
+      // The first visible frame is the real 3D model, with no poster fade.
       renderer.render(scene, camera);
       callbacks.onReady();
       wake();
@@ -233,7 +209,6 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
   function dispose() {
     if (disposed) return;
     disposed = true;
-    request.abort();
     stop();
     resizeObserver.disconnect();
     intersection.disconnect();

@@ -1,0 +1,30 @@
+.camera-player .camera-state-overlay.camera-watch-connection { padding: 0; background: var(--surface); }
+.camera-player[data-phase=unavailable] .camera-state-overlay { background: var(--theme-secondary-surface); color: var(--theme-secondary); }
+.camera-player .connection-status[data-phase=unavailable], .camera-player[data-phase=unavailable] .camera-state-overlay > strong { color: var(--theme-secondary); }
+.camera-loading-motion { container: camera-loading / size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 100%; min-height: 0; overflow: hidden; padding: 14px 16px; background: var(--surface); color: var(--primary); font-family: var(--font-explorer-mobile), sans-serif; }
+.camera-loading-art-viewport { position: relative; width: 100%; flex: 1; min-height: 40px; max-height: 220px; overflow: hidden; }
+.camera-loading-art-viewport > .loader-watch { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(.8); }
+.camera-loading-motion .loader-watch-label { display: none; }
+.camera-loading-copy { display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; max-width: 100%; text-align: center; }
+.camera-loading-motion .camera-loading-copy > strong { font-size: 13px; line-height: 1.4; letter-spacing: -.4px; font-weight: 650; color: var(--primary); }
+.camera-loading-motion .camera-loading-copy > span { font-size: 9px; line-height: 1.5; color: var(--muted-foreground); }
+.camera-loading-track { height: 2px; width: min(155px, 70%); overflow: hidden; flex-shrink: 0; margin-top: 3px; background: var(--accent); }
+.camera-loading-track > span { display: block; width: 30%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--theme-secondary)); }
+.camera-loading-steps { display: flex; align-items: center; gap: 7px; margin-top: 2px; flex-shrink: 0; font-size: 7px; color: var(--muted-foreground); }
+.camera-loading-steps > span { display: inline-flex; gap: 4px; align-items: center; }
+.camera-loading-steps > span[data-ready=true] { color: var(--primary); }
+.camera-loading-steps > i { width: 16px; height: 1px; background: var(--border); }
+.home-camera-loading { position: absolute; z-index: 1; inset: 0; }
+.home-camera-loading ~ .home-live-badge { z-index: 2; }
+.camera-loading-motion[data-compact] { gap: 5px; padding: 10px 14px; }
+.camera-loading-motion[data-compact] .camera-loading-art-viewport { max-height: 125px; }
+.camera-loading-motion[data-compact] .camera-loading-art-viewport > .loader-watch { transform: translate(-50%, -50%) scale(.56); }
+@container camera-loading (max-height: 240px) {
+  .camera-loading-art-viewport > .loader-watch { transform: translate(-50%, -50%) scale(.5); }
+  .camera-loading-motion .camera-loading-copy > strong { font-size: 11px; }
+  .camera-loading-copy { gap: 3px; }
+}
+@container camera-loading (max-height: 180px) {
+  .camera-loading-art-viewport > .loader-watch, .camera-loading-motion[data-compact] .camera-loading-art-viewport > .loader-watch { transform: translate(-50%, -50%) scale(.38); }
+  .camera-loading-copy > span, .camera-loading-steps { display: none; }
+}

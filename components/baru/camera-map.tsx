@@ -1,4 +1,5 @@
 'use client';
+import {MapLoading} from '@/components/map-loading';
 import {useEffect,useRef,useState,memo} from 'react';
 import type * as Leaflet from 'leaflet';
 import {Expand,MapPin,TriangleAlert} from 'lucide-react';
@@ -120,6 +121,7 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
   },[selected,ready,active,cameras,sidebarOpen]);
   const fit=()=>{if(!L)return;const positions=cameras.flatMap(c=>c.position?[L.latLng(c.position.lat,c.position.lng)]:[]);if(positions.length)map.current?.fitBounds(L.latLngBounds(positions),{paddingTopLeft:padding.current.topLeft,paddingBottomRight:padding.current.bottomRight,maxZoom:15,animate:false});};
   return <div className="map-surface">
+    {!tilesReady&&!tileError&&<MapLoading/>}
     <div ref={container} className="map-canvas" role="region" aria-label="Peta lokasi kamera Jombang. Daftar kamera juga tersedia untuk navigasi keyboard.">{!tilesReady&&<MapInitialView position={initialPosition.current}/>}</div>
     <div className="map-heading"><span className="map-heading-icon"><MapPin size={17}/></span><div><strong>Jelajahi Jombang</strong><span>{cameras.filter(c=>c.position).length} lokasi di peta</span></div></div>
     <div className="map-tools"><Button variant="outline" onClick={fit} title="Lihat semua titik kamera" aria-label="Lihat semua titik kamera"><Expand size={17}/><span>Semua titik</span></Button></div>

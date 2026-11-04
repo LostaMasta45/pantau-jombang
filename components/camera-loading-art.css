@@ -1,0 +1,13 @@
+.loader-watch { position: relative; width: 280px; height: 210px; flex-shrink: 0; }
+.loader-watch-orbit { position: absolute; left: 47px; top: 9px; width: 182px; height: 182px; border: 1px solid var(--border); border-radius: 50%; opacity: .7; }
+.loader-watch-orbit-inner { inset: 27px auto auto 65px; width: 146px; height: 146px; border-style: dashed; opacity: .5; }
+.loader-watch-mount { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--theme-green-ink); }
+.loader-watch-swivel { position: absolute; inset: 0; transform-origin: 105px 115px; }
+.loader-watch-swivel > svg { position: relative; width: 100%; height: 100%; }
+.loader-watch-beam { position: absolute; top: 45px; left: 165px; width: 150px; height: 128px; background: var(--theme-gold); opacity: .14; clip-path: polygon(0 45%, 100% 0, 100% 100%); }
+.loader-watch-led { position: absolute; top: 81px; left: 118px; width: 5px; height: 5px; border-radius: 50%; background: var(--theme-secondary); }
+.loader-watch-target { position: absolute; right: 12px; top: 102px; width: 29px; height: 29px; display: flex; align-items: center; justify-content: center; color: var(--theme-gold); }
+.loader-watch-target > span { position: absolute; inset: 0; border: 1px solid currentColor; clip-path: polygon(0 0, 30% 0, 30% 10%, 10% 10%, 10% 30%, 0 30%, 0 0, 100% 100%, 70% 100%, 70% 90%, 90% 90%, 90% 70%, 100% 70%, 100% 100%); }
+.loader-watch-target > span:last-child { transform: rotate(90deg); }
+.loader-watch-target i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.loader-watch-label { position: absolute; bottom: 1px; left: 0; right: 0; color: var(--muted-foreground); font: 6px/1.5 var(--font-explorer-mobile), sans-serif; letter-spacing: 1.5px; text-align: center; white-space: nowrap; }

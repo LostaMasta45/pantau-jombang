@@ -149,8 +149,8 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         <div className="media-transform" ref={zoomed} style={{transform:`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`}}>
           {descriptor&&(!relay||!relayFrames||frameUrl)&&<img ref={attachLive} className={`live-image ${mediaReady?'ready':''}`} src={!relay?descriptor.src:relayFrames?frameUrl!:`/api/live/${camera.id}?fps=${fps}&connection=${relaySequence}`} alt={`Tayangan kamera ${camera.name}`} referrerPolicy="no-referrer" draggable={false} onError={failLive} onLoad={()=>{if(live.current?.naturalWidth){setMediaReady(true);setPhase('connected');}}}/>}
         </div>
-        <div className={`camera-state-overlay ${isConnected?'is-hidden':''} ${phase==='connecting'||isConnected?'signal-connection':''}`} aria-hidden={isConnected}>
-          {phase==='connecting'||isConnected?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay} active={!isConnected}/>:<>
+        <div className={`camera-state-overlay ${isConnected?'is-hidden':''} ${phase==='connecting'?'camera-watch-connection':''}`} aria-hidden={isConnected}>
+          {phase==='connecting'?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay}/>:!isConnected&&<>
           <span className={`camera-state-symbol ${phase==='unavailable'?'is-unavailable':''}`} aria-hidden="true">{phase==='paused'?<Pause size={25}/>:<WifiOff size={26}/>}</span>
           <strong>{phase==='paused'?'Tayangan dijeda':'Kamera belum tersedia'}</strong>
           <span>{phase==='paused'?'Lanjutkan untuk menerima tayangan terbaru.':'Coba hubungkan ulang atau pilih lokasi lain.'}</span>

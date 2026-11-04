@@ -7,6 +7,7 @@ import {positionLabel} from '@/lib/presentation';
 import {Button} from '@/components/ui/button';
 import type {Camera} from '@/lib/catalog';
 import {closeCamera,recordCamera} from '@/lib/analytics/client';
+import {CameraLoader} from '@/components/camera-loader';
 
 type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string};
 type Presentation='compact'|'focus';
@@ -144,13 +145,14 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         <div className="media-transform" ref={zoomed} style={{transform:`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`}}>
           {descriptor&&(!relay||!relayFrames||frameUrl)&&<img ref={attachLive} className={`live-image ${mediaReady?'ready':''}`} src={!relay?descriptor.src:relayFrames?frameUrl!:`/api/live/${camera.id}?fps=${fps}&connection=${relaySequence}`} alt={`Tayangan kamera ${camera.name}`} referrerPolicy="no-referrer" draggable={false} onError={failLive} onLoad={()=>{if(live.current?.naturalWidth){setMediaReady(true);setPhase('connected');}}}/>}
         </div>
-        <div className={`camera-state-overlay ${isConnected?'is-hidden':''}`} aria-hidden={isConnected}>
-          <span className={`camera-state-symbol ${phase==='connecting'?'is-loading':phase==='unavailable'?'is-unavailable':''}`} aria-hidden="true">{phase==='connecting'?<><span className="connection-ring"/><CameraIcon size={25}/></>:phase==='paused'?<Pause size={25}/>:<WifiOff size={26}/>}</span>
-          <strong>{phase==='connecting'?'Membuka sudut kotamu':phase==='paused'?'Tayangan dijeda':'Kamera belum tersedia'}</strong>
-          <span>{phase==='connecting'?(relay?'Menyiapkan koneksi yang kompatibel…':'Menghubungkan kamera pilihanmu…'):phase==='paused'?'Lanjutkan untuk menerima tayangan terbaru.':'Coba hubungkan ulang atau pilih lokasi lain.'}</span>
+        <div className={`camera-state-overlay ${isConnected?'is-hidden':''} ${phase==='connecting'?'camera-watch-connection':''}`} aria-hidden={isConnected}>
+          {phase==='connecting'?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay}/>:!isConnected&&<>
+          <span className={`camera-state-symbol ${phase==='unavailable'?'is-unavailable':''}`} aria-hidden="true">{phase==='paused'?<Pause size={25}/>:<WifiOff size={26}/>}</span>
+          <strong>{phase==='paused'?'Tayangan dijeda':'Kamera belum tersedia'}</strong>
+          <span>{phase==='paused'?'Lanjutkan untuk menerima tayangan terbaru.':'Coba hubungkan ulang atau pilih lokasi lain.'}</span>
           {phase==='unavailable'&&<Button className="retry-camera" variant="outline" onClick={reconnect}><RotateCcw size={14}/>Coba lagi</Button>}
           {phase==='paused'&&<Button className="retry-camera" variant="outline" onClick={()=>setPaused(false)}><Play size={14}/>Lanjutkan</Button>}
-          {phase==='connecting'&&<span className="connection-track" aria-hidden="true"><span/></span>}
+          </>}
         </div>
         <span className="video-live-badge" data-connected={isConnected}>{isConnected?<><span/>{relayFrames?'FOTO BERKALA':'LIVE'}</>:<><CameraIcon size={11}/>CCTV PUBLIK</>}</span>
         {zoom>1&&<span className="zoom-hint">{Math.round(zoom*100)}% · geser gambar</span>}

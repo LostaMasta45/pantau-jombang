@@ -14,10 +14,12 @@ import {useExplorerMobileNav,type MobileTab} from '@/components/mobile-nav';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {BrandLogo} from '@/components/brand-logo';
 import {PrivacyButton} from '@/components/visitor-analytics';
+import {MapLoading} from '@/components/map-loading';
+import {CameraLoader} from '@/components/camera-loader';
 import type {Camera} from '@/lib/catalog';
 
-const MapView=dynamic(()=>import('./camera-map'),{loading:()=> <div className="map-loading"><span className="map-loading-orbit"><Compass size={28}/></span><strong>Menyiapkan ruang jelajahmu</strong><span>Kamera sudah bisa dipilih dari panel lokasi.</span></div>});
-const CameraPlayer=dynamic(()=>import('./camera-player').then(module=>module.CameraPlayer),{loading:()=> <p role="status">Menyiapkan kamera…</p>});
+const MapView=dynamic(()=>import('./camera-map'),{loading:()=> <MapLoading/>});
+const CameraPlayer=dynamic(()=>import('./camera-player').then(module=>module.CameraPlayer),{loading:()=> <CameraLoader name="pilihanmu"/>});
 const CameraDetailPanel=dynamic(()=>import('@/components/camera-detail-panel').then(module=>module.CameraDetailPanel),{loading:()=> <aside className="camera-detail" aria-busy="true"><p role="status">Menyiapkan detail kamera…</p></aside>});
 const CATEGORIES=['Semua','Area Publik','Persimpangan','Perbatasan','Jalan Perkotaan'];
 const FAVORITES_KEY='pantau-jombang:favorites:v1';
