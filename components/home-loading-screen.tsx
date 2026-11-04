@@ -1,6 +1,6 @@
 'use client';
 
-import {type CSSProperties, type ReactNode} from 'react';
+import {memo, type CSSProperties, type ReactNode} from 'react';
 import {m} from 'motion/react';
 import {Navigation2} from 'lucide-react';
 import {CameraLoadingArt, useLoadingReducedMotion} from '@/components/camera-loading-art';
@@ -138,22 +138,27 @@ function FocusAnimation({reduced}: {reduced: boolean}) {
 
 const animations = {watch: CameraLoadingArt, radar: RadarAnimation, mosaic: MosaicAnimation, focus: FocusAnimation};
 
-/** Visual only: no simulated network progress, navigation or blocking timers. */
-export function HomeLoadingScreen({concept, fullscreen = false, preview = true}: {concept: LoadingConcept; fullscreen?: boolean; preview?: boolean}) {
+const LoadingArtwork = memo(function LoadingArtwork({concept, reduced}: {concept: LoadingConcept; reduced: boolean}) {
+  const Animation = animations[concept];
+  return <div className="home-loader-art" aria-hidden="true"><Animation reduced={reduced} /></div>;
+});
+
+/** Shared artwork; the parent controls optional introductory progress. */
+export function HomeLoadingScreen({concept, fullscreen = false, preview = true, progress}: {concept: LoadingConcept; fullscreen?: boolean; preview?: boolean; progress?: number}) {
   const reduced = useLoadingReducedMotion();
   const info = loadingConcepts.find(item => item.id === concept)!;
-  const Animation = animations[concept];
+  const percentage = progress === undefined ? undefined : Math.min(100, Math.max(1, Math.round(progress)));
 
   return <section className={`home-loader home-loader-${concept}${fullscreen ? ' home-loader-fullscreen' : ''}`} aria-label={`Animasi ${info.name}`}>
     <div className="home-loader-grid" aria-hidden="true" />
     <div className="home-loader-top"><span>PANTAU<span className="home-loader-brand-dot">.</span><small>JOMBANG</small></span><span className="home-loader-preview-label">{preview ? 'PRATINJAU' : 'SELAMAT DATANG'}</span></div>
     <div className="home-loader-content">
-      <div className="home-loader-art" aria-hidden="true"><Animation reduced={reduced} /></div>
+      <LoadingArtwork concept={concept} reduced={reduced} />
       <div className="home-loader-copy"><h3>{concept === 'mosaic' ? <>Banyak sudut. <span>Satu kota.</span></> : info.headline}</h3><p>Dari Jombang, untuk Jombang.</p></div>
     </div>
-    <div className="home-loader-bottom" aria-hidden="true">
-      <div className="home-loader-status"><span>{info.status}<span className="home-loader-dots">{[0, 1, 2].map(index => <m.span key={index} initial={{opacity: .25}} animate={{opacity: reduced ? [.68, 1, .68] : [.25, 1, .25]}} transition={{duration: reduced ? 4.8 : 1.8, delay: index * .3, repeat: Infinity, ease: 'linear'}}>.</m.span>)}</span></span><span>MOHON TUNGGU</span></div>
-      <div className="home-loader-track"><Loop reduced={reduced} transforms={['translateX(-105%)', 'translateX(340%)']} duration={3.2} linear /></div>
+    <div className="home-loader-bottom">
+      <div className="home-loader-status" aria-hidden="true"><span>{info.status}<span className="home-loader-dots">{[0, 1, 2].map(index => <m.span key={index} initial={{opacity: .25}} animate={{opacity: reduced ? [.68, 1, .68] : [.25, 1, .25]}} transition={{duration: reduced ? 4.8 : 1.8, delay: index * .3, repeat: Infinity, ease: 'linear'}}>.</m.span>)}</span></span>{percentage === undefined ? <span>MOHON TUNGGU</span> : <strong className="home-loader-percentage">{percentage}%</strong>}</div>
+      {percentage === undefined ? <div className="home-loader-track" aria-hidden="true"><Loop reduced={reduced} transforms={['translateX(-105%)', 'translateX(340%)']} duration={3.2} linear /></div> : <div className="home-loader-track" role="progressbar" aria-label="Menyiapkan beranda" aria-valuemin={1} aria-valuemax={100} aria-valuenow={percentage}><div className="home-loader-progress-fill" style={{transform: `scaleX(${percentage / 100})`}} /></div>}
     </div>
   </section>;
 }

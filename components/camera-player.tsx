@@ -18,6 +18,12 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const [reason,setReason]=useState('');const [retry,setRetry]=useState(0);const [paused,setPaused]=useState(false);const [visible,setVisible]=useState(true);
   const [infoOpen,setInfoOpen]=useState(false);const [copied,setCopied]=useState(false);const [shareFallback,setShareFallback]=useState('');const [feedback,setFeedback]=useState('');const [menuOpen,setMenuOpen]=useState(false);const [menuKeyboard,setMenuKeyboard]=useState(false);const [nativeFull,setNativeFull]=useState(false);const [zoom,setZoom]=useState(1);const [fps,setFps]=useState(10);
   const [mediaReady,setMediaReady]=useState(false);const [saving,setSaving]=useState(false);const [saveError,setSaveError]=useState('');
+  const [loadingVisible,setLoadingVisible]=useState(true);
+  useEffect(()=>{
+    if(phase==='connecting'){setLoadingVisible(true);return;}
+    const timer=setTimeout(()=>setLoadingVisible(false),240);
+    return()=>clearTimeout(timer);
+  },[phase]);
   const [relay,setRelay]=useState(false);const [relayFrames,setRelayFrames]=useState(false);const [relaySequence,setRelaySequence]=useState(0);const [frameUrl,setFrameUrl]=useState<string|null>(null);const [lastFrame,setLastFrame]=useState('');
   const stage=useRef<HTMLDivElement>(null);const playerRoot=useRef<HTMLDivElement>(null);const moreTrigger=useRef<HTMLButtonElement>(null);const shareInput=useRef<HTMLInputElement>(null);const downloadAbort=useRef<AbortController|null>(null);const downloadTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);const downloadUrl=useRef<string|null>(null);const live=useRef<HTMLImageElement>(null);const zoomed=useRef<HTMLDivElement>(null);const fullTrigger=useRef<HTMLButtonElement>(null);
   const pan=useRef({x:0,y:0});const pointer=useRef<{x:number;y:number;left:number;top:number}|null>(null);
@@ -52,7 +58,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   },[camera.id,retry,fps,paused,visible]);
   useEffect(()=>{
     if(!descriptor||relay&&relayFrames)return;
-    setMediaReady(false);let received=false;
+    setMediaReady(false);setPhase('connecting');let received=false;
     const poll=setInterval(()=>{if(live.current?.naturalWidth){received=true;setMediaReady(true);setPhase('connected');clearInterval(poll);}},200);
     const timeout=setTimeout(()=>{if(!received){if(relay)setRelayFrames(true);else setRelay(true);}},6000);
     return()=>{clearInterval(poll);clearTimeout(timeout);};
@@ -135,6 +141,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   }
   const status=phase==='connected'&&mediaReady?(relayFrames?'Live foto berkala':'Terhubung'):phase==='connecting'?'Menghubungkan':phase==='paused'?'Dijeda':'Tidak tersedia';
   const isConnected=phase==='connected'&&mediaReady;
+  const showLoading=phase==='connecting'||isConnected&&loadingVisible;
   return <div className="camera-player" ref={playerRoot} data-presentation={presentation} data-phase={phase} role="region" aria-label={`Tayangan ${camera.name}`}>
     <div className="fullscreen-camera-name">{camera.name}</div>
     <div className={`viewer-stage ${nativeFull?'is-full':''}`} ref={stage} data-phase={phase}>
@@ -145,8 +152,8 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         <div className="media-transform" ref={zoomed} style={{transform:`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`}}>
           {descriptor&&(!relay||!relayFrames||frameUrl)&&<img ref={attachLive} className={`live-image ${mediaReady?'ready':''}`} src={!relay?descriptor.src:relayFrames?frameUrl!:`/api/live/${camera.id}?fps=${fps}&connection=${relaySequence}`} alt={`Tayangan kamera ${camera.name}`} referrerPolicy="no-referrer" draggable={false} onError={failLive} onLoad={()=>{if(live.current?.naturalWidth){setMediaReady(true);setPhase('connected');}}}/>}
         </div>
-        <div className={`camera-state-overlay ${isConnected?'is-hidden':''} ${phase==='connecting'?'camera-watch-connection':''}`} aria-hidden={isConnected}>
-          {phase==='connecting'?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay}/>:!isConnected&&<>
+        <div className={`camera-state-overlay ${isConnected?'is-hidden':''} ${showLoading?'camera-watch-connection':''}`} aria-hidden={isConnected} inert={isConnected}>
+          {showLoading?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay}/>:!isConnected&&<>
           <span className={`camera-state-symbol ${phase==='unavailable'?'is-unavailable':''}`} aria-hidden="true">{phase==='paused'?<Pause size={25}/>:<WifiOff size={26}/>}</span>
           <strong>{phase==='paused'?'Tayangan dijeda':'Kamera belum tersedia'}</strong>
           <span>{phase==='paused'?'Lanjutkan untuk menerima tayangan terbaru.':'Coba hubungkan ulang atau pilih lokasi lain.'}</span>

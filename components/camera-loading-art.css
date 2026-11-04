@@ -11,3 +11,24 @@
 .loader-watch-target > span:last-child { transform: rotate(90deg); }
 .loader-watch-target i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .loader-watch-label { position: absolute; bottom: 1px; left: 0; right: 0; color: var(--muted-foreground); font: 6px/1.5 var(--font-explorer-mobile), sans-serif; letter-spacing: 1.5px; text-align: center; white-space: nowrap; }
+.loader-watch[data-active=true] .loader-watch-swivel { animation: camera-watch-swivel 4.8s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; }
+.loader-watch[data-active=true] .loader-watch-led { animation: camera-watch-pulse 2.4s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; }
+.loader-watch[data-active=true] .loader-watch-target { animation: camera-watch-target 4.8s var(--ease-in-out, cubic-bezier(.77, 0, .175, 1)) infinite; }
+.loader-watch[data-reduced] .loader-watch-swivel { animation: none; }
+.loader-watch[data-active=true][data-reduced] :is(.loader-watch-led, .loader-watch-target) { animation: camera-watch-pulse 4.8s linear infinite; }
+@keyframes camera-watch-swivel {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes camera-watch-pulse {
+  0%, 100% { opacity: .5; }
+  50% { opacity: 1; }
+}
+@keyframes camera-watch-target {
+  0%, 100% { transform: translateY(5px); opacity: .4; }
+  50% { transform: translateY(-7px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-watch[data-active=true] .loader-watch-swivel { animation: none; }
+  .loader-watch[data-active=true] :is(.loader-watch-led, .loader-watch-target) { animation: camera-watch-pulse 4.8s linear infinite; }
+}

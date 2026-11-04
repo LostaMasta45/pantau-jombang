@@ -9,7 +9,19 @@
 .camera-loading-motion .camera-loading-copy > strong { font-size: 13px; line-height: 1.4; letter-spacing: -.4px; font-weight: 650; color: var(--primary); }
 .camera-loading-motion .camera-loading-copy > span { font-size: 9px; line-height: 1.5; color: var(--muted-foreground); }
 .camera-loading-track { height: 2px; width: min(155px, 70%); overflow: hidden; flex-shrink: 0; margin-top: 3px; background: var(--accent); }
-.camera-loading-track > span { display: block; width: 30%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--theme-secondary)); }
+.camera-loading-track > span { display: block; width: 30%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--theme-secondary)); animation: camera-loading-travel 3.2s linear infinite; }
+.camera-loading-motion[data-reduced] .camera-loading-track > span { animation: camera-loading-pulse 4.8s linear infinite; }
+@keyframes camera-loading-travel {
+  from { transform: translateX(-105%); }
+  to { transform: translateX(340%); }
+}
+@keyframes camera-loading-pulse {
+  0%, 100% { opacity: .4; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .camera-loading-track > span { animation: camera-loading-pulse 4.8s linear infinite; }
+}
 .camera-loading-steps { display: flex; align-items: center; gap: 7px; margin-top: 2px; flex-shrink: 0; font-size: 7px; color: var(--muted-foreground); }
 .camera-loading-steps > span { display: inline-flex; gap: 4px; align-items: center; }
 .camera-loading-steps > span[data-ready=true] { color: var(--primary); }

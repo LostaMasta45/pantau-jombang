@@ -17,6 +17,8 @@
 .home-loader-dots { display: inline-flex; }
 .home-loader-track { height: 2px; width: 100%; background: var(--accent); overflow: hidden; }
 .home-loader-track > div { height: 100%; width: 30%; background: var(--primary); }
+.home-loader-track > .home-loader-progress-fill { width: 100%; transform-origin: left; transition: transform 60ms linear; }
+.home-loader-percentage { min-width: 4ch; color: var(--primary); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
 .loader-art-label { position: absolute; color: var(--muted-foreground); font: 6px/1.5 var(--font-explorer-mobile), sans-serif; letter-spacing: 1.5px; text-align: center; white-space: nowrap; }
 
 /* 02: Radar rotation reveals a network of pulsing city points. */
