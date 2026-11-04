@@ -1,0 +1,98 @@
+/* Scoped to the cluster picker; reuse the existing Radix focus and modal lifecycle. */
+.city-angle-dialog {
+  display: flex; flex-direction: column; width: min(640px, calc(100% - 40px)); max-width: 640px;
+  max-height: min(820px, calc(100dvh - 48px)); overflow: hidden; padding: 0;
+  border: 1px solid var(--border); border-radius: 28px; background: var(--surface); color: var(--foreground);
+  font-family: var(--font-explorer-mobile), system-ui, sans-serif; box-shadow: 0 28px 100px #07120F40;
+}
+.city-angle-dialog > [data-slot='dialog-close'] { top: 20px; right: 20px; width: 44px; height: 44px; min-height: 44px; }
+.city-angle-header { position: relative; flex: none; padding: 28px 28px 22px; background: var(--theme-green-surface, var(--accent)); border-bottom: 1px solid var(--theme-green-border, var(--border)); }
+.city-angle-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding-right: 44px; color: var(--theme-green-ink, var(--primary)); }
+.city-angle-eyebrow > span { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; font-weight: 750; letter-spacing: .1em; }
+.city-angle-eyebrow .city-angle-total { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+.city-angle-header h2 { margin: 22px 40px 10px 0; color: var(--foreground); font-size: clamp(29px, 4.5vw, 38px); font-weight: 750; line-height: 1.18; letter-spacing: -.055em; }
+.city-angle-header h2 span { color: var(--theme-green-ink, var(--primary)); }
+.city-angle-header > p { max-width: 410px; margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.7; }
+.city-angle-categories { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.city-angle-categories > span { padding: 5px 9px; border: 1px solid var(--theme-green-border, var(--border)); border-radius: 6px; background: var(--surface); color: var(--theme-green-ink, var(--primary)); font-size: 10px; font-weight: 650; }
+.city-angle-search-area { flex: none; padding: 20px 28px 0; }
+.city-angle-search-area > label { display: block; margin-bottom: 9px; font-size: 12px; font-weight: 700; }
+.city-angle-search { position: relative; display: flex; align-items: center; }
+.city-angle-search > svg { position: absolute; left: 14px; color: var(--muted-foreground); pointer-events: none; }
+.city-angle-search input { width: 100%; height: 48px; padding: 0 44px 0 42px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); color: var(--foreground); font-size: 13px; }
+.city-angle-search input::-webkit-search-cancel-button { appearance: none; }
+.city-angle-search > button { position: absolute; right: 2px; display: grid; place-items: center; width: 44px; min-height: 44px; border-radius: 10px; color: var(--muted-foreground); }
+.city-angle-list-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 20px 0 10px; color: var(--muted-foreground); font-size: 10px; }
+.city-angle-list-heading > span:first-child { font-size: 9px; font-weight: 750; letter-spacing: .12em; }
+.city-angle-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 12px; scrollbar-width: thin; scroll-padding-block: 8px; }
+.city-angle-results ul { padding: 0; margin: 0; list-style: none; }
+.city-angle-results li + li { border-top: 1px solid var(--border); }
+.city-angle-camera { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 108px; padding: 13px 12px; border: 0; border-radius: 14px; text-align: left; color: var(--foreground); background: transparent; cursor: pointer; transition: background-color 160ms ease, transform 160ms var(--ease-out); }
+.city-angle-thumbnail { position: relative; flex: none; display: block; width: 80px; height: 76px; overflow: hidden; border-radius: 10px; border: 1px solid var(--border); background: var(--background); }
+.city-angle-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.city-angle-thumbnail .camera-thumbnail-label { position: absolute; bottom: 4px; left: 4px; padding: 3px 4px; border-radius: 3px; color: #fff; background: #07120FD9; font-size: 7px; font-weight: 700; letter-spacing: .03em; }
+.city-angle-camera-copy { display: flex; flex: 1; flex-direction: column; gap: 7px; min-width: 0; }
+.city-angle-camera-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: var(--muted-foreground); font-size: 10px; }
+.city-angle-camera-meta > span { font-size: 9px; letter-spacing: .06em; }
+.city-angle-camera-copy strong { font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.city-angle-camera-action { display: inline-flex; align-items: center; gap: 4px; color: var(--theme-green-ink, var(--primary)); font-size: 10px; line-height: 1.5; }
+.city-angle-camera-action[data-unavailable] { color: var(--theme-secondary); }
+.city-angle-camera-arrow { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 50%; color: var(--theme-green-ink, var(--primary)); transition: transform 160ms var(--ease-out); }
+.city-angle-empty { display: grid; justify-items: center; gap: 12px; padding: 32px 16px; text-align: center; color: var(--muted-foreground); }
+.city-angle-empty strong { font-size: 15px; color: var(--foreground); }
+.city-angle-empty p { max-width: 280px; margin: 0; font-size: 12px; line-height: 1.7; }
+.city-angle-footer { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 16px 28px; border-top: 1px solid var(--border); background: var(--background); }
+.city-angle-footer p { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 10px; line-height: 1.7; color: var(--muted-foreground); }
+.city-angle-footer p > svg { flex: none; margin-top: 3px; }
+.city-angle-footer button { gap: 7px; min-height: 44px; border-radius: 10px; font-size: 11px; }
+.city-angle-dialog :is(button,input):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.city-angle-camera:active { transform: scale(.985); }
+
+/* The count stays compact; the place label and hover/focus preview add context. */
+.map-canvas .map-cluster-detailed { font-family: var(--font-explorer-mobile), system-ui, sans-serif; background: var(--surface); border-color: var(--theme-green-border, var(--border)); }
+.map-canvas .map-cluster-detailed > .cluster-count { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 1px; width: 36px; height: 36px; background: var(--theme-green-surface, var(--accent)); color: var(--theme-green-ink, var(--primary)); font-size: 14px; line-height: 1.1; }
+.cluster-count > small { font-size: 7px; font-weight: 600; }
+.map-cluster-detailed .cluster-place { position: absolute; top: 42px; left: 50%; display: block; max-width: 144px; padding: 5px 8px; transform: translateX(-50%); border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--foreground); font-size: 9px; font-weight: 650; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 6px #07120F12; pointer-events: none; }
+.map-canvas .map-cluster-detailed:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
+.map-canvas .leaflet-tooltip.cluster-location-preview { max-width: min(290px, calc(100vw - 40px)); padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--foreground); font-family: var(--font-explorer-mobile), system-ui, sans-serif; white-space: normal; box-shadow: 0 8px 30px #07120F20; }
+.cluster-location-preview strong { display: block; color: var(--theme-green-ink, var(--primary)); font-size: 12px; }
+.cluster-location-preview ul { display: grid; gap: 6px; padding: 10px 0 10px 15px; margin: 0; font-size: 11px; line-height: 1.5; }
+.cluster-location-preview p { margin: 0 0 8px; font-size: 10px; color: var(--muted-foreground); }
+.cluster-location-preview small { display: block; padding-top: 8px; border-top: 1px solid var(--border); font-size: 10px; color: var(--theme-green-ink, var(--primary)); }
+
+/* Radix keeps the surface mounted for these opening and closing animations. */
+.city-angle-dialog[data-state='open'] { animation: city-angle-in 240ms var(--ease-out) both; }
+.city-angle-dialog[data-state='closed'] { animation: city-angle-out 160ms var(--ease-out) both; }
+.city-angle-overlay[data-state='open'] { animation: city-angle-backdrop-in 200ms var(--ease-out) both; }
+.city-angle-overlay[data-state='closed'] { animation: city-angle-backdrop-out 160ms var(--ease-out) both; }
+@keyframes city-angle-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes city-angle-out { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes city-angle-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes city-angle-backdrop-out { to { opacity: 0; } }
+@media (hover: hover) and (pointer: fine) {
+  .city-angle-camera:hover { background: var(--theme-green-surface, var(--accent)); }
+  .city-angle-camera:hover .city-angle-camera-arrow { transform: translateX(3px); }
+}
+@media (max-width: 599px) {
+  .city-angle-dialog { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; max-height: calc(100dvh - env(safe-area-inset-top) - 16px); translate: none; border-bottom: 0; border-radius: 24px 24px 0 0; }
+  .city-angle-header { padding: 28px 20px 18px; }
+  .city-angle-header::before { content: ''; position: absolute; top: 9px; left: calc(50% - 16px); width: 32px; height: 4px; border-radius: 4px; background: var(--theme-green-border, var(--border)); }
+  .city-angle-dialog > [data-slot='dialog-close'] { top: 20px; right: 16px; }
+  .city-angle-eyebrow > span { font-size: 8px; }
+  .city-angle-header h2 { margin-top: 18px; }
+  .city-angle-search-area { padding: 16px 20px 0; }
+  .city-angle-search input { font-size: 16px; }
+  .city-angle-results { padding-inline: 8px; }
+  .city-angle-camera { gap: 12px; min-height: 100px; }
+  .city-angle-thumbnail { width: 68px; height: 68px; }
+  .city-angle-camera-copy strong { font-size: 13px; }
+  .city-angle-camera-arrow { width: 26px; height: 26px; }
+  .city-angle-footer { padding: 14px 20px max(16px, env(safe-area-inset-bottom)); }
+  .city-angle-footer button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-angle-dialog[data-state='open'] { animation: city-angle-backdrop-in 120ms linear both; }
+  .city-angle-dialog[data-state='closed'] { animation: city-angle-backdrop-out 100ms linear both; }
+  .city-angle-overlay[data-state] { animation-duration: 100ms; }
+  .city-angle-camera, .city-angle-camera-arrow { transition: none; transform: none !important; }
+}

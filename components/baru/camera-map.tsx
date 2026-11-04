@@ -6,6 +6,7 @@ import {Button} from '@/components/ui/button';
 import type {Camera} from '@/lib/catalog';
 import type {CameraHealthMap} from '@/lib/camera-health';
 import {MapInitialView} from './map-initial-view';
+import {CameraClusterDialog} from './camera-cluster-dialog';
 import {MAP_TILE_URL} from '@/lib/map-tiles';
 
 // Preload the map chunk during SSR without running Leaflet's DOM code on the server.
@@ -20,6 +21,12 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
   const container=useRef<HTMLDivElement>(null);const map=useRef<Leaflet.Map|null>(null);const cluster=useRef<Leaflet.MarkerClusterGroup|null>(null);
   const markers=useRef(new Map<number,{marker:Leaflet.Marker;camera:Camera}>());const currentSelection=useRef<number|null>(null);
   const markerStates=useRef(new Map<number,string>());
+  const markerCameras=useRef(new WeakMap<Leaflet.Marker,Camera>());
+  const clusterTrigger=useRef<HTMLElement|null>(null);
+  const clusterChoseCamera=useRef(false);
+  const [clusterOpen,setClusterOpen]=useState(false);
+  const [clusterSelection,setClusterSelection]=useState<{ids:number[];bounds:Leaflet.LatLngBounds}|null>(null);
+  const clusterCameras=clusterSelection?cameras.filter(camera=>clusterSelection.ids.includes(camera.id)).sort((a,b)=>a.name.localeCompare(b.name,'id')):[];
   const onSelectRef=useRef(onSelect);onSelectRef.current=onSelect;
   const healthRef=useRef(health);healthRef.current=health;
   const onReadyRef=useRef(onReady);onReadyRef.current=onReady;
@@ -39,11 +46,36 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
     let failures=0;tiles.on('tileerror',()=>{failures++;if(failures>=3){setTileError(true);onReadyRef.current?.();}});tiles.on('tileload',()=>{failures=0;setTileError(false);});
     L.control.zoom({position:'bottomleft',zoomInTitle:'Perbesar peta',zoomOutTitle:'Perkecil peta'}).addTo(instance);
     L.control.scale({position:'bottomleft',imperial:false}).addTo(instance);
-    cluster.current=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyOnMaxZoom:true,animate:false,iconCreateFunction:g=>L.divIcon({className:`map-cluster ${g.getAllChildMarkers().some(marker=>marker.options.icon?.options.className?.includes('has-unavailable'))?'has-unavailable':''}`,html:`<span>${g.getChildCount()}</span>`,iconSize:[44,44]})}).addTo(instance);
+    const membersOf=(group:Leaflet.MarkerCluster)=>group.getAllChildMarkers().flatMap(marker=>{const camera=markerCameras.current.get(marker);return camera?[camera]:[];}).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+    cluster.current=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,zoomToBoundsOnClick:false,spiderfyOnMaxZoom:false,animate:false,iconCreateFunction:group=>{
+      const members=membersOf(group);const preview=members.slice(0,4);
+      const label=`${members.length} kamera: ${preview.map(camera=>camera.name).join(', ')}${members.length>4?`, dan ${members.length-4} kamera lainnya`:''}. Pilih sudut kota.`;
+      const content=document.createElement('span');content.className='cluster-count';
+      const number=document.createElement('span');number.textContent=String(members.length);number.setAttribute('aria-hidden','true');content.append(number);
+      const unit=document.createElement('small');unit.textContent='kamera';unit.setAttribute('aria-hidden','true');content.append(unit);
+      const place=document.createElement('span');place.className='cluster-place';place.textContent=members[0]?`${members[0].name}${members.length>1?` +${members.length-1}`:''}`:'Pilih lokasi';place.setAttribute('aria-hidden','true');content.append(place);
+      const accessible=document.createElement('span');accessible.className='sr-only';accessible.textContent=label;content.append(accessible);
+      const tooltip=document.createElement('div');const heading=document.createElement('strong');heading.textContent=`${members.length} kamera di sekitar titik ini`;tooltip.append(heading);
+      const list=document.createElement('ul');for(const camera of preview){const item=document.createElement('li');item.textContent=camera.name;list.append(item);}tooltip.append(list);
+      if(members.length>4){const more=document.createElement('p');more.textContent=`+${members.length-4} kamera lainnya`;tooltip.append(more);}
+      const hint=document.createElement('small');hint.textContent='Klik untuk memilih lokasi dan kamera';tooltip.append(hint);
+      if(group.getTooltip())group.setTooltipContent(tooltip);else group.bindTooltip(tooltip,{className:'cluster-location-preview',direction:'top',offset:L.point(0,-24),opacity:1});
+      group.options.title=label;group.getElement()?.setAttribute('aria-label',label);
+      return L.divIcon({className:`map-cluster map-cluster-detailed ${members.some(camera=>healthRef.current[camera.id]?.status==='unavailable')?'has-unavailable':''}`,html:content,iconSize:[48,48],iconAnchor:[24,24]});
+    }}).addTo(instance);
+    cluster.current.on('clusterclick clusterkeypress',(event:Leaflet.LeafletEvent)=>{
+      const {layer,originalEvent}=event as Leaflet.LeafletEvent&{layer:Leaflet.MarkerCluster;originalEvent?:KeyboardEvent};
+      if(event.type==='clusterkeypress'&&originalEvent?.key!=='Enter'&&originalEvent?.key!==' ')return;
+      originalEvent?.preventDefault();
+      const members=membersOf(layer);if(!members.length)return;
+      layer.closeTooltip();clusterTrigger.current=layer.getElement()??null;clusterChoseCamera.current=false;
+      setClusterSelection({ids:members.map(camera=>camera.id),bounds:L.latLngBounds(layer.getBounds().getSouthWest(),layer.getBounds().getNorthEast())});
+      setClusterOpen(true);
+    });
     let timer:ReturnType<typeof setTimeout>;
     const observer=new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>instance.invalidateSize({pan:false}),100);});observer.observe(container.current);
     setReady(true);
-    return()=>{clearTimeout(timer);observer.disconnect();instance.remove();map.current=null;cluster.current=null;markers.current.clear();markerStates.current.clear();};
+    return()=>{clearTimeout(timer);observer.disconnect();instance.remove();map.current=null;cluster.current=null;markers.current.clear();markerStates.current.clear();markerCameras.current=new WeakMap();};
   },[]);
   useEffect(()=>{
     if(!ready||!cluster.current||!L)return;
@@ -58,6 +90,7 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
         const label=document.createElement('span');label.textContent=camera.name;marker.bindTooltip(label,{direction:'top'});
         marker.on('click',()=>onSelectRef.current(camera));entry={marker,camera};markers.current.set(camera.id,entry);
       }
+      markerCameras.current.set(entry.marker,camera);
       nextMarkers.push(entry.marker);
     }
     layer.addLayers(nextMarkers);
@@ -120,6 +153,15 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
   },[selected,ready,active,cameras,sidebarOpen]);
   const fit=()=>{if(!L)return;const positions=cameras.flatMap(c=>c.position?[L.latLng(c.position.lat,c.position.lng)]:[]);if(positions.length)map.current?.fitBounds(L.latLngBounds(positions),{paddingTopLeft:padding.current.topLeft,paddingBottomRight:padding.current.bottomRight,maxZoom:15,animate:false});};
   return <div className="map-surface">
+    <CameraClusterDialog open={clusterOpen} onOpenChange={setClusterOpen} cameras={clusterCameras} health={health} onSelect={camera=>{clusterChoseCamera.current=true;onSelectRef.current(camera);}} onZoom={()=>{
+      if(!map.current||!clusterSelection)return;
+      map.current.fitBounds(clusterSelection.bounds,{paddingTopLeft:padding.current.topLeft,paddingBottomRight:padding.current.bottomRight,maxZoom:18,animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,duration:.24});
+    }} onCloseAutoFocus={event=>{
+      event.preventDefault();
+      if(clusterChoseCamera.current){container.current?.closest('.explorer-workspace')?.querySelector<HTMLElement>('.detail-heading h2')?.focus({preventScroll:true});return;}
+      const trigger=clusterTrigger.current;
+      if(trigger?.isConnected)trigger.focus({preventScroll:true});else container.current?.focus({preventScroll:true});
+    }}/>
     <div ref={container} className="map-canvas" role="region" aria-label="Peta lokasi kamera Jombang. Daftar kamera juga tersedia untuk navigasi keyboard.">{!tilesReady&&<MapInitialView position={initialPosition.current}/>}</div>
     <div className="map-heading"><span className="map-heading-icon"><MapPin size={17}/></span><div><strong>Jelajahi Jombang</strong><span>{cameras.filter(c=>c.position).length} lokasi di peta</span></div></div>
     <div className="map-tools"><Button variant="outline" onClick={fit} title="Lihat semua titik kamera" aria-label="Lihat semua titik kamera"><Expand size={17}/><span>Semua titik</span></Button></div>
