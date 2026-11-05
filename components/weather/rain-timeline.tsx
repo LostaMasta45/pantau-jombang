@@ -1,0 +1,14 @@
+'use client';
+import {ChevronLeft,ChevronRight,Pause,Play,Radio,CloudRain} from 'lucide-react';
+import type {RadarData,RainFrame} from '@/lib/weather/types';
+import {weatherTime} from './use-weather';
+
+export function RainTimeline({data,frame,displayedId,playing,enabled,error,onPlay,onFrame,onEnabled,onRetry}:{data:RadarData|null;frame:RainFrame|null;displayedId:string;playing:boolean;enabled:boolean;error:string;onPlay:()=>void;onFrame:(id:string)=>void;onEnabled:()=>void;onRetry:()=>void}){
+  const frames=data?.frames||[],index=Math.max(0,frames.findIndex(item=>item.id===frame?.id));
+  const latest=frames.findLast(item=>item.kind==='past');
+  const waiting=enabled&&!!frame&&displayedId!==frame.id&&!error;
+  return <section className="wx-rain-timeline" aria-label="Pemutaran peta estimasi hujan" data-enabled={enabled} aria-busy={waiting}>
+    <div className="wx-timeline-top"><button type="button" className="wx-layer-pill" aria-pressed={enabled} onClick={onEnabled}><CloudRain size={15}/><span>Estimasi hujan</span><i aria-hidden="true"/></button><div className="wx-frame-label"><span>{error?'Frame belum termuat':!enabled?'Lapisan dimatikan':waiting?'Memuat frame':frame?.kind==='forecast'?'Prakiraan pendek':'Riwayat pengamatan'}</span><strong>{frame?weatherTime(frame.time):'Menghubungkan…'}</strong></div></div>
+    {error?<div className="wx-timeline-error"><p>{error}</p><button type="button" onClick={onRetry}>Coba lagi</button></div>:<><div className="wx-timeline-controls"><button className="wx-play" type="button" onClick={onPlay} disabled={!enabled||frames.length<2} aria-label={playing?'Jeda animasi hujan':'Putar animasi hujan'}>{playing?<Pause size={18} fill="currentColor"/>:<Play size={18} fill="currentColor"/>}</button><button className="wx-frame-step" type="button" aria-label="Frame sebelumnya" disabled={!enabled||!frames.length} onClick={()=>onFrame(frames[(index-1+frames.length)%frames.length].id)}><ChevronLeft size={17}/></button><input aria-label="Waktu frame estimasi hujan" aria-valuetext={frame?`${frame.kind==='forecast'?'Prakiraan':'Riwayat'} ${weatherTime(frame.time)}`:'Belum tersedia'} type="range" min={0} max={Math.max(0,frames.length-1)} step={1} value={index} disabled={!enabled||!frames.length} onChange={event=>{const item=frames[Number(event.target.value)];if(item)onFrame(item.id);}}/><button className="wx-frame-step" type="button" aria-label="Frame berikutnya" disabled={!enabled||!frames.length} onClick={()=>onFrame(frames[(index+1)%frames.length].id)}><ChevronRight size={17}/></button><button className="wx-now" type="button" onClick={()=>{if(latest)onFrame(latest.id);}} disabled={!enabled||!latest}><Radio size={13}/><span>Terkini</span></button></div><div className="wx-timeline-axis"><span>{frames[0]?weatherTime(frames[0].time):'Riwayat'}</span><span>Satelit / model · LibreWXR</span><span>{frames.at(-1)?weatherTime(frames.at(-1)!.time):'Prakiraan'}</span></div></>}
+  </section>;
+}

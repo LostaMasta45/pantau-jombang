@@ -7,6 +7,7 @@ import {themeInitScript} from '@/lib/theme';
 import './globals.css';
 import './theme.css';
 import '@/components/mobile-nav.css';
+import '@/components/weather/weather-shared.css';
 const mobileFont=localFont({src:'./fonts/plus-jakarta-sans.ttf',variable:'--font-explorer-mobile',weight:'200 800',display:'swap',preload:false,fallback:['system-ui','sans-serif']});
 const origin=process.env.NEXT_PUBLIC_SITE_URL||(process.env.VERCEL_URL?`https://${process.env.VERCEL_URL}`:'http://127.0.0.1:3012');
 export const metadata:Metadata={metadataBase:new URL(origin),title:'Pantau Jombang · Peta CCTV Publik',description:'Jelajahi peta CCTV publik Jombang, simpan kamera favorit dan lihat gambar dalam layar penuh. Snapshot audit selalu diberi tanggal.',alternates:{canonical:'/'},openGraph:{title:'Pantau Jombang · Jombang, lebih dekat.',description:'Peta kamera ruang publik, favorit dan fullscreen. Penampil independen dengan snapshot audit bertanggal.',type:'website',locale:'id_ID',images:[{url:'/snapshots/96.webp',alt:'Snapshot audit Perbatasan Mojoagung Barat, 2 November 2026'}]},twitter:{card:'summary_large_image'},robots:{index:false,follow:false}};

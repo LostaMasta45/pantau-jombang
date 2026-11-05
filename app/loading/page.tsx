@@ -2,8 +2,8 @@ import type {Metadata} from 'next';
 import {LoadingPreview} from '@/components/loading-preview';
 
 export const metadata: Metadata = {
-  title: '8 Ide Loading Peta & Kamera · Pantau Jombang',
-  description: 'Empat ide loading peta: susunan tile, perjalanan rute, lipatan peta, dan pencarian lokasi. Beserta empat konsep pembuka dan kamera dalam tema terang dan gelap.',
+  title: '12 Ide Motion Cuaca, Peta & Kamera · Pantau Jombang',
+  description: 'Empat ide loading cuaca bergerak otomatis: langit berganti, rintik di kota, peta hujan, dan jejak angin. Beserta delapan ide peta dan kamera, dengan pratinjau layar penuh.',
   robots: {index: false, follow: false},
 };
 

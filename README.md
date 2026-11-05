@@ -1,5 +1,7 @@
 # Pantau Jombang
 
+Local weather addition: `/cuaca` is a full-screen map workspace combining Open-Meteo coordinate forecasts, animated LibreWXR precipitation estimates, BMKG CAP warnings, and up to three CCTV cameras within 5 km. Mobile uses a draggable Base UI bottom sheet; desktop uses floating panels consistent with `/pantau`. Forecasts, satellite/model estimates, and official warnings remain separately labeled. See `docs/cuaca-jombang.md` for sources, API contracts, actual checks, and licensing.
+
 Latest local continuation: the `/pantau` mobile explorer now has persistent search above the map/list, a bottom filter dialog, labeled archive thumbnails, a compact five-action dock and locally hosted Plus Jakarta Sans. Camera details have compact/focus positions, a draggable handle and Perbesar/Kecilkan buttons. The existing desktop workspace remains at widths of 900px and above. CCTV attribution is plain footer text; loading, paused, unavailable and empty states have explanations and recovery actions.
 
 Light/dark themes are available from the moon/sun button in the homepage and explorer headers. The initial theme follows the operating system; an explicit choice is stored in this browser and synchronized across tabs. The current shared dark palette uses `#07120F` background, `#0D1C17` surfaces, mint `#86C8A4`, muted surface `#14271F` and border `#294237`. Explorer dark mode filters the OSM base tiles; camera images retain their original colors. Earlier theme measurements describe the preceding palette.

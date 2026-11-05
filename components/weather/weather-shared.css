@@ -1,0 +1,51 @@
+.weather-eyebrow{display:block;color:var(--primary);font-size:10px;font-weight:750;letter-spacing:.13em;line-height:1.7}
+.weather-muted{color:var(--muted-foreground);font-size:12px;line-height:1.8;margin:8px 0;overflow-wrap:anywhere}
+.weather-section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 14px;min-width:0}
+.weather-section-title h3,.weather-radar h3{display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.5;margin:0;min-width:0;overflow-wrap:anywhere}
+.weather-section-title svg{flex:none;color:var(--primary)}
+.weather-section-title p{margin:3px 0 0}
+.weather-region-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.weather-region-fields label,.weather-camera-select{display:grid;gap:7px;color:var(--muted-foreground);font-size:12px;font-weight:600;min-width:0}
+.weather-region-fields select,.weather-camera-select select{display:block;width:100%;min-width:0;min-height:44px;padding:10px 26px 10px 10px;background:var(--surface);color:var(--foreground);border:1px solid var(--border);border-radius:11px;font:inherit;font-size:14px}
+.weather-region-fields select:focus-visible,.weather-camera-select select:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.weather-message{padding:12px;border:1px solid var(--border);background:var(--theme-warning-surface);color:var(--theme-warning);border-radius:12px;font-size:12px;line-height:1.8;margin:12px 0}
+.weather-message p{margin:0 0 5px}
+.weather-inline-button,.weather-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--primary);font:inherit;font-size:12px;font-weight:650;line-height:1.5;text-align:center}
+.weather-action{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.weather-action:hover{filter:brightness(.94)}
+.weather-inline-button:hover{background:var(--accent)}
+.weather-inline-button svg,.weather-action svg{flex:none}
+.weather-source{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted-foreground);font-size:10px;line-height:1.8;margin-top:12px;overflow-wrap:anywhere}
+a.weather-source{text-decoration:underline;text-underline-offset:3px}
+.weather-pill{flex:none;display:inline-block;padding:5px 9px;border:1px solid var(--border);border-radius:30px;font-size:10px;line-height:1.5;color:var(--primary);background:var(--accent)}
+.weather-current{display:flex;align-items:center;gap:16px;margin:18px 0}
+.weather-current>strong{font-size:48px;line-height:1.1;letter-spacing:-.05em;color:var(--primary)}
+.weather-current>strong small{font-size:20px;letter-spacing:0}
+.weather-current b{font-size:15px}.weather-current p{font-size:11px;margin:5px 0;color:var(--muted-foreground)}
+.weather-current span{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted-foreground)}
+.weather-timeline{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:6px 0 12px;max-width:100%}
+.weather-timeline article{flex:0 0 136px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start;padding:14px 12px;background:var(--background);border:1px solid var(--border);border-radius:14px;font-size:12px;line-height:1.6}
+.weather-timeline time{font-size:10px;color:var(--muted-foreground)}.weather-timeline strong{font-size:21px}.weather-timeline small{font-size:10px;color:var(--muted-foreground)}
+.weather-alert{border-left:3px solid var(--theme-gold);padding:4px 0 4px 13px;margin-top:16px}
+.weather-alert h4{font-size:14px;line-height:1.6;margin:0}.weather-alert p{font-size:12px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere}
+.weather-alert-period{color:var(--theme-warning);font-weight:650}
+.weather-radar p{font-size:12px;line-height:1.85}.weather-radar h3{margin:8px 0 12px}
+.camera-weather{margin-top:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+.camera-weather summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:44px;padding:11px 12px;cursor:pointer;font-size:12px;color:var(--primary);font-weight:650;list-style:none}
+.camera-weather summary::-webkit-details-marker{display:none}.camera-weather summary:after{content:'+';margin-left:auto}.camera-weather[open] summary:after{content:'−'}
+.camera-weather summary:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:12px}
+.camera-weather summary span{font-size:10px;font-weight:400;color:var(--muted-foreground)}
+.camera-weather-body{padding:0 12px 14px;max-width:100%;min-width:0}
+.camera-weather-body .weather-region-fields{grid-template-columns:minmax(0,1fr)}
+.camera-weather-body .weather-alerts{margin-top:18px}
+.camera-weather-body .weather-current{gap:10px}.camera-weather-body .weather-current>strong{font-size:36px}
+.home-weather-summary{display:flex;align-items:center;justify-content:space-between;gap:28px;margin-block:20px;background:var(--theme-green-surface);border-block:1px solid var(--theme-green-border)}
+.home-weather-summary h2{display:flex;gap:12px;align-items:center;font-size:clamp(22px,3vw,36px);line-height:1.3;margin:10px 0}
+.home-weather-summary h2 svg{flex:none;color:var(--primary)}.home-weather-summary p{font-size:14px;line-height:1.8;margin:8px 0}.home-weather-summary .weather-muted{font-size:12px}
+.home-weather-summary>.weather-action{flex:none}
+.weather-radar-dialog{max-height:80dvh;overflow-y:auto}
+.explorer-weather-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 10px;font-size:12px;color:var(--primary);border:1px solid var(--border);border-radius:12px}
+.explorer-app .map-tools:has(.weather-radar-trigger){flex-direction:column;align-items:flex-end}
+.weather-radar-trigger{margin-top:0}
+@media(max-width:899px){.home-weather-summary{align-items:flex-start;flex-direction:column;gap:16px}.weather-region-fields select,.weather-camera-select select{font-size:16px}.explorer-weather-link>span{display:none}}
+@media(max-width:399px){.weather-region-fields{grid-template-columns:minmax(0,1fr)}.weather-current{gap:12px}.weather-current>strong{font-size:40px}}

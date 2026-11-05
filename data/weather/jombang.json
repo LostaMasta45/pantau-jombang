@@ -1,0 +1,2250 @@
+{
+  "source": {
+    "url": "https://github.com/cahyadsn/wilayah",
+    "codes": "https://raw.githubusercontent.com/cahyadsn/wilayah/master/db/archive/wilayah_2023.sql",
+    "boundary": "https://raw.githubusercontent.com/cahyadsn/wilayah/master/db/archive/wilayah_level_1_2-2022.sql",
+    "reference": "Kepmendagri No. 100.1.1-6117 Tahun 2022",
+    "license": "MIT",
+    "importedAt": "2026-11-05T01:18:21.986Z",
+    "codesSha256": "dc105d79c39430da9eb3666e62f18818df3ed4a308121d1c219b2e697bfc2978",
+    "boundarySha256": "186c8d5e319312486e9d9a5d7fbc9348e94cca0193729c915b0b930729d3384e"
+  },
+  "code": "35.17",
+  "name": "Kabupaten Jombang",
+  "districts": [
+    {
+      "code": "35.17.01",
+      "name": "Perak"
+    },
+    {
+      "code": "35.17.02",
+      "name": "Gudo"
+    },
+    {
+      "code": "35.17.03",
+      "name": "Ngoro"
+    },
+    {
+      "code": "35.17.04",
+      "name": "Bareng"
+    },
+    {
+      "code": "35.17.05",
+      "name": "Wonosalam"
+    },
+    {
+      "code": "35.17.06",
+      "name": "Mojoagung"
+    },
+    {
+      "code": "35.17.07",
+      "name": "Mojowarno"
+    },
+    {
+      "code": "35.17.08",
+      "name": "Diwek"
+    },
+    {
+      "code": "35.17.09",
+      "name": "Jombang"
+    },
+    {
+      "code": "35.17.10",
+      "name": "Peterongan"
+    },
+    {
+      "code": "35.17.11",
+      "name": "Sumobito"
+    },
+    {
+      "code": "35.17.12",
+      "name": "Kesamben"
+    },
+    {
+      "code": "35.17.13",
+      "name": "Tembelang"
+    },
+    {
+      "code": "35.17.14",
+      "name": "Ploso"
+    },
+    {
+      "code": "35.17.15",
+      "name": "Plandaan"
+    },
+    {
+      "code": "35.17.16",
+      "name": "Kabuh"
+    },
+    {
+      "code": "35.17.17",
+      "name": "Kudu"
+    },
+    {
+      "code": "35.17.18",
+      "name": "Bandarkedungmulyo"
+    },
+    {
+      "code": "35.17.19",
+      "name": "Jogoroto"
+    },
+    {
+      "code": "35.17.20",
+      "name": "Megaluh"
+    },
+    {
+      "code": "35.17.21",
+      "name": "Ngusikan"
+    }
+  ],
+  "villages": [
+    {
+      "code": "35.17.01.2001",
+      "name": "Jantiganggong",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2002",
+      "name": "Kepuhkajang",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2003",
+      "name": "Sumberagung",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2004",
+      "name": "Pagerwojo",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2005",
+      "name": "Perak",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2006",
+      "name": "Sembung",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2007",
+      "name": "Glagahan",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2008",
+      "name": "Kalangsemanding",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2009",
+      "name": "Gadingmangu",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2010",
+      "name": "Plosogenuk",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2011",
+      "name": "Sukorejo",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2012",
+      "name": "Temuwulan",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.01.2013",
+      "name": "Cangkringrandu",
+      "district": "35.17.01"
+    },
+    {
+      "code": "35.17.02.2001",
+      "name": "Pucangro",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2002",
+      "name": "Kedungturi",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2003",
+      "name": "Japanan",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2004",
+      "name": "Blimbing",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2005",
+      "name": "Mentaos",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2006",
+      "name": "Sukoiber",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2007",
+      "name": "Sukopinggir",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2008",
+      "name": "Bugasur Kedaleman",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2009",
+      "name": "Gudo",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2010",
+      "name": "Pesanggrahan",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2011",
+      "name": "Wangkalkepuh",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2012",
+      "name": "Krembangan",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2013",
+      "name": "Sepanyul",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2014",
+      "name": "Godong",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2015",
+      "name": "Mejoyolosari",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2016",
+      "name": "Plumbon Gambang",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2017",
+      "name": "Gempollegundi",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.02.2018",
+      "name": "Tanggungan",
+      "district": "35.17.02"
+    },
+    {
+      "code": "35.17.03.2001",
+      "name": "Jombok",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2002",
+      "name": "Genukwatu",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2003",
+      "name": "Rejoagung",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2004",
+      "name": "Kauman",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2005",
+      "name": "Ngoro",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2006",
+      "name": "Badang",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2007",
+      "name": "Pulorejo",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2008",
+      "name": "Banyuarang",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2009",
+      "name": "Sidowarek",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2010",
+      "name": "Gajah",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2011",
+      "name": "Kesamben",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2012",
+      "name": "Kertorejo",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.03.2013",
+      "name": "Sugihwaras",
+      "district": "35.17.03"
+    },
+    {
+      "code": "35.17.04.2001",
+      "name": "Kebondalem",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2002",
+      "name": "Mundusewu",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2003",
+      "name": "Pakel",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2004",
+      "name": "Karangan",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2005",
+      "name": "Ngampungan",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2006",
+      "name": "Jenisgelaran",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2007",
+      "name": "Bareng",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2008",
+      "name": "Tebel",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2009",
+      "name": "Mojotengah",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2010",
+      "name": "Banjaragung",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2011",
+      "name": "Nglebak",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2012",
+      "name": "Ngrimbi",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.04.2013",
+      "name": "Pulosari",
+      "district": "35.17.04"
+    },
+    {
+      "code": "35.17.05.2001",
+      "name": "Galengdowo",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2002",
+      "name": "Wonomerto",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2003",
+      "name": "Jarak",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2004",
+      "name": "Sambirejo",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2005",
+      "name": "Wonosalam",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2006",
+      "name": "Carangwulung",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2007",
+      "name": "Wonokerto",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2008",
+      "name": "Sumberjo",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.05.2009",
+      "name": "Panglungan",
+      "district": "35.17.05"
+    },
+    {
+      "code": "35.17.06.2001",
+      "name": "Kedunglumpang",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2002",
+      "name": "Dukuhmojo",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2003",
+      "name": "Karangwinongan",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2004",
+      "name": "Kademangan",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2005",
+      "name": "Janti",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2006",
+      "name": "Tejo",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2007",
+      "name": "Gambiran",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2008",
+      "name": "Kauman",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2009",
+      "name": "Mojotrisno",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2010",
+      "name": "Tanggalrejo",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2011",
+      "name": "Dukuhdimoro",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2012",
+      "name": "Miagan",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2013",
+      "name": "Mancilan",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2014",
+      "name": "Betek",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2015",
+      "name": "Karobelah",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2016",
+      "name": "Murukan",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2017",
+      "name": "Johowinong",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.06.2018",
+      "name": "Seketi",
+      "district": "35.17.06"
+    },
+    {
+      "code": "35.17.07.2001",
+      "name": "Kedungpari",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2002",
+      "name": "Karanglo",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2003",
+      "name": "Latsari",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2004",
+      "name": "Mojowarno",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2005",
+      "name": "Penggaron",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2006",
+      "name": "Mojoduwur",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2007",
+      "name": "Mojowangi",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2008",
+      "name": "Gondek",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2009",
+      "name": "Gedangan",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2010",
+      "name": "Mojojejer",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2011",
+      "name": "Japanan",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2012",
+      "name": "Menganto",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2013",
+      "name": "Grobogan",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2014",
+      "name": "Rejoslamet",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2015",
+      "name": "Selorejo",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2016",
+      "name": "Sidokerto",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2017",
+      "name": "Sukomulyo",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2018",
+      "name": "Catakgayam",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.07.2019",
+      "name": "Wringinpitu",
+      "district": "35.17.07"
+    },
+    {
+      "code": "35.17.08.2001",
+      "name": "Kayangan",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2002",
+      "name": "Puton",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2003",
+      "name": "Bendet",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2004",
+      "name": "Bulurejo",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2005",
+      "name": "Grogol",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2006",
+      "name": "Jatirejo",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2007",
+      "name": "Cukir",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2008",
+      "name": "Kwaron",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2009",
+      "name": "Watugaluh",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2010",
+      "name": "Pundong",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2011",
+      "name": "Diwek",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2012",
+      "name": "Bandung",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2013",
+      "name": "Kedawong",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2014",
+      "name": "Ngudirejo",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2015",
+      "name": "Ceweng",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2016",
+      "name": "Balongbesuk",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2017",
+      "name": "Pandanwangi",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2018",
+      "name": "Brambang",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2019",
+      "name": "Jatipelem",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.08.2020",
+      "name": "Keras",
+      "district": "35.17.08"
+    },
+    {
+      "code": "35.17.09.1002",
+      "name": "Jombatan",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.1004",
+      "name": "Kaliwungu",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.1005",
+      "name": "Jelakombo",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.1006",
+      "name": "Kepanjen",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2001",
+      "name": "Mojongapit",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2003",
+      "name": "Plandi",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2007",
+      "name": "Kepatihan",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2008",
+      "name": "Pulolor",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2009",
+      "name": "Sengon",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2010",
+      "name": "Tunggorono",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2011",
+      "name": "Denanyar",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2012",
+      "name": "Jombang",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2013",
+      "name": "Candimulyo",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2014",
+      "name": "Tambakrejo",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2015",
+      "name": "Banjardowo",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2016",
+      "name": "Sambongdukuh",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2017",
+      "name": "Dapurkejambon",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2018",
+      "name": "Jabon",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2019",
+      "name": "Plosogeneng",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.09.2020",
+      "name": "Sumberjo",
+      "district": "35.17.09"
+    },
+    {
+      "code": "35.17.10.2001",
+      "name": "Peterongan",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2002",
+      "name": "Keplaksari",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2003",
+      "name": "Kepuhkembeng",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2004",
+      "name": "Mancar",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2005",
+      "name": "Tugusumberjo",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2006",
+      "name": "Morosunggingan",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2007",
+      "name": "Kebontemu",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2008",
+      "name": "Dukuhklopo",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2009",
+      "name": "Tanjunggunung",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2010",
+      "name": "Bongkot",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2011",
+      "name": "Senden",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2012",
+      "name": "Ngrandulor",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2013",
+      "name": "Tengaran",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.10.2014",
+      "name": "Sumberagung",
+      "district": "35.17.10"
+    },
+    {
+      "code": "35.17.11.2001",
+      "name": "Plosokerep",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2002",
+      "name": "Jogoloyo",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2003",
+      "name": "Palrejo",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2004",
+      "name": "Plemahan",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2005",
+      "name": "Brudu",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2006",
+      "name": "Badas",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2007",
+      "name": "Nglele",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2008",
+      "name": "Trawasan",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2009",
+      "name": "Sebani",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2010",
+      "name": "Mlaras",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2011",
+      "name": "Segodorejo",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2012",
+      "name": "Kedung Papar",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2013",
+      "name": "Sumobito",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2014",
+      "name": "Curahmalang",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2015",
+      "name": "Budugsidorejo",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2016",
+      "name": "Kendalsari",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2017",
+      "name": "Talunkidul",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2018",
+      "name": "Madiopuro",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2019",
+      "name": "Bakalan",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2020",
+      "name": "Gedangan",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.11.2021",
+      "name": "Mentoro",
+      "district": "35.17.11"
+    },
+    {
+      "code": "35.17.12.2001",
+      "name": "Kedungbetik",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2002",
+      "name": "Kedungmlati",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2003",
+      "name": "Watudakon",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2004",
+      "name": "Carangrejo",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2005",
+      "name": "Jombok",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2006",
+      "name": "Blimbing",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2007",
+      "name": "Wuluh",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2008",
+      "name": "Pojokrejo",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2009",
+      "name": "Kesamben",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2010",
+      "name": "Podoroto",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2011",
+      "name": "Jombatan",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2012",
+      "name": "Pojokkulon",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2013",
+      "name": "Gumulan",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.12.2014",
+      "name": "Jatiduwur",
+      "district": "35.17.12"
+    },
+    {
+      "code": "35.17.13.2001",
+      "name": "Mojokrapak",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2002",
+      "name": "Pesantren",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2003",
+      "name": "Tampingmojo",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2004",
+      "name": "Kalikejambon",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2005",
+      "name": "Kedunglosari",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2006",
+      "name": "Kedungotok",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2007",
+      "name": "Tembelang",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2008",
+      "name": "Sentul",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2009",
+      "name": "Gabusbanaran",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2010",
+      "name": "Pulorejo",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2011",
+      "name": "Rejosopinggir",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2012",
+      "name": "Jatiwates",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2013",
+      "name": "Kepuhdoko",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2014",
+      "name": "Pulogedang",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.13.2015",
+      "name": "Bedahlawak",
+      "district": "35.17.13"
+    },
+    {
+      "code": "35.17.14.2001",
+      "name": "Tanggungkramat",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2002",
+      "name": "Rejoagung",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2003",
+      "name": "Losari",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2004",
+      "name": "Ploso",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2005",
+      "name": "Jatigedong",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2006",
+      "name": "Daditunggal",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2007",
+      "name": "Gedongombo",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2008",
+      "name": "Jatibanjar",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2009",
+      "name": "Pagertanjung",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2010",
+      "name": "Pandanblole",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2011",
+      "name": "Kedungdowo",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2012",
+      "name": "Kebonagung",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.14.2013",
+      "name": "Bawangan",
+      "district": "35.17.14"
+    },
+    {
+      "code": "35.17.15.2001",
+      "name": "Klitih",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2002",
+      "name": "Plabuhan",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2003",
+      "name": "Kampungbaru",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2004",
+      "name": "Gebangbunder",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2005",
+      "name": "Jatimlerek",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2006",
+      "name": "Karangmojo",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2007",
+      "name": "Plandaan",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2008",
+      "name": "Bangsri",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2009",
+      "name": "Purisemanding",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2010",
+      "name": "Tondowulan",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2011",
+      "name": "Darurejo",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2012",
+      "name": "Sumberjo",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.15.2013",
+      "name": "Jiporapah",
+      "district": "35.17.15"
+    },
+    {
+      "code": "35.17.16.2001",
+      "name": "Marmoyo",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2002",
+      "name": "Tanjungwadung",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2003",
+      "name": "Mangunan",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2004",
+      "name": "Kabuh",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2005",
+      "name": "Kedungjati",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2006",
+      "name": "Banjardowo",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2007",
+      "name": "Karangpakis",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2008",
+      "name": "Sumberingin",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2009",
+      "name": "Sumbergondang",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2010",
+      "name": "Kauman",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2011",
+      "name": "Munungkerep",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2012",
+      "name": "Genenganjasem",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2013",
+      "name": "Manduro",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2014",
+      "name": "Sukodadi",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2015",
+      "name": "Pengampon",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.16.2016",
+      "name": "Sumberaji",
+      "district": "35.17.16"
+    },
+    {
+      "code": "35.17.17.2001",
+      "name": "Sidokaton",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2002",
+      "name": "Tapen",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2003",
+      "name": "Bakalanrayung",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2004",
+      "name": "Randuwatang",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2005",
+      "name": "Sumberteguh",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2006",
+      "name": "Menturus",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2007",
+      "name": "Kudubanjar",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2008",
+      "name": "Made",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2009",
+      "name": "Kepuhrejo",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2010",
+      "name": "Bendungan",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.17.2011",
+      "name": "Katemas",
+      "district": "35.17.17"
+    },
+    {
+      "code": "35.17.18.2001",
+      "name": "Bandarkedungmulyo",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2002",
+      "name": "Mojokambang",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2003",
+      "name": "Barongsawahan",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2004",
+      "name": "Kayen",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2005",
+      "name": "Gondangmanis",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2006",
+      "name": "Brodot",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2007",
+      "name": "Pucangsimo",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2008",
+      "name": "Banjarsari",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2009",
+      "name": "Brangkal",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2010",
+      "name": "Karangdagangan",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.18.2011",
+      "name": "Tinggar",
+      "district": "35.17.18"
+    },
+    {
+      "code": "35.17.19.2001",
+      "name": "Jogoroto",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2002",
+      "name": "Jarakkulon",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2003",
+      "name": "Alang-alang Caruban",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2004",
+      "name": "Sukosari",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2005",
+      "name": "Sawiji",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2006",
+      "name": "Mayangan",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2007",
+      "name": "Sumbermulyo",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2008",
+      "name": "Ngumpul",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2009",
+      "name": "Tambar",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2010",
+      "name": "Janti",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.19.2011",
+      "name": "Sambirejo",
+      "district": "35.17.19"
+    },
+    {
+      "code": "35.17.20.2001",
+      "name": "Turipinggir",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2002",
+      "name": "Gongseng",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2003",
+      "name": "Megaluh",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2004",
+      "name": "Sudimoro",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2005",
+      "name": "Balongsari",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2006",
+      "name": "Sumbersari",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2007",
+      "name": "Ngogri",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2008",
+      "name": "Sidomulyo",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2009",
+      "name": "Balonggemek",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2010",
+      "name": "Dukuharum",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2011",
+      "name": "Sumberagung",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2012",
+      "name": "Pacarpeluk",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.20.2013",
+      "name": "Kedungrejo",
+      "district": "35.17.20"
+    },
+    {
+      "code": "35.17.21.2001",
+      "name": "Ketapangkuning",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2002",
+      "name": "Keboan",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2003",
+      "name": "Kedungbogo",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2004",
+      "name": "Ngusikan",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2005",
+      "name": "Sumbernongko",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2006",
+      "name": "Cupak",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2007",
+      "name": "Manunggal",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2008",
+      "name": "Ngampel",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2009",
+      "name": "Mojodanu",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2010",
+      "name": "Kromong",
+      "district": "35.17.21"
+    },
+    {
+      "code": "35.17.21.2011",
+      "name": "Asemgede",
+      "district": "35.17.21"
+    }
+  ],
+  "boundary": [
+    [
+      -7.767861,
+      112.413513
+    ],
+    [
+      -7.772651,
+      112.403107
+    ],
+    [
+      -7.77364,
+      112.396477
+    ],
+    [
+      -7.772389,
+      112.389923
+    ],
+    [
+      -7.75765,
+      112.359436
+    ],
+    [
+      -7.737161,
+      112.331673
+    ],
+    [
+      -7.736671,
+      112.328056
+    ],
+    [
+      -7.731109,
+      112.317879
+    ],
+    [
+      -7.726289,
+      112.30143
+    ],
+    [
+      -7.72434,
+      112.292717
+    ],
+    [
+      -7.725079,
+      112.280983
+    ],
+    [
+      -7.722989,
+      112.274986
+    ],
+    [
+      -7.72842,
+      112.260109
+    ],
+    [
+      -7.727461,
+      112.251762
+    ],
+    [
+      -7.71962,
+      112.242577
+    ],
+    [
+      -7.708291,
+      112.235733
+    ],
+    [
+      -7.69896,
+      112.226151
+    ],
+    [
+      -7.674379,
+      112.209396
+    ],
+    [
+      -7.658091,
+      112.195938
+    ],
+    [
+      -7.63129,
+      112.182442
+    ],
+    [
+      -7.615639,
+      112.167412
+    ],
+    [
+      -7.611099,
+      112.157272
+    ],
+    [
+      -7.608369,
+      112.142067
+    ],
+    [
+      -7.608301,
+      112.125763
+    ],
+    [
+      -7.606571,
+      112.121452
+    ],
+    [
+      -7.60031,
+      112.114326
+    ],
+    [
+      -7.594701,
+      112.111076
+    ],
+    [
+      -7.594509,
+      112.109421
+    ],
+    [
+      -7.585211,
+      112.11412
+    ],
+    [
+      -7.569339,
+      112.110703
+    ],
+    [
+      -7.554909,
+      112.118088
+    ],
+    [
+      -7.544489,
+      112.128372
+    ],
+    [
+      -7.537969,
+      112.141357
+    ],
+    [
+      -7.53181,
+      112.149353
+    ],
+    [
+      -7.52934,
+      112.150673
+    ],
+    [
+      -7.503608,
+      112.151352
+    ],
+    [
+      -7.498259,
+      112.155479
+    ],
+    [
+      -7.49289,
+      112.164726
+    ],
+    [
+      -7.479639,
+      112.160103
+    ],
+    [
+      -7.469939,
+      112.154587
+    ],
+    [
+      -7.46399,
+      112.14698
+    ],
+    [
+      -7.460979,
+      112.130676
+    ],
+    [
+      -7.45772,
+      112.126106
+    ],
+    [
+      -7.459619,
+      112.123466
+    ],
+    [
+      -7.46296,
+      112.122849
+    ],
+    [
+      -7.46348,
+      112.119507
+    ],
+    [
+      -7.46102,
+      112.113861
+    ],
+    [
+      -7.461059,
+      112.100441
+    ],
+    [
+      -7.465959,
+      112.092331
+    ],
+    [
+      -7.469699,
+      112.089058
+    ],
+    [
+      -7.473159,
+      112.081642
+    ],
+    [
+      -7.469729,
+      112.075867
+    ],
+    [
+      -7.464619,
+      112.074539
+    ],
+    [
+      -7.44199,
+      112.074989
+    ],
+    [
+      -7.425878,
+      112.062912
+    ],
+    [
+      -7.42037,
+      112.061058
+    ],
+    [
+      -7.41572,
+      112.062019
+    ],
+    [
+      -7.40461,
+      112.070976
+    ],
+    [
+      -7.394511,
+      112.070137
+    ],
+    [
+      -7.38484,
+      112.078056
+    ],
+    [
+      -7.383781,
+      112.088478
+    ],
+    [
+      -7.38544,
+      112.092567
+    ],
+    [
+      -7.385419,
+      112.100807
+    ],
+    [
+      -7.382299,
+      112.108856
+    ],
+    [
+      -7.381068,
+      112.119339
+    ],
+    [
+      -7.37726,
+      112.126358
+    ],
+    [
+      -7.37401,
+      112.141548
+    ],
+    [
+      -7.373069,
+      112.155037
+    ],
+    [
+      -7.371501,
+      112.158867
+    ],
+    [
+      -7.36464,
+      112.161232
+    ],
+    [
+      -7.36201,
+      112.164093
+    ],
+    [
+      -7.360039,
+      112.170708
+    ],
+    [
+      -7.35933,
+      112.206467
+    ],
+    [
+      -7.35758,
+      112.216187
+    ],
+    [
+      -7.35931,
+      112.230148
+    ],
+    [
+      -7.35739,
+      112.248039
+    ],
+    [
+      -7.36232,
+      112.251556
+    ],
+    [
+      -7.36627,
+      112.256943
+    ],
+    [
+      -7.368549,
+      112.264771
+    ],
+    [
+      -7.373009,
+      112.271576
+    ],
+    [
+      -7.373399,
+      112.277046
+    ],
+    [
+      -7.36955,
+      112.288261
+    ],
+    [
+      -7.35641,
+      112.300789
+    ],
+    [
+      -7.357279,
+      112.303429
+    ],
+    [
+      -7.364381,
+      112.306221
+    ],
+    [
+      -7.36477,
+      112.308296
+    ],
+    [
+      -7.362521,
+      112.313591
+    ],
+    [
+      -7.35654,
+      112.318123
+    ],
+    [
+      -7.355319,
+      112.32457
+    ],
+    [
+      -7.35301,
+      112.328018
+    ],
+    [
+      -7.345539,
+      112.329437
+    ],
+    [
+      -7.342339,
+      112.346016
+    ],
+    [
+      -7.35074,
+      112.342003
+    ],
+    [
+      -7.35688,
+      112.341621
+    ],
+    [
+      -7.368788,
+      112.333069
+    ],
+    [
+      -7.37718,
+      112.331139
+    ],
+    [
+      -7.38848,
+      112.335487
+    ],
+    [
+      -7.39197,
+      112.34269
+    ],
+    [
+      -7.397929,
+      112.347488
+    ],
+    [
+      -7.403272,
+      112.348831
+    ],
+    [
+      -7.40644,
+      112.344803
+    ],
+    [
+      -7.40933,
+      112.345131
+    ],
+    [
+      -7.410971,
+      112.348801
+    ],
+    [
+      -7.4134,
+      112.350128
+    ],
+    [
+      -7.42016,
+      112.34565
+    ],
+    [
+      -7.44033,
+      112.339828
+    ],
+    [
+      -7.451548,
+      112.331047
+    ],
+    [
+      -7.453969,
+      112.330772
+    ],
+    [
+      -7.45953,
+      112.335106
+    ],
+    [
+      -7.46095,
+      112.341209
+    ],
+    [
+      -7.457419,
+      112.350296
+    ],
+    [
+      -7.45901,
+      112.358307
+    ],
+    [
+      -7.460401,
+      112.402946
+    ],
+    [
+      -7.466139,
+      112.404457
+    ],
+    [
+      -7.46799,
+      112.397202
+    ],
+    [
+      -7.47145,
+      112.391457
+    ],
+    [
+      -7.47898,
+      112.389862
+    ],
+    [
+      -7.48383,
+      112.377777
+    ],
+    [
+      -7.487,
+      112.374741
+    ],
+    [
+      -7.52464,
+      112.373413
+    ],
+    [
+      -7.527259,
+      112.372261
+    ],
+    [
+      -7.52632,
+      112.368156
+    ],
+    [
+      -7.53189,
+      112.366592
+    ],
+    [
+      -7.53192,
+      112.37056
+    ],
+    [
+      -7.53509,
+      112.371788
+    ],
+    [
+      -7.53535,
+      112.368713
+    ],
+    [
+      -7.541059,
+      112.367401
+    ],
+    [
+      -7.5452,
+      112.363899
+    ],
+    [
+      -7.554068,
+      112.363167
+    ],
+    [
+      -7.562071,
+      112.369423
+    ],
+    [
+      -7.584919,
+      112.374603
+    ],
+    [
+      -7.613201,
+      112.385742
+    ],
+    [
+      -7.625038,
+      112.384506
+    ],
+    [
+      -7.632279,
+      112.380493
+    ],
+    [
+      -7.638431,
+      112.380226
+    ],
+    [
+      -7.642729,
+      112.382248
+    ],
+    [
+      -7.650469,
+      112.390503
+    ],
+    [
+      -7.64481,
+      112.403732
+    ],
+    [
+      -7.646581,
+      112.407249
+    ],
+    [
+      -7.675109,
+      112.411942
+    ],
+    [
+      -7.68732,
+      112.421066
+    ],
+    [
+      -7.70195,
+      112.42923
+    ],
+    [
+      -7.73018,
+      112.436623
+    ],
+    [
+      -7.7381,
+      112.442978
+    ],
+    [
+      -7.74607,
+      112.446907
+    ],
+    [
+      -7.75951,
+      112.446213
+    ],
+    [
+      -7.77689,
+      112.453331
+    ],
+    [
+      -7.777139,
+      112.445213
+    ],
+    [
+      -7.775309,
+      112.441872
+    ],
+    [
+      -7.76637,
+      112.434883
+    ],
+    [
+      -7.770001,
+      112.428726
+    ],
+    [
+      -7.76944,
+      112.423889
+    ],
+    [
+      -7.76572,
+      112.417427
+    ],
+    [
+      -7.767861,
+      112.413513
+    ]
+  ]
+}

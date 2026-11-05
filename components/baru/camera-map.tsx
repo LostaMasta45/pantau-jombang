@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,memo} from 'react';
 import type * as Leaflet from 'leaflet';
-import {Expand,MapPin,TriangleAlert} from 'lucide-react';
+import {CloudRain,Expand,MapPin,TriangleAlert} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import type {Camera} from '@/lib/catalog';
 import type {CameraHealthMap} from '@/lib/camera-health';
@@ -17,7 +17,7 @@ const iconSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 const colors:Record<string,string>={'Perbatasan':'border','Persimpangan':'junction','Jalan Perkotaan':'road','Area Publik':'public'};
 const makeIcon=(camera:Camera,active=false,unavailable=false)=>L!.divIcon({className:`camera-marker-wrapper ${unavailable?'has-unavailable':''}`,html:`<span class="map-camera-icon ${colors[camera.category]||'public'} ${active?'selected':''} ${unavailable?'is-unavailable':''}">${iconSvg}<span class="marker-stem"></span>${unavailable?'<span class="marker-unavailable-badge" aria-hidden="true">×</span>':''}</span>`,iconSize:[44,48],iconAnchor:[22,46],tooltipAnchor:[0,-44]});
 
-function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=true,onReady,onViewportChange}:{cameras:Camera[];health:CameraHealthMap;selected:Camera|null;onSelect:(camera:Camera)=>void;active?:boolean;sidebarOpen?:boolean;onReady?:()=>void;onViewportChange?:(ids:number[])=>void}){
+function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=true,onReady,onViewportChange,onRadarToggle}:{cameras:Camera[];health:CameraHealthMap;selected:Camera|null;onSelect:(camera:Camera)=>void;active?:boolean;sidebarOpen?:boolean;onReady?:()=>void;onViewportChange?:(ids:number[])=>void;onRadarToggle?:()=>void}){
   const container=useRef<HTMLDivElement>(null);const map=useRef<Leaflet.Map|null>(null);const cluster=useRef<Leaflet.MarkerClusterGroup|null>(null);
   const markers=useRef(new Map<number,{marker:Leaflet.Marker;camera:Camera}>());const currentSelection=useRef<number|null>(null);
   const markerStates=useRef(new Map<number,string>());
@@ -164,7 +164,7 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
     }}/>
     <div ref={container} className="map-canvas" role="region" aria-label="Peta lokasi kamera Jombang. Daftar kamera juga tersedia untuk navigasi keyboard.">{!tilesReady&&<MapInitialView position={initialPosition.current}/>}</div>
     <div className="map-heading"><span className="map-heading-icon"><MapPin size={17}/></span><div><strong>Jelajahi Jombang</strong><span>{cameras.filter(c=>c.position).length} lokasi di peta</span></div></div>
-    <div className="map-tools"><Button variant="outline" onClick={fit} title="Lihat semua titik kamera" aria-label="Lihat semua titik kamera"><Expand size={17}/><span>Semua titik</span></Button></div>
+    <div className="map-tools"><Button variant="outline" onClick={fit} title="Lihat semua titik kamera" aria-label="Lihat semua titik kamera"><Expand size={17}/><span>Semua titik</span></Button>{onRadarToggle&&<Button variant="outline" className="weather-radar-trigger" onClick={onRadarToggle} aria-label="Radar hujan Jombang"><CloudRain size={17}/><span>Radar hujan</span></Button>}</div>
     <div className="map-legend"><span><i className="legend-public"/>Area publik</span><span><i className="legend-junction"/>Persimpangan</span><span><i className="legend-border"/>Perbatasan</span><span><i className="legend-road"/>Jalan kota</span><span><i className="legend-unavailable"/>Tidak tersedia ({cameras.filter(camera=>camera.position&&health[camera.id]?.status==='unavailable').length})</span></div>
     {tileError&&<div className="map-error" role="status"><TriangleAlert size={16}/>Sebagian peta belum termuat. Daftar kamera tetap bisa digunakan.</div>}
   </div>;
