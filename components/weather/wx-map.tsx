@@ -1,19 +1,27 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import type * as Leaflet from 'leaflet';
 import type {Camera,Position} from '@/lib/catalog';
 import type {CameraHealthMap} from '@/lib/camera-health';
-import type {RainFrame,WeatherAlert} from '@/lib/weather/types';
+import type {RainFrame,RainMapCoverage,WeatherAlert} from '@/lib/weather/types';
 import {inJombang,jombangBoundary,JOMBANG_CENTER} from '@/lib/weather/regions';
 import {MAP_TILE_URL} from '@/lib/map-tiles';
+import {readRainMapCoverage} from './rain-map-coverage';
 
 type RainLayer={layer:Leaflet.TileLayer;loaded:boolean;failed:boolean};
-type Props={cameras:Camera[];showCameras:boolean;point:Position;health:CameraHealthMap;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onCamera:(camera:Camera)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
+type Props={cameras:Camera[];showCameras:boolean;point:Position;health:CameraHealthMap;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onCamera:(camera:Camera)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onRainCoverage:(coverage:RainMapCoverage)=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
 export default function WxMap(props:Props){
   const container=useRef<HTMLDivElement>(null),map=useRef<Leaflet.Map|null>(null);
   const layers=useRef(new Map<string,RainLayer>()),displayed=useRef('');
   const latest=useRef(props);latest.current=props;
   const [ready,setReady]=useState(false),[message,setMessage]=useState('');
+  const reportCoverage=useCallback(()=>{
+    const {frame,rainEnabled,onRainCoverage}=latest.current;
+    if(!frame||!rainEnabled||!container.current)return;
+    const entry=layers.current.get(frame.id),element=entry?.layer.getContainer();
+    const state=!entry?.loaded?'loading':entry.failed||!element?'unreadable':readRainMapCoverage(element,container.current.getBoundingClientRect());
+    onRainCoverage({frameId:frame.id,state});
+  },[]);
   useEffect(()=>{
     let disposed=false;let instance:Leaflet.Map|null=null;let observer:ResizeObserver|undefined;
     void import('leaflet').then(L=>{
@@ -33,11 +41,13 @@ export default function WxMap(props:Props){
       const small=window.matchMedia('(max-width:899px)').matches;
       instance.fitBounds(L.latLngBounds(jombangBoundary.map(p=>L.latLng(p.lat,p.lng))),{paddingTopLeft:small?[24,110]:[390,115],paddingBottomRight:small?[24,window.innerHeight*.4]:[60,130],animate:false});
       instance.on('click',event=>{const point={lat:event.latlng.lat,lng:event.latlng.lng};if(inJombang(point)){setMessage('');latest.current.onPoint(point);}else setMessage('Pilih titik di dalam batas Kabupaten Jombang.');});
-      observer=new ResizeObserver(()=>instance?.invalidateSize({pan:false}));observer.observe(container.current);
+      instance.on('movestart',()=>{const {frame,rainEnabled,onRainCoverage}=latest.current;if(frame&&rainEnabled)onRainCoverage({frameId:frame.id,state:'loading'});});
+      instance.on('moveend',reportCoverage);
+      observer=new ResizeObserver(()=>{instance?.invalidateSize({pan:false});reportCoverage();});observer.observe(container.current);
       setReady(true);
     }).catch(()=>{if(!disposed){setMessage('Peta belum dapat dimuat. Pilihan lokasi dan prakiraan tetap tersedia.');latest.current.onLoadProgress(100);latest.current.onReady();}});
     return()=>{disposed=true;observer?.disconnect();instance?.remove();map.current=null;layers.current.clear();displayed.current='';};
-  },[]);
+  },[reportCoverage]);
   useEffect(()=>{
     if(!ready||!map.current)return;let disposed=false;let group:Leaflet.LayerGroup|undefined;
     void import('leaflet').then(L=>{
@@ -85,20 +95,20 @@ export default function WxMap(props:Props){
         if(latest.current.frame?.id!==frame.id||!latest.current.rainEnabled)return;
         if(entry.failed){latest.current.onFrameStatus(frame.id,'error');return;}
         for(const [id,item] of layers.current)item.layer.setOpacity(id===frame.id?latest.current.opacity:0);
-        entry.layer.bringToFront();displayed.current=frame.id;latest.current.onFrameStatus(frame.id,'ready');
+        entry.layer.bringToFront();displayed.current=frame.id;latest.current.onFrameStatus(frame.id,'ready');reportCoverage();
       };
       for(const frame of wanted){
         const existing=layers.current.get(frame.id);if(existing){if(existing.loaded)activate(frame,existing);continue;}
         const layer=L.tileLayer(frame.tileUrl,{pane:'wxRain',className:'wx-rain-tiles',tileSize:256,minNativeZoom:5,maxNativeZoom:8,maxZoom:19,opacity:0,keepBuffer:0,updateWhenIdle:true,updateWhenZooming:false,attribution:'<a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> / NOAA / Open-Meteo'});
         const entry:RainLayer={layer,loaded:false,failed:false};layers.current.set(frame.id,entry);
-        layer.on('loading',()=>{entry.failed=false;entry.loaded=false;});layer.on('tileerror',()=>{entry.failed=true;});
+        layer.on('loading',()=>{entry.failed=false;entry.loaded=false;if(latest.current.frame?.id===frame.id)reportCoverage();});layer.on('tileerror',()=>{entry.failed=true;});
         layer.on('load',()=>{entry.loaded=true;activate(frame,entry);});layer.addTo(map.current);
       }
       const keep=new Set([...wanted.map(frame=>frame.id),displayed.current]);
       for(const [id,entry] of layers.current)if(!keep.has(id)){entry.layer.remove();layers.current.delete(id);}
     });
     return()=>{disposed=true;};
-  },[ready,props.frame,props.frames,props.rainEnabled,props.preload,props.retry]);
+  },[ready,props.frame,props.frames,props.rainEnabled,props.preload,props.retry,reportCoverage]);
   useEffect(()=>{for(const [id,entry] of layers.current)entry.layer.setOpacity(props.rainEnabled&&id===displayed.current?props.opacity:0);},[props.opacity,props.rainEnabled]);
   useEffect(()=>{if(!props.retry)return;for(const entry of layers.current.values())entry.layer.redraw();},[props.retry]);
   return <div className="wx-map-host"><div ref={container} className="wx-map-canvas" role="region" aria-label="Peta cuaca Jombang. Sentuh lokasi di dalam batas wilayah untuk melihat prakiraan, atau gunakan tombol Cari lokasi."/>{message&&<div className="wx-map-message" role="status">{message}<button type="button" aria-label="Tutup pesan peta" onClick={()=>setMessage('')}>×</button></div>}</div>;

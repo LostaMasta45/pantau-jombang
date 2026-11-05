@@ -19,6 +19,16 @@ Diperbarui 5 November 2026. Catatan ini mengikuti source lokal saat ini.
 - Pergantian frame berhenti ketika tab browser tersembunyi atau lapisan dimatikan. Polling data juga berhenti saat tab tersembunyi.
 - LibreWXR ditampilkan sebagai estimasi satelit/model, bukan radar resmi BMKG. Warna tile dipertahankan; area kosong tidak disimpulkan kering. `interpretationEnabled` tetap `false`, tanpa klasifikasi hujan otomatis per kamera. Data >15 menit ditandai terlambat; lapisan dinonaktifkan untuk data >30 menit.
 
+## Kelanjutan detail hujan — 5 November 2026
+
+- Melanjutkan perubahan lokal status gambar hujan di `rain-timeline.tsx`, `rain-map-coverage.ts`, `wx-map.tsx`, `weather-workspace.tsx`, `types.ts`, dan `workspace.css`. Tidak membatalkan perubahan lokal lain.
+- Disclosure “Detail hujan” memuat waktu pilihan dan gambar yang benar-benar tampil, jenis riwayat/prakiraan, jarak antarframe, pembaruan sumber, waktu pengambilan, dan atribusi. Gambar lama diberi keterangan ketika penggantinya belum siap. Interval dihitung dalam kelompok riwayat/prakiraan yang sama.
+- Status menggambarkan gambar pada viewport peta; tidak menyimpulkan intensitas, jumlah hujan, atau keadaan tepat di lokasi pilihan. Katalog kosong/nonaktif mendapat pesan dan tombol coba lagi, bukan loading tanpa akhir. Konten detail dapat digulir dengan batas tinggi untuk desktop/HP.
+- Ditemukan celah pembacaan gambar transparan: tile yang baru menutup sebagian viewport bisa dianggap kosong. Kini status kosong membutuhkan cakupan penuh; tile tumpang tindih tidak bisa menutupi celah cakupan. Placeholder di luar jangkauan, pembacaan canvas gagal, dan tile yang belum siap tetap dibedakan. Pemutaran menunggu pembacaan frame aktif selesai sebelum memulai jeda antarframe.
+- Pemeriksaan aktual: harness Node dengan TypeScript transpilation dan React static rendering, 10 kasus cakupan serta 2 kasus timeline berhasil. Mencakup celah/tumpang tindih tile, warna di luar viewport, loading, placeholder, canvas gagal, pemisahan waktu gambar lama/pilihan, interval kelompok, serta katalog nonaktif. Ini pemeriksaan logika terarah untuk error yang ditemukan, bukan typecheck atau pengujian browser.
+- Tidak menjalankan build, lint, full suite, screenshot, atau browser pada kelanjutan ini. Layout/gesture perangkat nyata belum diverifikasi. Tidak commit, push, deploy, atau mengubah database.
+- Panduan dibaca pada kelanjutan ini: React Vercel, responsive beserta pola responsif, dan Next.js lokal `use-client.md`. Tidak menggunakan agen tambahan.
+
 ## Kontrak API dan sumber
 
 - `GET /api/weather/forecast?lat=...&lng=...`: Open-Meteo Best Match, kondisi terkini dan hingga 72 slot per jam. Koordinat harus di Kabupaten Jombang. Posisi grid sumber dipisahkan dari titik pilihan.

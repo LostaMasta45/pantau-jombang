@@ -14,6 +14,7 @@ export type WeatherAlert={
 };
 export type AlertData={meta:WeatherMeta;alerts:WeatherAlert[]};
 export type RainFrame={id:string;time:string;kind:'past'|'forecast';tileUrl:string};
+export type RainMapCoverage={frameId:string;state:'loading'|'painted'|'empty'|'unreadable'};
 export type RadarData={
   meta:WeatherMeta;enabled:boolean;interpretationEnabled:false;frames:RainFrame[];cameraIndicators:[];
   attribution?:string;maxNativeZoom?:number;

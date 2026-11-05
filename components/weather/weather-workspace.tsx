@@ -7,7 +7,7 @@ import {Popover} from 'radix-ui';
 import {Camera as CameraIcon,Check,ChevronUp,CloudRain,Compass,ExternalLink,Info,Map,MapPin,Search,Share2,SlidersHorizontal,TriangleAlert,X} from 'lucide-react';
 import type {Drawer} from '@base-ui/react/drawer';
 import type {Camera,Position} from '@/lib/catalog';
-import type {AlertData,ForecastData,RadarData,WeatherAlert} from '@/lib/weather/types';
+import type {AlertData,ForecastData,RadarData,RainMapCoverage,WeatherAlert} from '@/lib/weather/types';
 import {DEFAULT_DISTRICT,districtByCode,inJombang,JOMBANG_CENTER,nearestCameras,villageByCode,villages} from '@/lib/weather/regions';
 import {useCameraHealth} from '@/components/baru/use-camera-health';
 import {BrandLogo} from '@/components/brand-logo';
@@ -47,6 +47,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
   const [opacity,setOpacity]=useState(.72),[settings,setSettings]=useState(false),[retryTiles,setRetryTiles]=useState(0),[resetMap,setResetMap]=useState(0);
   const [watchId,setWatchId]=useState<number|null>(null),[presentation,setPresentation]=useState<'compact'|'focus'>('compact'),[favorites,setFavorites]=useState<number[]>([]);
   const [notice,setNotice]=useState(''),[shareFallback,setShareFallback]=useState(''),[selectedTime,setSelectedTime]=useState<string|null>(null);
+  const [rainCoverage,setRainCoverage]=useState<RainMapCoverage>({frameId:'',state:'loading'});
   const playerHeading=useRef<HTMLHeadingElement>(null),returnFocus=useRef<HTMLElement|null>(null),autoplayInitialized=useRef(false),restoredFrame=useRef('');
   const forecast=useWeather<ForecastData>(ready?`/api/weather/forecast?lat=${point.lat.toFixed(3)}&lng=${point.lng.toFixed(3)}`:null,900000,ready);
   const alerts=useWeather<AlertData>('/api/weather/alerts',60000,ready);
@@ -98,12 +99,12 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
   },[frames,reduced]);
   useEffect(()=>{if(reduced)setPlaying(false);},[reduced]);
   useEffect(()=>{
-    if(!playing||!visible||!rainEnabled||!rain.data?.enabled||!frame||displayedId!==frame.id||tileError)return;
+    if(!playing||!visible||!rainEnabled||!rain.data?.enabled||!frame||displayedId!==frame.id||rainCoverage.frameId!==frame.id||rainCoverage.state==='loading'||tileError)return;
     const sequence=frames.filter(item=>item.kind===frame.kind&&!failedFrames.current.has(item.id));
     if(sequence.length<2)return;
     const timer=setTimeout(()=>{const index=sequence.findIndex(item=>item.id===frame.id);setFrameId(sequence[(index+1)%sequence.length].id);},1200);
     return()=>clearTimeout(timer);
-  },[playing,visible,rainEnabled,rain.data?.enabled,frame,displayedId,tileError,frames]);
+  },[playing,visible,rainEnabled,rain.data?.enabled,frame,displayedId,rainCoverage,tileError,frames]);
   useEffect(()=>{
     if(!pendingVillage)return;const result=villageForecast.data;
     if(result?.location&&inJombang(result.location.position)){setPoint(result.location.position);setLabel(result.location.village);setSelectedId(null);setPendingVillage('');setLocationOpen(false);openForecast();setNotice('Prakiraan model ditampilkan untuk sekitar desa pilihan.');}
@@ -115,6 +116,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
 
   const selectPoint=useCallback((position:Position)=>{setPoint(position);setLabel('Titik pilihan di Jombang');setSelectedId(null);setVillage('');setPendingVillage('');openForecast();},[openForecast]);
   const selectCamera=useCallback((camera:Camera)=>{setSelectedId(camera.id);setVillage('');setPendingVillage('');if(camera.position&&inJombang(camera.position)){setPoint(camera.position);setLabel(camera.name);}else setNotice('Titik kamera belum pasti. Prakiraan tetap mengikuti titik pilihan di peta.');setTab('cameras');setSheetOpen(true);setSnap(detailSnap());setLocationOpen(false);},[]);
+  const updateRainCoverage=useCallback((next:RainMapCoverage)=>{setRainCoverage(previous=>previous.frameId===next.frameId&&previous.state===next.state?previous:next);},[]);
   const frameStatus=useCallback((id:string,status:'ready'|'error')=>{
     if(status==='ready'){failedFrames.current.delete(id);setDisplayedId(id);setTileError('');return;}
     failedFrames.current.add(id);
@@ -143,7 +145,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
     <a className="skip-link" href="#wx-weather-panel" onClick={()=>{setSheetOpen(true);setSnap(.9);}}>Langsung ke informasi cuaca</a>
     <header className="wx-header"><Link href="/" className="wx-brand" aria-label="Pantau Jombang, beranda"><BrandLogo size="compact" noTagline/><span className="wx-brand-caption">LANGIT & SUDUT KOTA<small>Jombang, Jawa Timur</small></span></Link><nav className="wx-header-nav" aria-label="Navigasi utama"><Link href="/pantau" prefetch={false}><Map size={16}/>Peta</Link><Link href="/pantau?view=list" prefetch={false}><CameraIcon size={16}/>Kamera</Link><Link href="/cuaca" aria-current="page"><CloudRain size={16}/>Cuaca</Link></nav><div className="wx-header-actions"><button type="button" onClick={()=>void share()} aria-label="Bagikan lokasi cuaca"><Share2 size={17}/></button><button type="button" onClick={()=>setInfoOpen(true)} aria-label="Informasi sumber cuaca"><Info size={17}/></button><ThemeToggle/></div></header>
     <main className="wx-workspace" aria-label="Cuaca dan peta Jombang">
-      <WxMap cameras={cameras} showCameras={tab==='cameras'} point={point} health={health} alerts={alerts.data?.alerts||EMPTY_ALERTS} frames={frames} frame={frame} rainEnabled={rainEnabled&&!!rain.data?.enabled} preload={playing&&visible} opacity={opacity} desktop={desktop} reset={resetMap} retry={retryTiles} onPoint={selectPoint} onCamera={selectCamera} onFrameStatus={frameStatus} onReady={mapReady} onLoadProgress={mapLoadProgress}/>
+      <WxMap cameras={cameras} showCameras={tab==='cameras'} point={point} health={health} alerts={alerts.data?.alerts||EMPTY_ALERTS} frames={frames} frame={frame} rainEnabled={rainEnabled&&!!rain.data?.enabled} preload={playing&&visible} opacity={opacity} desktop={desktop} reset={resetMap} retry={retryTiles} onPoint={selectPoint} onCamera={selectCamera} onFrameStatus={frameStatus} onRainCoverage={updateRainCoverage} onReady={mapReady} onLoadProgress={mapLoadProgress}/>
       <p className="wx-map-pick-hint"><MapPin size={13}/>Sentuh peta untuk cek cuaca di titik lain</p>
       <Dialog open={locationOpen} onOpenChange={setLocationOpen}>
         <DialogTrigger asChild><button type="button" className="wx-location-search" aria-label="Cari lokasi cuaca"><span className="wx-location-symbol"><MapPin size={20}/></span><span><small>CUACA DI SEKITAR</small><strong>{label}</strong></span><Search size={18}/></button></DialogTrigger>
@@ -158,7 +160,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
       </Dialog>
       <div className="wx-map-tools"><button type="button" aria-label="Kembali ke lokasi pilihan" title="Lokasi pilihan" onClick={()=>setResetMap(value=>value+1)}><Compass size={19}/></button><Popover.Root open={settings} onOpenChange={setSettings}><Popover.Trigger asChild><button type="button" aria-label="Pengaturan lapisan hujan"><SlidersHorizontal size={19}/></button></Popover.Trigger><Popover.Portal><Popover.Content className="wx-layer-settings" side="left" align="start" sideOffset={10} aria-label="Pengaturan lapisan hujan"><strong>Lapisan estimasi hujan</strong><label>Transparansi<input type="range" min={.25} max={1} step={.05} value={opacity} onChange={event=>setOpacity(Number(event.target.value))}/></label><p>Warna asli dari LibreWXR. Area kosong belum memastikan kondisi kering.</p></Popover.Content></Popover.Portal></Popover.Root></div>
       <button type="button" className="wx-alert-pill" data-warning={activeAlerts.length>0} onClick={()=>chooseTab('alerts')}><TriangleAlert size={14}/>{!ready||alerts.loading&&!alerts.data?'Memeriksa peringatan':activeAlerts.length?`${activeAlerts.length} peringatan aktif`:alerts.data?.meta.status==='available'?'Peringatan BMKG':'Status peringatan belum pasti'}</button>
-      <div className="wx-rain-player"><RainTimeline data={rain.data} frame={frame} displayedId={displayedId} playing={playing&&visible} enabled={rainEnabled} error={rainError} onPlay={togglePlayback} onFrame={chooseFrame} onEnabled={()=>{setRainEnabled(value=>!value);setPlaying(false);}} onRetry={()=>{failedFrames.current.clear();rain.retry();setRetryTiles(value=>value+1);setTileError('');}}/></div>
+      <div className="wx-rain-player" inert={!desktop&&!compact}><RainTimeline data={rain.data} coverage={rainCoverage} frame={frame} displayedId={displayedId} playing={playing&&visible} enabled={rainEnabled} error={rainError} onPlay={togglePlayback} onFrame={chooseFrame} onEnabled={()=>{setRainEnabled(value=>!value);setPlaying(false);}} onRetry={()=>{failedFrames.current.clear();rain.retry();setRetryTiles(value=>value+1);setTileError('');}}/></div>
       <WeatherSheet desktop={desktop} open={sheetOpen} onOpenChange={setSheetOpen} snap={snap} onSnapChange={setSnap} title="Cuaca sekitar lokasi pilihan" description="Prakiraan model dan peringatan BMKG. Tarik panel ke bawah untuk menutup; buka kembali lewat menu Cuaca." header={<>
         <div id="wx-weather-panel" className="wx-sheet-summary"><div><span className="weather-eyebrow">CUACA LOKASI PILIHAN</span><h1>Langit di sekitarmu.</h1><p>{label==='Titik pilihan di Jombang'?`${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`:label}</p></div><span className="wx-peek-temperature">{current?.temperature===null||current?.temperature===undefined?<CloudRain size={30}/>:<>{Math.round(current.temperature)}<sup>°</sup></>}</span><button className="wx-expand-sheet" type="button" aria-label={compact?'Perluas informasi cuaca':'Ringkas informasi cuaca'} onClick={()=>setSnap(compact?detailSnap():WEATHER_SNAPS[0])}><ChevronUp size={18}/></button></div>
         <div className="wx-tabs" role="tablist" aria-label="Informasi sekitar lokasi"><m.span className="wx-tab-indicator" aria-hidden="true" initial={false} animate={{transform:`translateX(${tabIndex*100}%)`}} transition={{duration:keyboard||reduced?0:.18,ease:[.23,1,.32,1]}}/>{TABS.map(({id,label,Icon})=><button type="button" role="tab" id={`wx-tab-${id}`} aria-controls={`wx-panel-${id}`} aria-selected={tab===id} tabIndex={tab===id?0:-1} key={id} onClick={()=>chooseTab(id)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const index=event.key==='Home'?0:event.key==='End'?2:(tabIndex+(event.key==='ArrowRight'?1:2))%3;setTab(TABS[index].id);setSnap(detailSnap());document.getElementById(`wx-tab-${TABS[index].id}`)?.focus();}}><Icon size={15}/>{label}{id==='alerts'&&activeAlerts.length>0&&<i>{activeAlerts.length}</i>}</button>)}</div>
