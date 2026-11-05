@@ -1,14 +1,15 @@
-﻿'use client';
+'use client';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {startTransition,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
 import {Collapsible} from 'radix-ui';
-import {Camera as CameraIcon,Search,Star,MapPin,Map,LayoutGrid,ChevronDown,X,Info,Compass,ArrowRight,Check,SlidersHorizontal,ArrowUpRight,PanelLeftClose,PanelLeftOpen,CloudRain} from 'lucide-react';
+import {Camera as CameraIcon,Search,Star,MapPin,Map,LayoutGrid,ChevronDown,X,Info,Compass,ArrowRight,Check,ArrowUpRight,PanelLeftClose,PanelLeftOpen,CloudRain} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
-import {Dialog,DialogTrigger,DialogClose,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {Dialog,DialogClose,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {CategorySelect,ExplorerTip,ExplorerTooltip} from '@/components/ui/explorer-controls';
 import {CameraRow,CameraGalleryCard} from './camera-card';
+import {MobileCameraFilter} from './mobile-camera-filter';
 import {useCameraHealth} from './use-camera-health';
 import {useExplorerMobileNav,type MobileTab} from '@/components/mobile-nav';
 import {ThemeToggle} from '@/components/theme-toggle';
@@ -58,6 +59,16 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const selected=cameras.find(camera=>camera.id===selectedId)||null;
   const mapped=useMemo(()=>cameras.filter(camera=>camera.position).length,[cameras]);
   const filtered=useMemo(()=>cameras.filter(camera=>(category==='Semua'||camera.category===category)&&(!onlyFavorites||favorites.includes(camera.id))&&`${camera.name} ${camera.aliases.join(' ')} ${camera.id}`.toLocaleLowerCase('id').includes(deferredQuery.toLocaleLowerCase('id'))),[cameras,category,onlyFavorites,favorites,deferredQuery]);
+  const filterCounts=useMemo(()=>{
+    const counts:Record<string,number>=Object.fromEntries(CATEGORIES.map(value=>[value,0]));
+    const term=deferredQuery.toLocaleLowerCase('id');
+    for(const camera of cameras){
+      if(onlyFavorites&&!favorites.includes(camera.id))continue;
+      if(![camera.name,...camera.aliases,String(camera.id)].join(' ').toLocaleLowerCase('id').includes(term))continue;
+      counts.Semua++;counts[camera.category]=(counts[camera.category]||0)+1;
+    }
+    return counts;
+  },[cameras,deferredQuery,onlyFavorites,favorites]);
   // On the map, probe only cameras in view and let the initial tiles load first.
   const healthCameras=useMemo(()=>view==='map'?filtered.filter(camera=>mapCameraIds.includes(camera.id)):filtered,[filtered,view,mapCameraIds]);
   const {health,report:reportHealth}=useCameraHealth(healthCameras,ready&&(view!=='map'||mapReady));
@@ -135,17 +146,7 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
       <main className="explorer-workspace">
         <section className="mobile-discovery" aria-label="Pencarian dan filter kamera">
           <div className="mobile-search-row"><CameraSearch query={query} onChange={setQuery}/>
-            <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
-              <DialogTrigger asChild><Button variant="outline" className="mobile-filter-trigger" aria-label={`Filter kamera${category!=='Semua'?`, kategori ${category}`:''}`}><SlidersHorizontal size={19}/><span>Filter</span>{category!=='Semua'&&<span className="filter-active-dot" aria-hidden="true"/>}</Button></DialogTrigger>
-              <DialogContent className="explorer-mobile-dialog mobile-filter-dialog" closeLabel="Tutup filter kamera">
-                <div className="explorer-dialog-header"><span className="dialog-sheet-mark" aria-hidden="true"/><p className="eyebrow">SESUAIKAN PANDANGANMU</p><DialogTitle>Filter kamera</DialogTitle><DialogDescription>Pilih kategori lokasi. Hasil langsung mengikuti pilihanmu.</DialogDescription></div>
-                <div className="explorer-dialog-body">
-                <fieldset className="mobile-filter-options"><legend>Kategori lokasi</legend>{CATEGORIES.map(value=><label key={value} className="mobile-category-option" data-selected={category===value}><input type="radio" name="mobile-camera-category" value={value} checked={category===value} onChange={()=>setCategory(value)}/><span>{value==='Semua'?'Semua kategori':value}</span>{category===value&&<Check size={17} aria-hidden="true"/>}</label>)}</fieldset>
-                <div className="mobile-filter-summary" role="status" aria-live="polite">{filtered.length} kamera cocok dengan pencarian dan filter.</div>
-                </div>
-                <div className="explorer-dialog-footer mobile-filter-actions"><Button variant="outline" onClick={resetFilters}>Reset</Button><DialogClose asChild><Button>Selesai<Check size={17}/></Button></DialogClose></div>
-              </DialogContent>
-            </Dialog>
+            <MobileCameraFilter open={filterOpen} onOpenChange={setFilterOpen} category={category} onCategoryChange={setCategory} count={filtered.length} counts={filterCounts} onReset={resetFilters}/>
           </div>
           <div className="mobile-search-summary"><span role="status" aria-live="polite">{filtered.length} kamera{onlyFavorites?' favorit':''}{category!=='Semua'?` · ${category}`:''}</span>{view==='map'?<button type="button" onClick={()=>changeView('list',onlyFavorites)}>Lihat daftar<ArrowUpRight size={14}/></button>:query||category!=='Semua'?<button type="button" onClick={resetFilters}>Reset filter<X size={13}/></button>:<span className="mobile-archive-note">Sampul adalah arsip</span>}</div>
         </section>
