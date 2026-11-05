@@ -8,7 +8,7 @@ import {inJombang,jombangBoundary,JOMBANG_CENTER} from '@/lib/weather/regions';
 import {MAP_TILE_URL} from '@/lib/map-tiles';
 
 type RainLayer={layer:Leaflet.TileLayer;loaded:boolean;failed:boolean};
-type Props={cameras:Camera[];point:Position;health:CameraHealthMap;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onCamera:(camera:Camera)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
+type Props={cameras:Camera[];showCameras:boolean;point:Position;health:CameraHealthMap;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onCamera:(camera:Camera)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
 export default function WxMap(props:Props){
   const container=useRef<HTMLDivElement>(null),map=useRef<Leaflet.Map|null>(null);
   const layers=useRef(new Map<string,RainLayer>()),displayed=useRef('');
@@ -43,7 +43,7 @@ export default function WxMap(props:Props){
     void import('leaflet').then(L=>{
       if(disposed||!map.current)return;group=L.layerGroup().addTo(map.current);
       const svg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg>';
-      for(const camera of props.cameras){
+      for(const camera of props.showCameras?props.cameras:[]){
         if(!camera.position||!['source','verified'].includes(camera.positionStatus)||!inJombang(camera.position))continue;
         const unavailable=props.health[camera.id]?.status==='unavailable';
         const icon=L.divIcon({className:'wx-camera-marker',html:`<span ${unavailable?'data-unavailable="true"':''}>${svg}</span>`,iconSize:[36,40],iconAnchor:[18,35]});
@@ -56,14 +56,18 @@ export default function WxMap(props:Props){
       }
     });
     return()=>{disposed=true;group?.remove();};
-  },[ready,props.cameras,props.health,props.alerts]);
+  },[ready,props.cameras,props.showCameras,props.health,props.alerts]);
   useEffect(()=>{
     if(!ready||!map.current)return;let disposed=false;let marker:Leaflet.CircleMarker|undefined;
     void import('leaflet').then(L=>{
       if(disposed||!map.current)return;
-      marker=L.circleMarker([props.point.lat,props.point.lng],{radius:7,color:'#fff',weight:3,fillColor:'#aa4148',fillOpacity:1,interactive:false}).addTo(map.current);
+      marker=L.circleMarker([props.point.lat,props.point.lng],{radius:10,color:'#fff',weight:3,fillColor:'#aa4148',fillOpacity:1,interactive:false}).addTo(map.current);
       const zoom=map.current.getZoom(),projected=map.current.project([props.point.lat,props.point.lng],zoom);
-      const offset=L.point(latest.current.desktop?175:0,latest.current.desktop?0:-140);
+      const size=map.current.getSize(),workspace=container.current?.closest('.wx-workspace');
+      const viewport=workspace?.querySelector('.wx-sheet-viewport')?.getBoundingClientRect();
+      const top=(workspace?.querySelector('.wx-alert-pill')?.getBoundingClientRect().bottom||190)+20;
+      const bottom=viewport?viewport.bottom-viewport.height*.52:size.y-240;
+      const offset=L.point(latest.current.desktop?175:0,latest.current.desktop?0:(top+bottom)/2-size.y/2);
       map.current.stop();map.current.panTo(map.current.unproject(projected.subtract(offset),zoom),{animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,duration:.25});
     });
     return()=>{disposed=true;marker?.remove();};
@@ -97,5 +101,5 @@ export default function WxMap(props:Props){
   },[ready,props.frame,props.frames,props.rainEnabled,props.preload,props.retry]);
   useEffect(()=>{for(const [id,entry] of layers.current)entry.layer.setOpacity(props.rainEnabled&&id===displayed.current?props.opacity:0);},[props.opacity,props.rainEnabled]);
   useEffect(()=>{if(!props.retry)return;for(const entry of layers.current.values())entry.layer.redraw();},[props.retry]);
-  return <div className="wx-map-host"><div ref={container} className="wx-map-canvas" role="region" aria-label="Peta estimasi hujan dan CCTV Jombang. Pilihan lokasi juga tersedia melalui tombol Cari lokasi."/>{message&&<div className="wx-map-message" role="status">{message}<button type="button" aria-label="Tutup pesan peta" onClick={()=>setMessage('')}>×</button></div>}</div>;
+  return <div className="wx-map-host"><div ref={container} className="wx-map-canvas" role="region" aria-label="Peta cuaca Jombang. Sentuh lokasi di dalam batas wilayah untuk melihat prakiraan, atau gunakan tombol Cari lokasi."/>{message&&<div className="wx-map-message" role="status">{message}<button type="button" aria-label="Tutup pesan peta" onClick={()=>setMessage('')}>×</button></div>}</div>;
 }

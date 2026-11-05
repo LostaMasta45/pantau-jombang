@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Home,LayoutGrid,Navigation2,Star,Info,CloudRain} from 'lucide-react';
+import {Home,LayoutGrid,Navigation2,Star,CloudRain} from 'lucide-react';
 import {LazyMotion,m} from 'motion/react';
 import {createContext,useContext,useEffect,useState,useSyncExternalStore,type Dispatch,type SetStateAction,type ReactNode,type PointerEvent} from 'react';
 
@@ -25,7 +25,6 @@ const items=[
   {id:'map',label:'Peta',icon:Navigation2,href:'/pantau'},
   {id:'favorites',label:'Favorit',icon:Star,href:'/pantau?view=list&favorites=1'},
   {id:'weather',label:'Cuaca',icon:CloudRain,href:'/cuaca'},
-  {id:'info',label:'Tentang',icon:Info,href:'/#tentang'},
 ] as const;
 
 export function useExplorerMobileNav({active,onChange,hidden,loading=false}:Navigation){
@@ -38,10 +37,11 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   const pathname=usePathname();
   const [navigation,setNavigation]=useState<Navigation|null>(null);
   const explorer=pathname==='/pantau'||pathname==='/baru';
+  const controlled=explorer||pathname==='/cuaca';
   const publicPage=!/^\/(admin|auth)(\/|$)/.test(pathname);
   return <NavigationContext.Provider value={setNavigation}>
     {children}
-    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={explorer?navigation?.onChange:undefined} hidden={explorer&&navigation?.hidden} loading={explorer&&navigation?.loading}/>}
+    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&navigation?.loading}/>}
   </NavigationContext.Provider>;
 }
 
@@ -84,7 +84,8 @@ export function MobileNav({active='home',onChange,hidden=false,loading=false}:{a
           onPointerDown:(event:PointerEvent<HTMLElement>)=>{if(event.button===0)setMapPressed(true);},
           onPointerUp:()=>setMapPressed(false),onPointerCancel:()=>setMapPressed(false),onPointerLeave:()=>setMapPressed(false),
         }:{})};
-        return onChange&&id!=='home'&&id!=='weather'?<m.button {...interaction} key={id} type="button" className={className} aria-current={current===id?'page':undefined} aria-busy={id==='map'&&mapBusy||undefined} onClick={()=>{setMapPressed(false);setPending(id);onChange(id);}}>{content}</m.button>:<MotionLink {...interaction} key={id} href={href} prefetch={false} onNavigate={()=>{setMapPressed(false);setPending(id);}} className={className} aria-current={current===id?'page':undefined} aria-busy={id==='map'&&mapBusy||undefined}>{content}</MotionLink>;
+        const handled=onChange&&id!=='home'&&(pathname==='/cuaca'?id==='weather':id!=='weather');
+        return handled?<m.button {...interaction} key={id} type="button" className={className} aria-current={current===id?'page':undefined} aria-busy={id==='map'&&mapBusy||undefined} onClick={()=>{setMapPressed(false);setPending(id);onChange?.(id);}}>{content}</m.button>:<MotionLink {...interaction} key={id} href={href} prefetch={false} onNavigate={()=>{setMapPressed(false);setPending(id);}} className={className} aria-current={current===id?'page':undefined} aria-busy={id==='map'&&mapBusy||undefined}>{content}</MotionLink>;
       })}
     </nav>
   </LazyMotion>;
