@@ -60,7 +60,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     if(!descriptor||relay&&relayFrames)return;
     setMediaReady(false);setPhase('connecting');let received=false;
     const poll=setInterval(()=>{if(live.current?.naturalWidth){received=true;setMediaReady(true);setPhase('connected');clearInterval(poll);}},200);
-    const timeout=setTimeout(()=>{if(!received){if(relay)setRelayFrames(true);else setRelay(true);}},6000);
+    const timeout=setTimeout(()=>{if(!received){if(relay)setRelayFrames(true);else setRelay(true);}},12000);
     return()=>{clearInterval(poll);clearTimeout(timeout);};
   },[descriptor,relay,relayFrames,relaySequence]);
   useEffect(()=>{
