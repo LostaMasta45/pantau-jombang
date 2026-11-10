@@ -58,9 +58,9 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   },[camera.id,retry,fps,paused,visible]);
   useEffect(()=>{
     if(!descriptor||relay&&relayFrames)return;
-    setMediaReady(false);setPhase('connecting');let received=false;
+    if(!relay||relaySequence===0){setMediaReady(false);setPhase('connecting');}let received=false;
     const poll=setInterval(()=>{if(live.current?.naturalWidth){received=true;setMediaReady(true);setPhase('connected');clearInterval(poll);}},200);
-    const timeout=setTimeout(()=>{if(!received){if(relay)setRelayFrames(true);else setRelay(true);}},12000);
+    const timeout=setTimeout(()=>{if(!received){if(relay)setRelayFrames(true);else setRelay(true);}},6000);
     return()=>{clearInterval(poll);clearTimeout(timeout);};
   },[descriptor,relay,relayFrames,relaySequence]);
   useEffect(()=>{

@@ -1,4 +1,4 @@
-.map-watch-loading { position: absolute; inset: 0; z-index: 400; display: grid; place-items: center; padding: 24px; overflow: auto; overscroll-behavior: contain; background: var(--background); opacity: 1; transition: opacity 240ms var(--ease-out, cubic-bezier(.23, 1, .32, 1)) !important; }
+.map-watch-loading { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); overflow: auto; overscroll-behavior: contain; background: var(--background); opacity: 1; transition: opacity 240ms var(--ease-out, cubic-bezier(.23, 1, .32, 1)) !important; }
 .map-watch-loading[data-leaving] { opacity: 0; pointer-events: none; }
 .floating-workspace .map-view { isolation: isolate; }
 .map-entry-content { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; isolation: isolate; }
@@ -17,7 +17,7 @@
 @keyframes map-entry-arrive { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes map-entry-route-gentle { 0% { transform: translate(29.3333%, 60%); opacity: 0; } 10% { transform: translate(29.3333%, 60%); opacity: 1; } 80% { transform: translate(56%, 60%); opacity: 1; } 100% { transform: translate(56%, 60%); opacity: 0; } }
 @media (max-width: 899px) {
-  .map-watch-loading { padding: 20px 20px calc(var(--mobile-dock, 104px) + 20px); }
+  .map-watch-loading { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
   .map-entry-card { max-width: 340px; padding: 22px; }
 }
 @media (max-height: 650px) {
@@ -26,4 +26,4 @@
   .map-entry-art .map-idea-art { width: min(100%, 200px); }
 }
 @media (hover: hover) and (pointer: fine) { .map-entry-skip:hover { background: var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .map-entry-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .map-entry-card { animation: none; } .map-watch-loading { transition: none !important; } }

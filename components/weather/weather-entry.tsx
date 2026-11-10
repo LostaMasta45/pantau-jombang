@@ -4,6 +4,7 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalSto
 import {LazyMotion,MotionConfig} from 'motion/react';
 import {ArrowUpRight} from 'lucide-react';
 import {BrandLogo} from '@/components/brand-logo';
+import {ViewportLoading} from '@/components/viewport-loading';
 import {WeatherLoadingTitle,WeatherSkyArt} from './weather-loading-art';
 import './weather-entry.css';
 
@@ -43,7 +44,7 @@ export function WeatherEntryLoading({progress=1,status='Menyiapkan cuaca Jombang
     const element=host.current;
     return()=>{if(element?.contains(document.activeElement))requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.wx-location-search')?.focus({preventScroll:true}));};
   },[]);
-  return <LazyMotion features={features} strict><MotionConfig reducedMotion={reduced?'always':'never'}><div ref={host} className="weather-entry-overlay" data-leaving={leaving||undefined} aria-label="Cuaca Jombang sedang disiapkan">
+  return <ViewportLoading><LazyMotion features={features} strict><MotionConfig reducedMotion={reduced?'always':'never'}><div ref={host} className="weather-entry-overlay" data-leaving={leaving||undefined} aria-label="Cuaca Jombang sedang disiapkan">
     <div className="weather-entry-grid" aria-hidden="true"/>
     <div className="weather-entry-brand"><BrandLogo size="compact" noTagline/><span>LANGIT &amp; SUDUT KOTA</span></div>
     <div className="weather-entry-card">
@@ -59,5 +60,5 @@ export function WeatherEntryLoading({progress=1,status='Menyiapkan cuaca Jombang
       {onSkip&&<button className="weather-entry-skip" type="button" onClick={onSkip}>Buka cuaca sekarang<ArrowUpRight size={14} aria-hidden="true"/></button>}
     </div>
     <span className="weather-entry-footer">DARI JOMBANG, UNTUK JOMBANG.</span>
-  </div></MotionConfig></LazyMotion>;
+  </div></MotionConfig></LazyMotion></ViewportLoading>;
 }
