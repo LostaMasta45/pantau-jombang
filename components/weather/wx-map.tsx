@@ -1,8 +1,7 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type * as Leaflet from 'leaflet';
-import type {Camera,Position} from '@/lib/catalog';
-import type {CameraHealthMap} from '@/lib/camera-health';
+import type {Position} from '@/lib/catalog';
 import type {RainFrame,RainMapCoverage,WeatherAlert} from '@/lib/weather/types';
 import {inJombang,jombangBoundary,JOMBANG_CENTER} from '@/lib/weather/regions';
 import {MAP_TILE_URL} from '@/lib/map-tiles';
@@ -11,7 +10,7 @@ import type {LocationFix} from './use-current-location';
 import {RAIN_MAX_NATIVE_ZOOM} from '@/lib/weather/rain-palette';
 
 type RainLayer={layer:Leaflet.TileLayer;loaded:boolean;failed:boolean};
-type Props={cameras:Camera[];showCameras:boolean;point:Position;deviceLocation:(LocationFix&{fresh:boolean})|null;health:CameraHealthMap;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onCamera:(camera:Camera)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onRainCoverage:(coverage:RainMapCoverage)=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
+type Props={point:Position;deviceLocation:(LocationFix&{fresh:boolean})|null;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onRainCoverage:(coverage:RainMapCoverage)=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
 export default function WxMap(props:Props){
   const container=useRef<HTMLDivElement>(null),map=useRef<Leaflet.Map|null>(null);
   const layers=useRef(new Map<string,RainLayer>()),displayed=useRef(''),outgoing=useRef('');
@@ -64,21 +63,13 @@ export default function WxMap(props:Props){
     if(!ready||!map.current)return;let disposed=false;let group:Leaflet.LayerGroup|undefined;
     void import('leaflet').then(L=>{
       if(disposed||!map.current)return;group=L.layerGroup().addTo(map.current);
-      const svg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg>';
-      for(const camera of props.showCameras?props.cameras:[]){
-        if(!camera.position||!['source','verified'].includes(camera.positionStatus)||!inJombang(camera.position))continue;
-        const unavailable=props.health[camera.id]?.status==='unavailable';
-        const icon=L.divIcon({className:'wx-camera-marker',html:`<span ${unavailable?'data-unavailable="true"':''}>${svg}</span>`,iconSize:[36,40],iconAnchor:[18,35]});
-        const marker=L.marker([camera.position.lat,camera.position.lng],{icon,title:camera.name,alt:`CCTV ${camera.name}`,keyboard:true});
-        const label=document.createElement('span');label.textContent=camera.name;marker.bindTooltip(label,{direction:'top'});marker.on('click',()=>latest.current.onCamera(camera));marker.addTo(group);
-      }
       for(const alert of props.alerts){
         if(Date.parse(alert.expiresAt)<=Date.now())continue;
         for(const ring of alert.polygons)L.polygon(ring.map(p=>L.latLng(p.lat,p.lng)),{color:'#ce823b',weight:1.5,fillOpacity:.09,interactive:false,dashArray:'5 5'}).addTo(group);
       }
     });
     return()=>{disposed=true;group?.remove();};
-  },[ready,props.cameras,props.showCameras,props.health,props.alerts]);
+  },[ready,props.alerts]);
   useEffect(()=>{
     if(!ready||!map.current)return;let disposed=false;let marker:Leaflet.CircleMarker|undefined;
     void import('leaflet').then(L=>{

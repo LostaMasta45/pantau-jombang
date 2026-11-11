@@ -75,3 +75,23 @@
 - `wx-map.tsx`: pane `wxFocus` z-index 450 di atas lapisan hujan; polygon terbalik memakai batas Jombang sebagai lubang dengan fill-rule evenodd. Area luar diberi hitam opacity 0,28; bagian dalam tetap tanpa tint. Garis batas hijau digambar di pane yang sama. Layer tidak menangkap pointer sehingga interaksi peta tetap berjalan.
 - Tidak mengubah lokasi, zoom awal, frame hujan, GPS, API, atau database. Source disimpan dan dikirim oleh dev hot reload pada http://127.0.0.1:3012/cuaca.
 - `git diff --check` scope bersih. Tidak menjalankan build, tes, pemeriksaan browser/screenshot, atau push/deploy untuk edit visual ini, sesuai aturan proyek.
+
+## Push dan deployment selesai
+
+- Setelah review lokal, pengguna secara eksplisit memerintahkan push dan deploy.
+- Commit `b5b8b5991001bc7b9bf111d5ffb73edfeedcc3f8` dipush ke `origin/main`; SHA remote terkonfirmasi sama.
+- 21 file scope Cuaca dipublikasikan: panel terpadu, navigasi native khusus Cuaca, detail hujan/legenda/palet/smoothing terkait, cache peringatan, GPS, fokus wilayah, dan checkpoint. Perubahan lokal homepage/brand/catalog/config serta aset lain tidak ikut di-stage.
+- Vercel Git integration menyelesaikan deployment https://vercel.com/losta-mastas-projects/pantaujombang/4HskMtJ99ay2LKYR8UN6AGCxr648 . Status GitHub Vercel `success`, deskripsi Deployment has completed.
+- Produksi https://pantaujombang.web.id/cuaca HTTP 200. Markup GPS dan navigasi native serta CSS GPS, detail hujan, dan legenda baru terkonfirmasi terlayani.
+- Produksi `/api/weather/alerts` HTTP 200, status available, 1 peringatan pada pemeriksaan 2026-11-11T07:36:39.651Z; tanpa pesan error. Jumlah ini mengikuti keadaan feed dan dapat berubah.
+- Tidak menjalankan build lokal/tes tambahan atau browser visual untuk publikasi ini; Vercel membangun commit rilis. Tidak ada tindakan Supabase/database.
+- Deployment selesai. Catatan bagian ini ditulis lokal setelah commit rilis dan tidak memicu deployment kedua.
+
+## Cuaca fokus pada peta; CCTV dibuka di peta utama
+
+- Pengguna menyetujui penghapusan tab CCTV dan memerintahkan implementasi serta push.
+- Workspace kini tiga tab: Cuaca, Hujan, Peringatan. Grid/indikator dan navigasi keyboard menyesuaikan tiga tab.
+- Tombol Lihat CCTV sekitar di header panel membuka `/pantau?camera=<id>` untuk kamera terdekat dalam radius 5km, atau `/pantau` jika tidak ada. Query camera yang lama pada URL cuaca tetap dibaca untuk lokasi. Parameter frame, playback, GPS, mask Jombang, navigasi Kamera/Peta utama dipertahankan.
+- Pemutar, marker CCTV, pencarian kamera, polling health, dan state favorit/presentation yang khusus halaman Cuaca dihapus. Komponen portal weather-camera-surface yang tidak dipakai dihapus; pemutar CCTV utama tetap tersedia. Pencarian Cuaca hanya desa/kecamatan. Teks aksi peringatan diubah menjadi Lihat wilayah peringatan.
+- Pemeriksaan terarah atas keluhan klik: desktop menampilkan tiga tab, 0 marker/panel/player CCTV Cuaca, tombol 44px, End keyboard memilih Peringatan, tidak overflow. Pada 320x667, tombol lebar 294px/tinggi 44px dan hit-test setelah sheet settle berhasil. Klik menuju `/pantau?camera=150`, peta utama terbuka dan detail kamera Simpang RSUD Barat aktif. GPS dan mask Jombang tetap ada. Console tidak mencatat error; git diff --check scope bersih.
+- Pemeriksaan hanya DOM/style/interaksi terkait keluhan; tanpa screenshot/full suite/build lokal tambahan. Push akan memicu build Vercel melalui integrasi Git yang sudah ada.
