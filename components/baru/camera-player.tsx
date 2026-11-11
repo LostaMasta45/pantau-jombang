@@ -10,11 +10,12 @@ import {closeCamera,recordCamera} from '@/lib/analytics/client';
 import {CameraLoader} from './camera-loader';
 import type {CameraHealth} from '@/lib/camera-health';
 
-type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string};
+type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string;framesOnly?:boolean};
 type Presentation='compact'|'focus';
 export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange}:{
   camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;
 }){
+  const recoveryAttempts=useRef(0);
   const [descriptor,setDescriptor]=useState<Descriptor|null>(null);const [phase,setPhase]=useState<'connecting'|'connected'|'unavailable'|'paused'>('connecting');
   const [reason,setReason]=useState('');const [retry,setRetry]=useState(0);const [paused,setPaused]=useState(false);const [visible,setVisible]=useState(true);
   const [infoOpen,setInfoOpen]=useState(false);const [copied,setCopied]=useState(false);const [shareFallback,setShareFallback]=useState('');const [feedback,setFeedback]=useState('');const [menuOpen,setMenuOpen]=useState(false);const [menuKeyboard,setMenuKeyboard]=useState(false);const [nativeFull,setNativeFull]=useState(false);const [zoom,setZoom]=useState(1);const [fps,setFps]=useState(10);
@@ -43,6 +44,14 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     const fullscreen=()=>setNativeFull(document.fullscreenElement===playerRoot.current);document.addEventListener('fullscreenchange',fullscreen);
     return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('fullscreenchange',fullscreen);};
   },[]);
+  useEffect(()=>{recoveryAttempts.current=0;},[camera.id]);
+  useEffect(()=>{
+    if(phase==='connected'){recoveryAttempts.current=0;return;}
+    if(phase!=='unavailable'||paused||!visible||recoveryAttempts.current>=3)return;
+    const delay=5000*2**recoveryAttempts.current;
+    const timer=setTimeout(()=>{recoveryAttempts.current++;setRetry(value=>value+1);},delay);
+    return()=>clearTimeout(timer);
+  },[phase,paused,visible,camera.id]);
   useEffect(()=>{
     setDescriptor(null);setMediaReady(false);setRelay(false);setRelayFrames(false);setRelaySequence(0);setFrameUrl(null);setLastFrame('');
     if(paused||!visible){setPhase('paused');return;}
@@ -54,7 +63,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         const body=await response.json();if(!response.ok)throw new Error(body.error||'Sumber belum mengirim tayangan.');
         const url=new URL(body.src);if(url.protocol!=='https:'||url.hostname!=='cctv.jombangkab.go.id'||url.pathname!=='/zm/cgi-bin/nph-zms'||!Number.isFinite(body.expiresAt))throw new Error('Alamat tayangan tidak valid.');
         if(abort.signal.aborted)return;
-        setDescriptor(body);refresh=setTimeout(()=>setRetry(v=>v+1),Math.max(30000,Math.min(body.expiresAt-Date.now()-120000,7200000)));
+        setDescriptor(body);if(body.framesOnly){setRelay(true);setRelayFrames(true);}refresh=setTimeout(()=>setRetry(v=>v+1),Math.max(30000,Math.min(body.expiresAt-Date.now()-120000,7200000)));
       }catch(error){if(!abort.signal.aborted){setPhase('unavailable');setReason(error instanceof Error&&error.name!=='TimeoutError'?error.message:'Sumber terlalu lama merespons. Coba hubungkan ulang kamera.');}}
     }
     void connect();
@@ -119,7 +128,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   },[fullscreen,presentation,onPresentationChange,infoOpen,menuOpen]);
   const adjust=(value:number)=>{pan.current={x:0,y:0};setZoom(Math.min(3,Math.max(1,value)));};
   useEffect(()=>{if(!full){pan.current={x:0,y:0};setZoom(1);}},[full]);
-  const reconnect=()=>{setPaused(false);setRetry(value=>value+1);};
+  const reconnect=()=>{recoveryAttempts.current=0;setPaused(false);setRetry(value=>value+1);};
   const failLive=()=>{
     setMediaReady(false);setPhase('connecting');
     if(!relay)setRelay(true);else if(!relayFrames)setRelayFrames(true);
@@ -160,7 +169,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
           {showLoading?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay}/>:!isConnected&&<>
           <span className={`camera-state-symbol ${phase==='unavailable'?'is-unavailable':''}`} aria-hidden="true">{phase==='paused'?<Pause size={25}/>:<WifiOff size={26}/>}</span>
           <strong>{phase==='paused'?'Tayangan dijeda':'Kamera belum tersedia'}</strong>
-          <span>{phase==='paused'?'Lanjutkan untuk menerima tayangan terbaru.':'Coba hubungkan ulang atau pilih lokasi lain.'}</span>
+          <span>{phase==='paused'?'Lanjutkan untuk menerima tayangan terbaru.':reason||'Coba hubungkan ulang atau pilih lokasi lain.'}</span>
           {phase==='unavailable'&&<Button className="retry-camera" variant="outline" onClick={reconnect}><RotateCcw size={14}/>Coba lagi</Button>}
           {phase==='paused'&&<Button className="retry-camera" variant="outline" onClick={()=>setPaused(false)}><Play size={14}/>Lanjutkan</Button>}
           </>}

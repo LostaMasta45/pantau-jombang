@@ -71,7 +71,7 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   },[cameras,deferredQuery,onlyFavorites,favorites]);
   // On the map, probe only cameras in view and let the initial tiles load first.
   const healthCameras=useMemo(()=>view==='map'?filtered.filter(camera=>mapCameraIds.includes(camera.id)):filtered,[filtered,view,mapCameraIds]);
-  const {health,report:reportHealth}=useCameraHealth(healthCameras,ready&&(view!=='map'||mapReady));
+  const {health,report:reportHealth}=useCameraHealth(healthCameras,ready&&!selected&&(view!=='map'||mapReady));
   const focusDetailHeading=useCallback((heading:HTMLHeadingElement|null)=>{detailHeading.current=heading;heading?.focus({preventScroll:true});},[]);
 
   useEffect(()=>{

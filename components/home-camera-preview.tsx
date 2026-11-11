@@ -8,7 +8,7 @@ import type {Camera as CameraRecord} from '@/lib/catalog';
 
 type Phase = 'connecting' | 'live' | 'unavailable';
 
-export function HomeCameraPreview({cameraId, name, snapshot}: {cameraId: number; name: string; snapshot: CameraRecord['snapshot']}) {
+export function HomeCameraPreview({cameraId, name, snapshot, onUnavailable}: {cameraId: number; name: string; snapshot: CameraRecord['snapshot']; onUnavailable?: (id: number) => void}) {
   const host = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   const [phase, setPhase] = useState<Phase>('connecting');
@@ -64,6 +64,7 @@ export function HomeCameraPreview({cameraId, name, snapshot}: {cameraId: number;
       image.removeAttribute('src');
       image.remove();
       setPhase('unavailable');
+      onUnavailable?.(cameraId);
       reconnect = setTimeout(() => setRetry(value => value + 1), 30000);
     }
 
@@ -149,7 +150,12 @@ export function HomeCameraPreview({cameraId, name, snapshot}: {cameraId: number;
         if (abort.signal.aborted) return;
         image.alt = `Tayangan live ${name}`;
         image.referrerPolicy = 'no-referrer';
-        stream(url.href);
+        if (descriptor.framesOnly) {
+          stage = 'frames';
+          setPeriodic(true);
+          container.appendChild(image);
+          void frame();
+        } else stream(url.href);
         reconnect = setTimeout(() => setRetry(value => value + 1),
           Math.max(30000, Math.min(descriptor.expiresAt - Date.now() - 120000, 7200000)));
       } catch {
@@ -170,7 +176,7 @@ export function HomeCameraPreview({cameraId, name, snapshot}: {cameraId: number;
       image.remove();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [active, cameraId, name, retry]);
+  }, [active, cameraId, name, retry, onUnavailable]);
 
   const live = active && phase === 'live';
   const unavailable = active && phase === 'unavailable';
