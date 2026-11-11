@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Hand, Move, ZoomIn } from 'lucide-react';
 import type { LandmarkController } from '@/lib/landmark-scene';
 
 export function HomeLandmarkModel() {
   const host = useRef<HTMLDivElement>(null);
+  const controller = useRef<LandmarkController | undefined>(undefined);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   useEffect(() => {
@@ -21,6 +21,7 @@ export function HomeLandmarkModel() {
           onReady: () => { if (!disposed) setStatus('ready'); },
           onError: () => { if (!disposed) setStatus('failed'); },
         });
+        controller.current = scene;
       } catch { if (!disposed) setStatus('failed'); }
     }
     // Start on hydration, including when the mobile layout places the tower
@@ -29,6 +30,7 @@ export function HomeLandmarkModel() {
     return () => {
       disposed = true;
       scene?.dispose();
+      controller.current = undefined;
     };
   }, []);
 
@@ -37,12 +39,8 @@ export function HomeLandmarkModel() {
       <div className="landmark-model-canvas" ref={host} />
     </div>
     <figcaption>
-      <p id="landmark-model-help" className="sr-only" role="status">{status === 'loading' ? 'Menyiapkan model 3D…' : status === 'failed' ? 'Model 3D belum dapat dimuat. Muat ulang halaman untuk mencoba kembali.' : 'Tarik mouse atau satu jari untuk memutar. Klik kanan dan tarik, atau geser dua jari untuk memindahkan posisi. Gunakan roda mouse atau cubit dua jari untuk zoom. Tombol panah untuk menggeser, Shift bersama panah untuk memutar. Model berputar otomatis setelah selesai digeser.'}</p>
-      {status === 'ready' ? <div className="landmark-model-hints" aria-label="Petunjuk sentuhan">
-        <span><Hand size={15} aria-hidden="true"/><span>1 jari<strong>Putar</strong></span></span>
-        <span><Move size={15} aria-hidden="true"/><span>2 jari<strong>Geser</strong></span></span>
-        <span><ZoomIn size={15} aria-hidden="true"/><span>Cubit<strong>Zoom</strong></span></span>
-      </div> : null}
+      {status === 'ready' && <div className="landmark-model-tools"><span>Drag untuk memutar · Shift + drag untuk menggeser</span><button type="button" onClick={() => controller.current?.reset()}>Reset sudut</button></div>}
+      <p id="landmark-model-help" className="sr-only" role="status">{status === 'loading' ? 'Menyiapkan model 3D…' : status === 'failed' ? 'Model 3D belum dapat dimuat. Muat ulang halaman untuk mencoba kembali.' : 'Drag kiri atau satu jari untuk memutar. Drag kanan, Shift + drag, atau dua jari untuk menggeser. Tombol panah menggeser; Shift + panah memutar. Home mengembalikan sudut awal. Putaran otomatis berhenti selama interaksi dan berlanjut perlahan setelah dilepas.'}</p>
     </figcaption>
   </figure>;
 }

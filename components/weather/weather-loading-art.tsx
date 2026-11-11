@@ -18,7 +18,7 @@ export function Cloud({x=0,y=0}:{x?:number;y?:number}) {
 export function Sun({x,y,r=29,still}:{x:number;y:number;r?:number;still:boolean}) {
   return <g transform={`translate(${x} ${y})`}>
     <circle r={r+14} fill="var(--weather-idea-gold)" opacity=".08"/>
-    <m.g animate={{transform:still?'rotate(0deg)':['rotate(0deg)','rotate(360deg)']}} transition={{duration:still?0:24,repeat:still?0:Infinity,ease:'linear'}}>
+    <m.g data-weather-motion="sun-rays" animate={{transform:still?'rotate(0deg)':['rotate(0deg)','rotate(360deg)']}} transition={{duration:still?0:24,repeat:still?0:Infinity,ease:'linear'}}>
       {Array.from({length:12},(_,i)=><path key={i} d={`M0 ${-r-6}v-5`} transform={`rotate(${i*30})`} stroke="var(--weather-idea-gold)" strokeWidth="2" strokeLinecap="round"/>)}
     </m.g>
     <circle r={r} fill="var(--weather-idea-gold)" opacity=".9"/>
@@ -27,11 +27,11 @@ export function Sun({x,y,r=29,still}:{x:number;y:number;r?:number;still:boolean}
 }
 
 export function Rain({x=0,y=0,still,count=5}:{x?:number;y?:number;still:boolean;count?:number}) {
-  return <g transform={`translate(${x} ${y})`}>{Array.from({length:count},(_,i)=><m.g key={i} data-weather-motion="rain" animate={{transform:still?'translate(0px, 12px)':['translate(0px, 0px)','translate(-9px, 34px)'],opacity:still?.45:[0,.85,.85,0]}} transition={{duration:still?0:1.8,delay:i*.16,repeat:still?0:Infinity,ease:'linear'}}><path d={`M${i*21} 0l-4 10`} stroke="var(--primary)" strokeWidth="2" strokeLinecap="round"/></m.g>)}</g>;
+  return <g transform={`translate(${x} ${y})`}>{Array.from({length:count},(_,i)=><m.g key={i} data-weather-motion="rain" style={{animationDelay:`${-i*.7}s`}} animate={{transform:still?'translate(0px, 12px)':['translate(0px, 0px)','translate(-9px, 34px)'],opacity:still?.45:[0,.85,.85,0]}} transition={{duration:still?0:1.8,delay:i*.16,repeat:still?0:Infinity,ease:'linear'}}><path d={`M${i*21} 0l-4 10`} stroke="var(--primary)" strokeWidth="2" strokeLinecap="round"/></m.g>)}</g>;
 }
 
 export function Ripple({x,y,delay=0,still}:{x:number;y:number;delay?:number;still:boolean}) {
-  return <g transform={`translate(${x} ${y})`}><m.ellipse rx="20" ry="6" fill="none" stroke="var(--primary)" strokeWidth="1.2" style={origin} animate={{transform:still?'scale(.8)':['scale(.35)','scale(1.5)'],opacity:still?.2:[0,.4,0]}} transition={{duration:still?0:2.4,delay,repeat:still?0:Infinity,ease:easeOut}}/></g>;
+  return <g transform={`translate(${x} ${y})`}><m.ellipse data-weather-motion="ripple" rx="20" ry="6" fill="none" stroke="var(--primary)" strokeWidth="1.2" style={{...origin,animationDelay:`${-delay}s`}} animate={{transform:still?'scale(.8)':['scale(.35)','scale(1.5)'],opacity:still?.2:[0,.4,0]}} transition={{duration:still?0:2.4,delay,repeat:still?0:Infinity,ease:easeOut}}/></g>;
 }
 
 /** Line study from the project's Ringin Contong photo: broad tank, open columns, curved rings. */
@@ -76,7 +76,7 @@ export function WeatherSkyArt({still}:ArtProps) {
     <path d="M51 161h30m203-22h23M58 166h13m220-22h24" stroke="var(--primary)" strokeOpacity=".12" strokeLinecap="round"/>
     <CityLineArt/>
     <RinginContongLineArt/>
-    <m.g animate={{transform:still?'translate(0px, 0px)':['translate(-6px, 4px)','translate(6px, -4px)','translate(-6px, 4px)']}} transition={{duration:still?0:6,repeat:still?0:Infinity,ease}}><Sun x={143} y={61} r={28} still={still}/></m.g>
+    <m.g data-weather-motion="sun" animate={{transform:still?'translate(0px, 0px)':['translate(-6px, 4px)','translate(6px, -4px)','translate(-6px, 4px)']}} transition={{duration:still?0:6,repeat:still?0:Infinity,ease}}><Sun x={143} y={61} r={28} still={still}/></m.g>
     <m.g data-weather-motion="cloud" animate={{transform:still?'translate(0px, 0px)':['translate(-10px, 0px)','translate(10px, -5px)','translate(-10px, 0px)']}} transition={{duration:still?0:4.8,repeat:still?0:Infinity,ease}}><Cloud x={129} y={57}/></m.g>
     <Rain x={116} y={128} still={still} count={2}/><Rain x={223} y={126} still={still} count={2}/>
     <Ripple x={111} y={229} still={still}/><Ripple x={248} y={230} delay={.8} still={still}/>

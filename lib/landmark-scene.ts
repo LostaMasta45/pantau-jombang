@@ -1,13 +1,15 @@
 import {
   ACESFilmicToneMapping, Color, DirectionalLight,
   Group, HemisphereLight, Material, Mesh, PerspectiveCamera, Scene,
-  Vector3, WebGLRenderer,
+  WebGLRenderer,
 } from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {centerLandmark, fitLandmarkCamera, type LandmarkBounds} from './landmark-framing';
 
 export type LandmarkController = {
   dispose: () => void;
+  reset: () => void;
 };
 
 type Callbacks = {
@@ -50,13 +52,25 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
   renderer.toneMappingExposure = 1.2;
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Menara Ringin Contong 3D. Tarik untuk memutar, cubit atau scroll untuk zoom.');
+  canvas.setAttribute('role', 'region');
+  canvas.setAttribute('aria-label', 'Menara Ringin Contong 3D interaktif');
   canvas.setAttribute('aria-describedby', 'landmark-model-help');
   host.appendChild(canvas);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(34, 1, 0.1, 100);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enabled = false;
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.rotateSpeed = 0.6;
+  controls.panSpeed = 0.65;
+  // Wheel scrolling stays with the page; prevent accidental roof-only zoom.
+  controls.enableZoom = false;
+  controls.minPolarAngle = Math.PI / 3;
+  controls.maxPolarAngle = Math.PI / 2;
+  controls.cursorStyle = 'grab';
+  controls.listenToKeyEvents(canvas);
   scene.add(new HemisphereLight(0xfff7eb, 0x6b8275, 2.5));
   const key = new DirectionalLight(0xfff3df, 3.2);
   key.position.set(4, 7, 6);
@@ -64,38 +78,26 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
   rim.position.set(-5, 3, -4);
   scene.add(key, rim);
 
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.085;
-  controls.rotateSpeed = 0.65;
-  controls.panSpeed = 0.65;
-  controls.zoomSpeed = 0.7;
-  controls.minPolarAngle = 0.08;
-  controls.maxPolarAngle = Math.PI - 0.08;
-  controls.maxTargetRadius = 1.3;
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 0;
-  controls.listenToKeyEvents(canvas);
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let interacting = false;
-  let resumeAt = 0;
   let loaded = false;
   let visible = true;
   let disposed = false;
   let model: Group | undefined;
-  let frameDistance = 8;
+  let bounds: LandmarkBounds = {halfHeight: 2, radius: 1};
   let lastTime = 0;
   let running = false;
-  const initialPosition = new Vector3();
+  let rotationSpeed = 0;
+  let interacting = false;
+  let resumeAt = 0;
+  let fittedDistance = 0;
 
   function render(time: number) {
-    const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 1 / 60;
+    const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
     lastTime = time;
-    // One full turn takes about 200 seconds. Respect reduced motion by
-    // keeping the model stationary until the visitor interacts.
-    controls.autoRotate = !motion.matches && !interacting && time >= resumeAt;
-    const targetSpeed = controls.autoRotate ? 0.3 : 0;
-    controls.autoRotateSpeed += (targetSpeed - controls.autoRotateSpeed) * (1 - Math.exp(-2 * delta));
+    const paused = interacting || time < resumeAt;
+    const targetSpeed = paused ? 0 : Math.PI * 2 / (motion.matches ? 600 : 180);
+    rotationSpeed += (targetSpeed - rotationSpeed) * (1 - Math.exp(-2 * delta));
+    if (model) model.rotation.y = (model.rotation.y + rotationSpeed * delta) % (Math.PI * 2);
     controls.update(delta);
     renderer.render(scene, camera);
   }
@@ -112,47 +114,60 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
     renderer.setAnimationLoop(null);
   }
 
-  function onInteraction() {
+  function resize() {
+    const { width, height } = host.getBoundingClientRect();
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    const offset = camera.position.clone().sub(controls.target);
+    fitLandmarkCamera(camera, width / height, bounds);
+    const nextDistance = camera.position.length();
+    if (fittedDistance) {
+      const scale = nextDistance / fittedDistance;
+      controls.target.multiplyScalar(scale);
+      camera.position.copy(controls.target).add(offset.multiplyScalar(scale));
+    }
+    fittedDistance = nextDistance;
+    controls.update();
+    wake();
+  }
+
+  function onInteractionStart() {
     interacting = true;
-    controls.autoRotate = false;
-    controls.autoRotateSpeed = 0;
+    rotationSpeed = 0;
+    canvas.focus({preventScroll: true});
     wake();
   }
 
   function onInteractionEnd() {
     interacting = false;
     resumeAt = performance.now() + 1800;
-    wake();
   }
 
-  function onKey(event: KeyboardEvent) {
+  function reset() {
+    if (!loaded || disposed) return;
+    // Flush remaining damping before restoring the fitted view.
+    controls.enableDamping = false;
+    controls.update();
+    controls.target.set(0, 0, 0);
+    fittedDistance = 0;
+    if (model) model.rotation.y = 0;
+    resize();
+    controls.enableDamping = true;
+    rotationSpeed = 0;
+    resumeAt = performance.now() + 1800;
+    renderer.render(scene, camera);
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Home') {
+      event.preventDefault();
+      reset();
+    }
     if (event.key.startsWith('Arrow')) {
-      controls.autoRotate = false;
-      controls.autoRotateSpeed = 0;
+      rotationSpeed = 0;
       resumeAt = performance.now() + 1800;
       wake();
     }
-  }
-
-  function resize() {
-    const { width, height } = host.getBoundingClientRect();
-    if (!width || !height) return;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-    // The normalized model is four units tall. Fit height and the widest
-    // rotated silhouette, retaining the user's chosen zoom after resizing.
-    const previousDistance = frameDistance;
-    const halfFov = camera.fov * Math.PI / 360;
-    frameDistance = Math.max(2.4 / Math.tan(halfFov), 1.15 / (Math.tan(halfFov) * camera.aspect));
-    const direction = new Vector3(0.65, 0.27, 1).normalize();
-    initialPosition.copy(direction).multiplyScalar(frameDistance);
-    if (loaded) camera.position.sub(controls.target).multiplyScalar(frameDistance / previousDistance).add(controls.target);
-    else camera.position.copy(initialPosition);
-    controls.minDistance = frameDistance * 0.5;
-    controls.maxDistance = frameDistance * 1.8;
-    controls.update();
-    wake();
   }
 
   function updateVisibility() {
@@ -173,11 +188,10 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
     updateVisibility();
   });
   intersection.observe(host);
-  controls.addEventListener('start', onInteraction);
-  controls.addEventListener('end', onInteractionEnd);
-  controls.addEventListener('change', wake);
-  canvas.addEventListener('keydown', onKey);
   canvas.addEventListener('webglcontextlost', onContextLost);
+  canvas.addEventListener('keydown', onKeyDown);
+  controls.addEventListener('start', onInteractionStart);
+  controls.addEventListener('end', onInteractionEnd);
   document.addEventListener('visibilitychange', updateVisibility);
   resize();
 
@@ -192,6 +206,10 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
       // Materials, transforms and the 14 draw-call batches are baked offline.
       model = gltf.scene;
       scene.add(model);
+      bounds = centerLandmark(model);
+      controls.maxTargetRadius = bounds.halfHeight * 0.35;
+      controls.enabled = true;
+      fittedDistance = 0;
       loaded = true;
       resize();
       // The first visible frame is the real 3D model, with no poster fade.
@@ -213,16 +231,15 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
     resizeObserver.disconnect();
     intersection.disconnect();
     document.removeEventListener('visibilitychange', updateVisibility);
-    canvas.removeEventListener('keydown', onKey);
     canvas.removeEventListener('webglcontextlost', onContextLost);
-    controls.removeEventListener('start', onInteraction);
+    canvas.removeEventListener('keydown', onKeyDown);
+    controls.removeEventListener('start', onInteractionStart);
     controls.removeEventListener('end', onInteractionEnd);
-    controls.removeEventListener('change', wake);
     controls.dispose();
     if (model) disposeModel(model);
     renderer.dispose();
     canvas.remove();
   }
 
-  return { dispose };
+  return { dispose, reset };
 }

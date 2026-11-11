@@ -11,3 +11,26 @@
 @media(max-width:359px){.home-weather-badge{margin-inline:18px;letter-spacing:.4px;font-size:6px}.home-page .home-weather-copy h2{margin-inline:18px;font-size:28px}.home-weather-copy>p{margin-inline:18px;font-size:11px}.home-weather-visual{margin-inline:12px}.home-weather-capabilities{gap:9px 12px;margin-inline:14px}.home-weather-capabilities li{font-size:8px}.home-weather-cta{margin-inline:17px}.home-weather-alert{padding-inline:16px}}
 @media(hover:hover) and (pointer:fine){.home-weather-cta:hover{background:color-mix(in srgb,var(--primary) 90%,var(--foreground))}}
 @media(prefers-reduced-motion:reduce){.home-weather-cta{transition-duration:0s}.home-weather-cta:active{transform:none}}
+
+/* CSS owns the homepage illustration loops; shared Motion artwork stays still.
+   Reduced motion keeps a small, slow drift instead of freezing the scene. */
+.home-weather-art [data-weather-motion="sun"]{animation:home-sky-sun 6s cubic-bezier(.77,0,.175,1) infinite}
+.home-weather-art [data-weather-motion="sun-rays"]{animation:home-sky-rays 24s linear infinite}
+.home-weather-art [data-weather-motion="cloud"]{animation:home-sky-cloud 4.8s cubic-bezier(.77,0,.175,1) infinite}
+.home-weather-art [data-weather-motion="rain"]{animation:home-sky-rain 1.8s linear infinite}
+.home-weather-art [data-weather-motion="ripple"]{animation:home-sky-ripple 2.4s cubic-bezier(.23,1,.32,1) infinite}
+.home-weather-art[data-sky-active="false"] [data-weather-motion]{animation-play-state:paused!important}
+@keyframes home-sky-sun{0%,100%{transform:translate(-6px,4px)}50%{transform:translate(6px,-4px)}}
+@keyframes home-sky-rays{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes home-sky-cloud{0%,100%{transform:translate(-10px,0)}50%{transform:translate(10px,-5px)}}
+@keyframes home-sky-rain{0%{transform:translate(0,0);opacity:0}20%,80%{opacity:.85}100%{transform:translate(-9px,34px);opacity:0}}
+@keyframes home-sky-ripple{0%{transform:scale(.35);opacity:0}35%{opacity:.4}100%{transform:scale(1.5);opacity:0}}
+@keyframes home-sky-soft-drift{0%,100%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}}
+@keyframes home-sky-soft-rain{0%,100%{transform:translate(-1px,12px);opacity:.3}50%{transform:translate(-3px,16px);opacity:.5}}
+@keyframes home-sky-soft-ripple{0%,100%{transform:scale(.8);opacity:.15}50%{transform:scale(.95);opacity:.25}}
+@media(prefers-reduced-motion:reduce){
+  .home-weather-art [data-weather-motion="sun"]{animation:home-sky-soft-drift 12s ease-in-out infinite!important}
+  .home-weather-art [data-weather-motion="cloud"]{animation:home-sky-soft-drift 10s ease-in-out infinite reverse!important}
+  .home-weather-art [data-weather-motion="rain"]{animation:home-sky-soft-rain 6s ease-in-out infinite!important}
+  .home-weather-art [data-weather-motion="ripple"]{animation:home-sky-soft-ripple 8s ease-in-out infinite!important}
+}
