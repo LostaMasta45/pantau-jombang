@@ -42,7 +42,7 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   const publicPage=!/^\/(admin|auth)(\/|$)/.test(pathname);
   return <NavigationContext.Provider value={setNavigation}>
     {children}
-    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&navigation?.loading} variant={pathname==='/cuaca'?'native':'floating'}/>}
+    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&navigation?.loading}/>}
   </NavigationContext.Provider>;
 }
 
@@ -62,7 +62,7 @@ export function MobileNav({active='home',onChange,hidden=false,loading=false,var
   const press=keyboard?undefined:reduced?{opacity:.72}:{transform:'scale(0.95)'};
 
   return <LazyMotion features={loadFeatures} strict>
-    <nav className={variant==='native'?'mobile-dock native-mobile-dock':'mobile-dock floating-mobile-dock'} hidden={hidden} data-map-loading={mapBusy||undefined} aria-label="Navigasi utama mobile" onPointerDownCapture={()=>setKeyboard(false)} onKeyDownCapture={()=>setKeyboard(true)}>
+    <nav className={variant==='native'?'mobile-dock native-mobile-dock':'mobile-dock floating-mobile-dock'} hidden={hidden} data-palette={pathname==='/cuaca'?'red':undefined} data-map-loading={mapBusy||undefined} aria-label="Navigasi utama mobile" onPointerDownCapture={()=>setKeyboard(false)} onKeyDownCapture={()=>setKeyboard(true)}>
       {variant==='floating'&&<div className="floating-dock-surface" aria-hidden="true"/>}
       {variant==='floating'&&<div className="floating-dock-track" aria-hidden="true">
         <m.div className="floating-dock-indicator" initial={false} animate={{transform:`translateX(${activeIndex*100}%)`,opacity:current==='map'?0:1}} transition={{transform:{duration:reduced?0:duration,ease:[.77,0,.175,1]},opacity:{duration:keyboard?0:.12}}}><span/></m.div>
