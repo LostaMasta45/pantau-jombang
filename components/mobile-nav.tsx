@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import './mobile-nav-native.css';
 import {usePathname} from 'next/navigation';
 import {Home,LayoutGrid,Navigation2,Star,CloudRain} from 'lucide-react';
 import {LazyMotion,m} from 'motion/react';
@@ -41,11 +42,11 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   const publicPage=!/^\/(admin|auth)(\/|$)/.test(pathname);
   return <NavigationContext.Provider value={setNavigation}>
     {children}
-    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&navigation?.loading}/>}
+    {publicPage&&<MobileNav active={explorer?navigation?.active??'map':pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&navigation?.loading} variant={pathname==='/cuaca'?'native':'floating'}/>}
   </NavigationContext.Provider>;
 }
 
-export function MobileNav({active='home',onChange,hidden=false,loading=false}:{active?:MobileTab|null;onChange?:(tab:MobileTab)=>void;hidden?:boolean;loading?:boolean}){
+export function MobileNav({active='home',onChange,hidden=false,loading=false,variant='floating'}:{active?:MobileTab|null;onChange?:(tab:MobileTab)=>void;hidden?:boolean;loading?:boolean;variant?:'floating'|'native'}){
   const pathname=usePathname();
   // Subscribe directly: the installed Motion hook caches the initial preference.
   const reduced=useSyncExternalStore(subscribeReducedMotion,readReducedMotion,serverReducedMotion);
@@ -61,13 +62,13 @@ export function MobileNav({active='home',onChange,hidden=false,loading=false}:{a
   const press=keyboard?undefined:reduced?{opacity:.72}:{transform:'scale(0.95)'};
 
   return <LazyMotion features={loadFeatures} strict>
-    <nav className="mobile-dock floating-mobile-dock" hidden={hidden} data-map-loading={mapBusy||undefined} aria-label="Navigasi utama mobile" onPointerDownCapture={()=>setKeyboard(false)} onKeyDownCapture={()=>setKeyboard(true)}>
-      <div className="floating-dock-surface" aria-hidden="true"/>
-      <div className="floating-dock-track" aria-hidden="true">
+    <nav className={variant==='native'?'mobile-dock native-mobile-dock':'mobile-dock floating-mobile-dock'} hidden={hidden} data-map-loading={mapBusy||undefined} aria-label="Navigasi utama mobile" onPointerDownCapture={()=>setKeyboard(false)} onKeyDownCapture={()=>setKeyboard(true)}>
+      {variant==='floating'&&<div className="floating-dock-surface" aria-hidden="true"/>}
+      {variant==='floating'&&<div className="floating-dock-track" aria-hidden="true">
         <m.div className="floating-dock-indicator" initial={false} animate={{transform:`translateX(${activeIndex*100}%)`,opacity:current==='map'?0:1}} transition={{transform:{duration:reduced?0:duration,ease:[.77,0,.175,1]},opacity:{duration:keyboard?0:.12}}}><span/></m.div>
-      </div>
+      </div>}
       {items.map(({id,label,icon:Icon,href})=>{
-        const content=<>
+        const content=variant==='native'?<><Icon size={22} strokeWidth={1.8} aria-hidden="true"/><span>{label}</span></>:<>
           <span className="floating-dock-symbol">
             {id==='map'?<>
               <span className="floating-dock-orbit" aria-hidden="true"><m.span className="floating-dock-compass" initial={false} animate={{transform:reduced?'rotate(0deg)':mapPressed?'rotate(35deg)':current==='map'?'rotate(0deg)':'rotate(-35deg)'}} transition={{duration,ease:[.23,1,.32,1]}}/></span>
@@ -79,7 +80,7 @@ export function MobileNav({active='home',onChange,hidden=false,loading=false}:{a
           <span className="floating-dock-label">{label}</span>
           {id==='map'&&<span className="floating-dock-map-line" aria-hidden="true"/>}
         </>;
-        const className=`floating-dock-link${id==='map'?' floating-dock-map':''}`;
+        const className=variant==='native'?'native-nav-link':`floating-dock-link${id==='map'?' floating-dock-map':''}`;
         const interaction={tabIndex:0,whileTap:press,transition:{duration:keyboard?0:.14,ease:[.23,1,.32,1] as [number,number,number,number]},...(id==='map'?{
           onPointerDown:(event:PointerEvent<HTMLElement>)=>{if(event.button===0)setMapPressed(true);},
           onPointerUp:()=>setMapPressed(false),onPointerCancel:()=>setMapPressed(false),onPointerLeave:()=>setMapPressed(false),

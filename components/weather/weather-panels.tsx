@@ -1,6 +1,7 @@
 'use client';
 import {useId} from 'react';
-import {CloudRain,ExternalLink,RefreshCw,TriangleAlert,Wind,Droplets} from 'lucide-react';
+import {CloudRain,ExternalLink,RefreshCw,ShieldCheck,TriangleAlert,Wind,Droplets} from 'lucide-react';
+import './weather-alerts.css';
 import {districts,villages} from '@/lib/weather/regions';
 import type {AlertData,ForecastData,RadarData,WeatherAlert} from '@/lib/weather/types';
 import {useWeather,weatherTime} from './use-weather';
@@ -34,10 +35,10 @@ export function AlertPanel({data,loading,error,onRetry,cameraId,onChoose}:{data:
   const now=Date.now();
   const active=data?.alerts.filter(alert=>Date.parse(alert.expiresAt)>now&&(cameraId===undefined||alert.cameraIds.includes(cameraId)))||[];
   const incomplete=!!error||!data||data.meta.status!=='available';
-  return <section className="weather-alerts" aria-label="Peringatan dini BMKG"><div className="weather-section-title"><h3><TriangleAlert size={18} aria-hidden="true"/>Peringatan BMKG</h3>{data&&<span className="weather-pill">{active.length} {active.some(alert=>Date.parse(alert.startsAt)>now)?'berlaku / terjadwal':'aktif'}</span>}</div>
+  return <section className="weather-alerts" aria-label="Peringatan dini BMKG"><div className="weather-section-title"><h3><TriangleAlert size={18} aria-hidden="true"/>Peringatan BMKG</h3>{data&&<span className="weather-pill">{incomplete?data.meta.status==='stale'?'Data terakhir':'Belum lengkap':`${active.length} ${active.some(alert=>Date.parse(alert.startsAt)>now)?'berlaku / terjadwal':'aktif'}`}</span>}</div>
     {loading&&!data?<p role="status" className="weather-muted">Memeriksa peringatan BMKG…</p>:<>
       {incomplete&&<div className="weather-message" role="status"><p>{data?.meta.message||'Peringatan BMKG belum dapat diperiksa. Ini tidak berarti tidak ada peringatan.'}</p><Retry onRetry={onRetry}/></div>}
-      {!active.length&&!incomplete&&<p className="weather-muted">{cameraId===undefined?'Tidak ada peringatan aktif untuk Jombang pada feed yang berhasil dibaca.':'Tidak ada poligon peringatan aktif yang mencakup titik kamera pada data yang terbaca. Periksa juga peringatan Kabupaten Jombang.'}</p>}
+      {!active.length&&!incomplete&&<div className="wx-alert-clear" role="status"><span className="wx-alert-clear-icon"><ShieldCheck size={26} aria-hidden="true"/></span><span className="wx-alert-verified"><i aria-hidden="true"/>Feed BMKG terhubung</span><h4>Belum ada peringatan aktif.</h4><p>{cameraId===undefined?'Pada pemeriksaan terakhir, feed BMKG tidak memuat peringatan aktif untuk Kabupaten Jombang.':'Belum ada poligon peringatan yang mencakup titik kamera pada data yang terbaca. Periksa juga wilayah Kabupaten Jombang.'}</p><span className="wx-alert-checked">Diperiksa {weatherTime(data?.meta.retrievedAt||null)}</span></div>}
       {active.map(alert=><article className="weather-alert" key={alert.id}><h4>{alert.headline}</h4><p className="weather-alert-period">{Date.parse(alert.startsAt)>now?'Mulai berlaku':'Berlaku'} {weatherTime(alert.startsAt,true)} sampai {weatherTime(alert.expiresAt,true)}</p><p>{alert.description}</p>{alert.instruction&&<p>{alert.instruction}</p>}{onChoose&&alert.polygons.length>0&&<button className="weather-inline-button" type="button" onClick={()=>onChoose(alert)}>Lihat wilayah dan CCTV terkait</button>}<a className="weather-source" href={alert.sourceUrl} target="_blank" rel="noopener noreferrer">Buka peringatan asli BMKG<ExternalLink size={12} aria-hidden="true"/></a></article>)}
     </>}
     {data&&<><p className="weather-source">Sumber: BMKG · Feed {weatherTime(data.meta.sourceUpdatedAt,true)} · Diakses {weatherTime(data.meta.retrievedAt)}</p><a className="weather-source" href="https://data.bmkg.go.id/peringatan-dini-cuaca/" target="_blank" rel="noopener noreferrer">Sumber dan penjelasan peringatan BMKG<ExternalLink size={12} aria-hidden="true"/></a></>}

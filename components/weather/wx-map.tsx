@@ -7,12 +7,14 @@ import type {RainFrame,RainMapCoverage,WeatherAlert} from '@/lib/weather/types';
 import {inJombang,jombangBoundary,JOMBANG_CENTER} from '@/lib/weather/regions';
 import {MAP_TILE_URL} from '@/lib/map-tiles';
 import {readRainMapCoverage} from './rain-map-coverage';
+import type {LocationFix} from './use-current-location';
+import {RAIN_MAX_NATIVE_ZOOM} from '@/lib/weather/rain-palette';
 
 type RainLayer={layer:Leaflet.TileLayer;loaded:boolean;failed:boolean};
-type Props={cameras:Camera[];showCameras:boolean;point:Position;health:CameraHealthMap;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onCamera:(camera:Camera)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onRainCoverage:(coverage:RainMapCoverage)=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
+type Props={cameras:Camera[];showCameras:boolean;point:Position;deviceLocation:(LocationFix&{fresh:boolean})|null;health:CameraHealthMap;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onCamera:(camera:Camera)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onRainCoverage:(coverage:RainMapCoverage)=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
 export default function WxMap(props:Props){
   const container=useRef<HTMLDivElement>(null),map=useRef<Leaflet.Map|null>(null);
-  const layers=useRef(new Map<string,RainLayer>()),displayed=useRef('');
+  const layers=useRef(new Map<string,RainLayer>()),displayed=useRef(''),outgoing=useRef('');
   const latest=useRef(props);latest.current=props;
   const [ready,setReady]=useState(false),[message,setMessage]=useState('');
   const reportCoverage=useCallback(()=>{
@@ -29,6 +31,14 @@ export default function WxMap(props:Props){
       instance=L.map(container.current,{center:[JOMBANG_CENTER.lat,JOMBANG_CENTER.lng],zoom:10,zoomControl:false,attributionControl:true,scrollWheelZoom:true,fadeAnimation:false,zoomAnimation:true});map.current=instance;
       instance.createPane('wxRain').style.zIndex='350';
       instance.getPane('wxRain')!.style.pointerEvents='none';
+      const focusPane=instance.createPane('wxFocus');
+      focusPane.style.zIndex='450';focusPane.style.pointerEvents='none';
+      // An inverted polygon shades the surroundings while leaving Jombang clear.
+      const boundary=jombangBoundary.map(p=>L.latLng(p.lat,p.lng));
+      L.polygon([
+        [[85,-360],[85,360],[-85,360],[-85,-360]],
+        boundary,
+      ],{pane:'wxFocus',fillColor:'#000',fillOpacity:.28,fillRule:'evenodd',stroke:false,smoothFactor:0,interactive:false,className:'wx-region-shade'}).addTo(instance);
       latest.current.onLoadProgress(20);
       const tiles=L.tileLayer(MAP_TILE_URL,{className:'wx-base-tiles',maxZoom:19,keepBuffer:1,updateWhenIdle:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
       let started=0,settled=0,completed=false;
@@ -36,17 +46,19 @@ export default function WxMap(props:Props){
       tiles.on('tileloadstart',()=>{started++;});tiles.on('tileload',tileSettled);
       tiles.once('load',()=>{if(disposed)return;completed=true;latest.current.onLoadProgress(100);latest.current.onReady();});
       tiles.on('tileerror',()=>{tileSettled();if(!disposed)setMessage('Sebagian peta belum termuat. Informasi cuaca tetap dapat dibuka.');});tiles.addTo(instance);
-      L.polygon(jombangBoundary.map(p=>L.latLng(p.lat,p.lng)),{color:'#1e8864',weight:2,fill:false,interactive:false}).addTo(instance);
-      L.control.zoom({position:'topright',zoomInTitle:'Perbesar peta',zoomOutTitle:'Perkecil peta'}).addTo(instance);
+      L.polygon(boundary,{pane:'wxFocus',color:'#1e8864',weight:2,fill:false,smoothFactor:0,interactive:false,className:'wx-region-boundary'}).addTo(instance);
+      const zoom=L.control.zoom({position:'topright',zoomInTitle:'Perbesar peta',zoomOutTitle:'Perkecil peta'}).addTo(instance);
+      const zoomSlot=container.current.closest('.wx-map-stage')?.querySelector('.wx-map-zoom');
+      const zoomElement=zoom.getContainer();if(zoomSlot&&zoomElement)zoomSlot.append(zoomElement);
       const small=window.matchMedia('(max-width:899px)').matches;
-      instance.fitBounds(L.latLngBounds(jombangBoundary.map(p=>L.latLng(p.lat,p.lng))),{paddingTopLeft:small?[24,110]:[390,115],paddingBottomRight:small?[24,window.innerHeight*.4]:[60,130],animate:false});
+      instance.fitBounds(L.latLngBounds(jombangBoundary.map(p=>L.latLng(p.lat,p.lng))),{paddingTopLeft:[24,24],paddingBottomRight:small?[64,152]:[64,100],animate:false});
       instance.on('click',event=>{const point={lat:event.latlng.lat,lng:event.latlng.lng};if(inJombang(point)){setMessage('');latest.current.onPoint(point);}else setMessage('Pilih titik di dalam batas Kabupaten Jombang.');});
       instance.on('movestart',()=>{const {frame,rainEnabled,onRainCoverage}=latest.current;if(frame&&rainEnabled)onRainCoverage({frameId:frame.id,state:'loading'});});
       instance.on('moveend',reportCoverage);
-      observer=new ResizeObserver(()=>{instance?.invalidateSize({pan:false});reportCoverage();});observer.observe(container.current);
+      observer=new ResizeObserver(()=>{instance?.invalidateSize({pan:true,animate:false,debounceMoveend:true});reportCoverage();});observer.observe(container.current);
       setReady(true);
     }).catch(()=>{if(!disposed){setMessage('Peta belum dapat dimuat. Pilihan lokasi dan prakiraan tetap tersedia.');latest.current.onLoadProgress(100);latest.current.onReady();}});
-    return()=>{disposed=true;observer?.disconnect();instance?.remove();map.current=null;layers.current.clear();displayed.current='';};
+    return()=>{disposed=true;observer?.disconnect();instance?.remove();map.current=null;layers.current.clear();displayed.current='';outgoing.current='';};
   },[reportCoverage]);
   useEffect(()=>{
     if(!ready||!map.current)return;let disposed=false;let group:Leaflet.LayerGroup|undefined;
@@ -74,14 +86,26 @@ export default function WxMap(props:Props){
       marker=L.circleMarker([props.point.lat,props.point.lng],{radius:10,color:'#fff',weight:3,fillColor:'#aa4148',fillOpacity:1,interactive:false}).addTo(map.current);
       const zoom=map.current.getZoom(),projected=map.current.project([props.point.lat,props.point.lng],zoom);
       const size=map.current.getSize(),workspace=container.current?.closest('.wx-workspace');
-      const viewport=workspace?.querySelector('.wx-sheet-viewport')?.getBoundingClientRect();
-      const top=(workspace?.querySelector('.wx-alert-pill')?.getBoundingClientRect().bottom||190)+20;
-      const bottom=viewport?viewport.bottom-viewport.height*.52:size.y-240;
-      const offset=L.point(latest.current.desktop?175:0,latest.current.desktop?0:(top+bottom)/2-size.y/2);
+      const mapBounds=container.current?.getBoundingClientRect();
+      const sheet=workspace?.querySelector('.wx-sheet')?.getBoundingClientRect();
+      const availableHeight=!latest.current.desktop&&mapBounds&&sheet?Math.max(0,Math.min(size.y,sheet.top-mapBounds.top)):size.y;
+      const offset=L.point(0,(availableHeight-size.y)/2);
       map.current.stop();map.current.panTo(map.current.unproject(projected.subtract(offset),zoom),{animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,duration:.25});
     });
     return()=>{disposed=true;marker?.remove();};
   },[ready,props.point,props.reset]);
+  useEffect(()=>{
+    if(!ready||!map.current||!props.deviceLocation)return;
+    let disposed=false;let group:Leaflet.LayerGroup|undefined;
+    const fix=props.deviceLocation;
+    void import('leaflet').then(L=>{
+      if(disposed||!map.current)return;
+      group=L.layerGroup().addTo(map.current);
+      L.circle([fix.lat,fix.lng],{radius:fix.accuracy,color:'#2175d9',weight:1.5,fillColor:'#2175d9',fillOpacity:fix.fresh ? .1 : .04,dashArray:fix.fresh?undefined:'5 5',interactive:false,className:'wx-gps-accuracy'}).addTo(group);
+      L.circleMarker([fix.lat,fix.lng],{radius:7,color:'#fff',weight:3,fillColor:'#2175d9',fillOpacity:fix.fresh?1:.45,interactive:false,className:'wx-gps-marker'}).addTo(group);
+    });
+    return()=>{disposed=true;group?.remove();};
+  },[ready,props.deviceLocation?.lat,props.deviceLocation?.lng,props.deviceLocation?.accuracy,props.deviceLocation?.timestamp,props.deviceLocation?.fresh]);
   useEffect(()=>{
     if(!ready||!map.current||!props.frame)return;
     if(!props.rainEnabled){for(const entry of layers.current.values())entry.layer.setOpacity(0);return;}
@@ -90,21 +114,23 @@ export default function WxMap(props:Props){
       if(disposed||!map.current||!latest.current.frame)return;
       const sequence=props.frames.filter(frame=>frame.kind===props.frame!.kind);
       const index=sequence.findIndex(frame=>frame.id===props.frame!.id);
-      const wanted=(props.preload?[props.frame,sequence[(index+1)%sequence.length],sequence[(index+2)%sequence.length],sequence[(index-1+sequence.length)%sequence.length]]:[props.frame]).filter((frame):frame is RainFrame=>!!frame);
+      const wanted=(props.preload?[props.frame,sequence[(index+1)%sequence.length],sequence[(index+2)%sequence.length],sequence[(index-1+sequence.length)%sequence.length]]:[props.frame,sequence[(index+1)%sequence.length]]).filter((frame):frame is RainFrame=>!!frame);
       const activate=(frame:RainFrame,entry:RainLayer)=>{
         if(latest.current.frame?.id!==frame.id||!latest.current.rainEnabled)return;
         if(entry.failed){latest.current.onFrameStatus(frame.id,'error');return;}
+        if(displayed.current!==frame.id)outgoing.current=displayed.current;
         for(const [id,item] of layers.current)item.layer.setOpacity(id===frame.id?latest.current.opacity:0);
         entry.layer.bringToFront();displayed.current=frame.id;latest.current.onFrameStatus(frame.id,'ready');reportCoverage();
       };
       for(const frame of wanted){
         const existing=layers.current.get(frame.id);if(existing){if(existing.loaded)activate(frame,existing);continue;}
-        const layer=L.tileLayer(frame.tileUrl,{pane:'wxRain',className:'wx-rain-tiles',tileSize:256,minNativeZoom:5,maxNativeZoom:8,maxZoom:19,opacity:0,keepBuffer:0,updateWhenIdle:true,updateWhenZooming:false,attribution:'<a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> / NOAA / Open-Meteo'});
+        const layer=L.tileLayer(frame.tileUrl,{pane:'wxRain',className:'wx-rain-tiles',tileSize:256,minNativeZoom:5,maxNativeZoom:RAIN_MAX_NATIVE_ZOOM,maxZoom:19,opacity:0,keepBuffer:0,updateWhenIdle:true,updateWhenZooming:false,attribution:'<a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> / NOAA / Open-Meteo'});
         const entry:RainLayer={layer,loaded:false,failed:false};layers.current.set(frame.id,entry);
         layer.on('loading',()=>{entry.failed=false;entry.loaded=false;if(latest.current.frame?.id===frame.id)reportCoverage();});layer.on('tileerror',()=>{entry.failed=true;});
         layer.on('load',()=>{entry.loaded=true;activate(frame,entry);});layer.addTo(map.current);
       }
-      const keep=new Set([...wanted.map(frame=>frame.id),displayed.current]);
+      // Retain the outgoing layer through the crossfade, including distant seeks.
+      const keep=new Set([...wanted.map(frame=>frame.id),displayed.current,outgoing.current]);
       for(const [id,entry] of layers.current)if(!keep.has(id)){entry.layer.remove();layers.current.delete(id);}
     });
     return()=>{disposed=true;};

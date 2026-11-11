@@ -1,5 +1,6 @@
 import {jombangBoundary} from '@/lib/weather/regions';
 import {rainTile} from '@/lib/weather/providers';
+import {RAIN_MAX_NATIVE_ZOOM} from '@/lib/weather/rain-palette';
 export const runtime='nodejs';
 export const maxDuration=30;
 const transparent=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAarVyFEAAAAASUVORK5CYII=','base64');
@@ -7,7 +8,7 @@ const box=jombangBoundary.reduce((b,p)=>({south:Math.min(b.south,p.lat),north:Ma
 export async function GET(_request:Request,{params}:{params:Promise<{id:string;z:string;x:string;y:string}>}){
   const p=await params;if(!/^\d{10}$/.test(p.id)||![p.z,p.x,p.y].every(value=>/^\d{1,4}$/.test(value)))return new Response(null,{status:404});
   const z=Number(p.z),x=Number(p.x),y=Number(p.y),n=2**z;
-  if(z<5||z>8||x>=n||y>=n)return new Response(null,{status:404});
+  if(z<5||z>RAIN_MAX_NATIVE_ZOOM||x>=n||y>=n)return new Response(null,{status:404});
   const west=x/n*360-180,east=(x+1)/n*360-180;
   const lat=(row:number)=>Math.atan(Math.sinh(Math.PI*(1-2*row/n)))*180/Math.PI;
   if(east<box.west||west>box.east||lat(y)<box.south||lat(y+1)>box.north)return new Response(new Uint8Array(transparent),{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=3600'}});

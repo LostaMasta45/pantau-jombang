@@ -1,0 +1,6 @@
+.weather-alerts .wx-alert-clear{display:flex;flex-direction:column;align-items:flex-start;margin:18px 0 22px;padding:18px 16px;border:1px solid var(--border);border-radius:16px;background:var(--background)}
+.wx-alert-clear-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:18px;border:1px solid var(--border);border-radius:15px;background:var(--surface);color:var(--primary)}
+.wx-alert-verified{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--primary);font-size:10px;font-weight:550}.wx-alert-verified>i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.weather-alerts .wx-alert-clear h4{margin:0;font-size:20px;line-height:1.35;letter-spacing:-.035em;font-weight:550;text-wrap:balance}
+.weather-alerts .wx-alert-clear p{margin:12px 0 16px;font-size:12px;line-height:1.8;color:var(--muted-foreground)}
+.wx-alert-checked{padding-top:12px;border-top:1px solid var(--border);width:100%;color:var(--muted-foreground);font-size:10px;font-variant-numeric:tabular-nums}

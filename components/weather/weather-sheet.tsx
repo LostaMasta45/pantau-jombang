@@ -1,16 +1,30 @@
 'use client';
 import {Drawer} from '@base-ui/react/drawer';
-import {ChevronDown} from 'lucide-react';
-import {useRef,type ReactNode} from 'react';
-export const WEATHER_SNAPS=['124px',0.52,0.9];
-export function WeatherSheet({children,header,desktop,open,onOpenChange,snap,onSnapChange,title,description}:{children:ReactNode;header:ReactNode;desktop:boolean;open:boolean;onOpenChange:(open:boolean)=>void;snap:Drawer.Root.SnapPoint|null;onSnapChange:(point:Drawer.Root.SnapPoint|null)=>void;title:string;description:string}){
-  const container=useRef<HTMLDivElement>(null);
-  return <><div ref={container}/><Drawer.Root open={desktop||open} modal={false} disablePointerDismissal swipeDirection="down" snapPoints={desktop?undefined:WEATHER_SNAPS} snapPoint={desktop?null:snap} onSnapPointChange={onSnapChange} onOpenChange={next=>{if(!desktop){onOpenChange(next);if(!next)onSnapChange(WEATHER_SNAPS[0]);}}}>
-    <Drawer.Portal container={container}><Drawer.Viewport className="wx-sheet-viewport"><Drawer.Popup className="wx-sheet" initialFocus={false} finalFocus={false} aria-describedby="wx-sheet-description">
+import {useEffect,useState,type ReactNode} from 'react';
+
+export type WeatherSheetPosition='peek'|'half'|'expanded';
+const SNAPS=['128px',.52,.9];
+const SHORT_SNAPS=['96px',.9];
+
+export function WeatherSheet({children,header,footer,desktop,position,onPositionChange,title,description}:{children:ReactNode;header:ReactNode;footer:ReactNode;desktop:boolean;position:WeatherSheetPosition;onPositionChange:(position:WeatherSheetPosition)=>void;title:string;description:string}){
+  const [container,setContainer]=useState<HTMLDivElement|null>(null);
+  const [short,setShort]=useState(false);
+  useEffect(()=>{
+    const media=window.matchMedia('(max-height:599px)');
+    const update=()=>setShort(media.matches);update();media.addEventListener('change',update);
+    return()=>media.removeEventListener('change',update);
+  },[]);
+  useEffect(()=>{if(!desktop&&short&&position==='half')onPositionChange('expanded');},[desktop,short,position,onPositionChange]);
+  const snaps=short?SHORT_SNAPS:SNAPS;
+  const snap=position==='peek'?snaps[0]:position==='half'&&!short ? .52 : .9;
+  if(desktop)return <section className="wx-sheet" aria-label={title}>{header}<div className="wx-sheet-content">{children}</div></section>;
+  return <div ref={setContainer} className="wx-sheet-mount"><Drawer.Root open modal={false} disablePointerDismissal swipeDirection="down" snapPoints={snaps} snapPoint={snap} snapToSequentialPoints onSnapPointChange={next=>onPositionChange(next===null||next===snaps[0]?'peek':next===.52?'half':'expanded')} onOpenChange={(next,details)=>{if(!next){details.cancel();onPositionChange('peek');}}}>
+    {container&&<Drawer.Portal container={container}><Drawer.Viewport className="wx-sheet-viewport"><Drawer.Popup className="wx-sheet" initialFocus={false} finalFocus={false} aria-describedby="wx-sheet-description">
       <Drawer.Title className="sr-only">{title}</Drawer.Title><Drawer.Description id="wx-sheet-description" className="sr-only">{description}</Drawer.Description>
-      <div className="wx-sheet-grip"><button type="button" aria-label={snap===0.9?'Ringkas panel cuaca':'Perluas panel cuaca'} onClick={()=>onSnapChange(snap===0.9?WEATHER_SNAPS[0]:0.9)}><span/></button><Drawer.Close className="wx-sheet-close" aria-label="Tutup panel cuaca"><ChevronDown size={19}/></Drawer.Close></div>
+      <div className="wx-sheet-grip"><button type="button" aria-label={snap===.9?'Ringkas panel cuaca':'Perluas panel cuaca'} onClick={()=>onPositionChange(position==='peek'?'half':snap===.52?'expanded':'peek')} onKeyDown={event=>{if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();onPositionChange(event.key==='ArrowUp'?'expanded':'peek');}}}><span/></button></div>
       {header}
-      <Drawer.Content className="wx-sheet-content" inert={!desktop&&snap===WEATHER_SNAPS[0]}>{children}</Drawer.Content>
-    </Drawer.Popup></Drawer.Viewport></Drawer.Portal>
-  </Drawer.Root></>;
+      <Drawer.Content className="wx-sheet-content" data-base-ui-swipe-ignore inert={position==='peek'}>{children}</Drawer.Content>
+      <Drawer.Content className="wx-sheet-time" data-base-ui-swipe-ignore>{footer}</Drawer.Content>
+    </Drawer.Popup></Drawer.Viewport></Drawer.Portal>}
+  </Drawer.Root></div>;
 }

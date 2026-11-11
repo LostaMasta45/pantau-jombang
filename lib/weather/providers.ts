@@ -2,6 +2,7 @@ import 'server-only';
 import {inJombang} from './regions';
 import type {Position} from '@/lib/catalog';
 import type {ForecastData,ForecastSlot,RadarData,RainFrame} from './types';
+import {RAIN_COLOR_SCHEME,RAIN_MAX_NATIVE_ZOOM,RAIN_TILE_STYLE} from './rain-palette';
 
 const OPEN_METEO='https://api.open-meteo.com/v1/forecast';
 const LIBRE='https://api.librewxr.net';
@@ -55,7 +56,7 @@ export async function getPointForecast(point:Position):Promise<ForecastData>{
   return {meta:{source:'Open-Meteo',sourceUrl:'https://open-meteo.com/',retrievedAt:new Date().toISOString(),sourceUpdatedAt:currentTime,status:stale?'stale':'available',...(stale?{message:'Waktu estimasi model belum mutakhir. Perhatikan jam data.'}:{})},location:{code:`${latitude},${longitude}`,village:'Sekitar lokasi pilihan',district:'Kabupaten Jombang',position:point},gridPosition:{lat:gridLat,lng:gridLng},current:slot(currentTime,current),slots,intervalMinutes:60,model:'Prakiraan model cuaca · Open-Meteo Best Match'};
 }
 
-export function unavailableRain():RadarData{return {meta:{source:'LibreWXR',sourceUrl:'https://librewxr.net/',retrievedAt:new Date().toISOString(),sourceUpdatedAt:null,status:'unavailable',message:'Peta estimasi hujan belum dapat dimuat. Prakiraan dan CCTV tetap dapat digunakan.'},enabled:false,interpretationEnabled:false,frames:[],cameraIndicators:[],attribution:LIBRE_ATTRIBUTION,maxNativeZoom:8};}
+export function unavailableRain():RadarData{return {meta:{source:'LibreWXR',sourceUrl:'https://librewxr.net/',retrievedAt:new Date().toISOString(),sourceUpdatedAt:null,status:'unavailable',message:'Peta estimasi hujan belum dapat dimuat. Prakiraan dan CCTV tetap dapat digunakan.'},enabled:false,interpretationEnabled:false,frames:[],cameraIndicators:[],attribution:LIBRE_ATTRIBUTION,maxNativeZoom:RAIN_MAX_NATIVE_ZOOM};}
 export async function getRainFrames():Promise<RadarData>{
   const body=await json(LIBRE+'/public/weather-maps.json',60);
   if(body.host!==LIBRE)throw new Error('Unexpected precipitation host');
@@ -65,17 +66,17 @@ export async function getRainFrames():Promise<RadarData>{
     const item=object(value),stamp=number(item.time,now-4*3600,now+2*3600);
     if(stamp===null||!Number.isInteger(stamp)||item.path!==`/v2/radar/${stamp}`)return [];
     if(kind==='past'&&stamp>now+120)return [];
-    return [{id:String(stamp),time:new Date(stamp*1000).toISOString(),kind,tileUrl:`/api/weather/radar/frame/${stamp}/{z}/{x}/{y}`}];
+    return [{id:String(stamp),time:new Date(stamp*1000).toISOString(),kind,tileUrl:`/api/weather/radar/frame/${stamp}/{z}/{x}/{y}?style=${RAIN_TILE_STYLE}`}];
   });
   const frames=[...read(radar.past,'past').slice(-12),...read(radar.nowcast,'forecast').slice(0,6)].sort((a,b)=>a.time.localeCompare(b.time));
   const past=frames.filter(frame=>frame.kind==='past');if(!past.length)throw new Error('No precipitation history');
   const age=Math.max(now-generated,now-Date.parse(past.at(-1)!.time)/1000);
-  return {meta:{source:'LibreWXR',sourceUrl:'https://librewxr.net/',retrievedAt:new Date().toISOString(),sourceUpdatedAt:new Date(generated*1000).toISOString(),status:age>30*60?'unavailable':age>15*60?'stale':'available',...(age>15*60?{message:'Frame estimasi hujan terlambat diperbarui. Perhatikan jam frame.'}:{})},enabled:age<=30*60,interpretationEnabled:false,frames,attribution:LIBRE_ATTRIBUTION,maxNativeZoom:8,cameraIndicators:[]};
+  return {meta:{source:'LibreWXR',sourceUrl:'https://librewxr.net/',retrievedAt:new Date().toISOString(),sourceUpdatedAt:new Date(generated*1000).toISOString(),status:age>30*60?'unavailable':age>15*60?'stale':'available',...(age>15*60?{message:'Frame estimasi hujan terlambat diperbarui. Perhatikan jam frame.'}:{})},enabled:age<=30*60,interpretationEnabled:false,frames,attribution:LIBRE_ATTRIBUTION,maxNativeZoom:RAIN_MAX_NATIVE_ZOOM,cameraIndicators:[]};
 }
 export async function rainTile(frame:string,z:number,x:number,y:number){
   const catalog=await getRainFrames();
   if(!catalog.frames.some(item=>item.id===frame))return null;
-  const body=await providerBytes(`${LIBRE}/v2/radar/${frame}/256/${z}/${x}/${y}/7/0_0.png`,600,512000,'image/png',15000);
+  const body=await providerBytes(`${LIBRE}/v2/radar/${frame}/512/${z}/${x}/${y}/${RAIN_COLOR_SCHEME}/1_0.png`,600,1500000,'image/png',15000);
   if(body.length<8||body.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw new Error('Invalid rain tile');
   return body;
 }
