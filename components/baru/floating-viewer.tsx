@@ -22,7 +22,7 @@ import type {Camera} from '@/lib/catalog';
 const MapView=dynamic(()=>import('./camera-map'),{loading:()=>null});
 const CameraPlayer=dynamic(()=>import('./camera-player').then(module=>module.CameraPlayer),{loading:()=> <CameraLoader name="pilihanmu"/>});
 const CameraWeather=dynamic(()=>import('@/components/weather/camera-weather').then(module=>module.CameraWeather));
-const RadarPanel=dynamic(()=>import('@/components/weather/weather-panels').then(module=>module.RadarPanel));
+const RadarSummaryDialog=dynamic(()=>import('@/components/weather/radar-summary-dialog').then(module=>module.RadarSummaryDialog));
 const CameraDetailPanel=dynamic(()=>import('@/components/camera-detail-panel').then(module=>module.CameraDetailPanel),{loading:()=> <aside className="camera-detail" aria-busy="true"><p role="status">Menyiapkan detail kamera…</p></aside>});
 const CATEGORIES=['Semua','Area Publik','Persimpangan','Perbatasan','Jalan Perkotaan'];
 const FAVORITES_KEY='pantau-jombang:favorites:v1';
@@ -46,14 +46,16 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const [ready,setReady]=useState(false);const [infoOpen,setInfoOpen]=useState(false);const [dataOpen,setDataOpen]=useState(false);
   const [filterOpen,setFilterOpen]=useState(false);
   const [radarOpen,setRadarOpen]=useState(false);
+  const [weatherCameraId,setWeatherCameraId]=useState<number|null>(null);
+  const radarTrigger=useRef<HTMLElement|null>(null);
+  const openRadar=useCallback(()=>{radarTrigger.current=explorer.current?.querySelector<HTMLElement>('.weather-radar-trigger')??(document.activeElement instanceof HTMLElement?document.activeElement:null);setRadarOpen(true);},[]);
   const [sidebarOpen,setSidebarOpen]=useState(true);const [desktop,setDesktop]=useState(false);
   const [mapReady,setMapReady]=useState(false);const [mapCameraIds,setMapCameraIds]=useState<number[]>([]);
-  const [mapEntrySequence,setMapEntrySequence]=useState(0);
-  const {loading:mapLoading,leaving:mapLeaving,dismiss:dismissMapEntry}=useMapEntry(view==='map',mapReady,mapEntrySequence);
+  const {loading:mapLoading,leaving:mapLeaving,dismiss:dismissMapEntry}=useMapEntry(view==='map',mapReady);
   const onMapReady=useCallback(()=>setMapReady(true),[]);
   const onMapViewport=useCallback((ids:number[])=>setMapCameraIds(previous=>previous.length===ids.length&&previous.every((id,index)=>id===ids[index])?previous:ids),[]);
   const panelTrigger=useRef<HTMLButtonElement>(null);
-  const [hasViewedMap,setHasViewedMap]=useState(initialView==='map');const [notice,setNotice]=useState('');const [entrance,setEntrance]=useState(false);
+  const [hasViewedMap,setHasViewedMap]=useState(false);const [notice,setNotice]=useState('');const [entrance,setEntrance]=useState(false);
   const explorer=useRef<HTMLDivElement>(null);const detailHeading=useRef<HTMLHeadingElement>(null);const cameraList=useRef<HTMLDivElement>(null);const returnFocus=useRef<HTMLElement|null>(null);const homeButton=useRef<HTMLButtonElement>(null);
   const lastPointer=useRef(false);
   const selected=cameras.find(camera=>camera.id===selectedId)||null;
@@ -75,6 +77,14 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const focusDetailHeading=useCallback((heading:HTMLHeadingElement|null)=>{detailHeading.current=heading;heading?.focus({preventScroll:true});},[]);
 
   useEffect(()=>{
+    if(view!=='map'||hasViewedMap)return;
+    // Paint the lightweight loader before Leaflet and marker initialization start.
+    let secondFrame=0;
+    const firstFrame=requestAnimationFrame(()=>{secondFrame=requestAnimationFrame(()=>startTransition(()=>setHasViewedMap(true)));});
+    return()=>{cancelAnimationFrame(firstFrame);cancelAnimationFrame(secondFrame);};
+  },[view,hasViewedMap]);
+
+  useEffect(()=>{
     const mobile=window.matchMedia('(max-width:899px)');const viewport=window.visualViewport;
     const update=()=>{
       setDesktop(!mobile.matches);
@@ -94,7 +104,6 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
       setCategory(CATEGORIES.includes(params.get('category')||'')?params.get('category')!:'Semua');
       setView(params.get('view')==='list'?'list':'map');setOnlyFavorites(params.get('favorites')==='1');setQuery((params.get('q')||'').slice(0,120));
       setRadarOpen(params.get('radar')==='1');
-      if(params.get('view')!=='list')setHasViewedMap(true);
     }
     readLocation();
     try{const saved=JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]');if(Array.isArray(saved))setFavorites(saved.filter(id=>Number.isInteger(id)&&cameras.some(camera=>camera.id===id)));}catch{/* Collection remains usable in memory. */}
@@ -116,12 +125,12 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   },[]);
   const select=useCallback((camera:Camera)=>{dismissMapEntry();returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setEntrance(lastPointer.current);setPresentation('compact');setSelectedId(camera.id);},[dismissMapEntry]);
   const toggleFavorite=useCallback((id:number)=>{const exists=favorites.includes(id);setFavorites(items=>items.includes(id)?items.filter(value=>value!==id):[...items,id]);setNotice(exists?'Kamera dihapus dari favorit':'Kamera disimpan ke favorit');},[favorites]);
-  function changeView(next:'map'|'list',favorite=false){if(next==='map'){setHasViewedMap(true);setMapEntrySequence(value=>value+1);}setSelectedId(null);setPresentation('compact');setInfoOpen(false);setView(next);setOnlyFavorites(favorite);}
+  const changeView=useCallback((next:'map'|'list',favorite=false)=>{setSelectedId(null);setPresentation('compact');setInfoOpen(false);setView(next);setOnlyFavorites(favorite);},[]);
   const changeMobileTab=useCallback((tab:MobileTab)=>{
     if(tab==='info')setInfoOpen(true);
     else if(tab==='map')changeView('map');
     else startTransition(()=>changeView('list',tab==='favorites'));
-  },[]);
+  },[changeView]);
   useExplorerMobileNav({active:infoOpen?'info':onlyFavorites?'favorites':view,onChange:changeMobileTab,hidden:!!selected&&presentation==='focus',loading:mapLoading});
   function toggleSidebar(open:boolean){
     setSidebarOpen(open);
@@ -131,7 +140,8 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const empty=<div className="explorer-empty"><span className="empty-symbol">{onlyFavorites&&!favorites.length?<Star size={27}/>:<Search size={27}/>}</span><h3>{onlyFavorites&&!favorites.length?'Kamera pilihanmu, di sini.':'Belum ada kamera yang cocok'}</h3><p>{onlyFavorites&&!favorites.length?'Simpan lokasi dengan tombol bintang agar mudah ditemukan kembali.':'Coba nama lokasi lain atau hapus filter yang sedang digunakan.'}</p><Button variant="outline" onClick={()=>{resetFilters();if(onlyFavorites&&!favorites.length)changeView('map');}}>{onlyFavorites&&!favorites.length?'Jelajahi kamera':'Hapus filter'}<ArrowRight size={15}/></Button></div>;
 
   return <ExplorerTooltip.Provider delayDuration={450} skipDelayDuration={250}>
-    <div ref={explorer} className="explorer-app explorer-desktop-upgrade floating-workspace" data-ready={ready||undefined} data-sidebar={sidebarOpen?'open':'closed'} data-view={view} data-panel={selected?'open':'closed'} data-presentation={presentation} data-keyboard={!lastPointer.current||undefined} onPointerDownCapture={()=>{lastPointer.current=true;}} onKeyDownCapture={()=>{lastPointer.current=false;}}>
+    {mapLoading&&<MapLoading leaving={mapLeaving} onSkip={dismissMapEntry}/>}
+    <div ref={explorer} className="explorer-app explorer-desktop-upgrade floating-workspace" data-map-loading={mapLoading||undefined} aria-busy={mapLoading||undefined} inert={desktop&&mapLoading} data-ready={ready||undefined} data-sidebar={sidebarOpen?'open':'closed'} data-view={view} data-panel={selected?'open':'closed'} data-presentation={presentation} data-keyboard={!lastPointer.current||undefined} onPointerDownCapture={()=>{lastPointer.current=true;}} onKeyDownCapture={()=>{lastPointer.current=false;}}>
       <a href="#camera-list" className="skip-link" onClick={event=>{event.preventDefault();if(window.matchMedia('(max-width:899px)').matches)changeView('list');else setSidebarOpen(true);requestAnimationFrame(()=>cameraList.current?.focus());}}>Langsung ke daftar kamera</a>
       <header className="app-header">
         <Link className="site-brand-link floating-brand" href="/" aria-label="Pantau Jombang, beranda"><BrandLogo size="compact" noTagline/><span className="floating-brand-caption"><span>RUANG JELAJAH</span>Jombang, Jawa Timur</span></Link>
@@ -163,17 +173,17 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
           <div className="sidebar-foot"><span className="floating-location-mark"><MapPin size={17}/></span><span>Jombang, Jawa Timur<small>{mapped} titik peta · {cameras.length} kamera publik</small></span><ArrowUpRight size={15} aria-hidden="true"/></div>
         </aside>
         <section className="explorer-content" aria-label={view==='map'?'Peta kamera Jombang':'Galeri kamera Jombang'}>
-          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}><div className="map-entry-content" inert={mapLoading} aria-hidden={mapLoading||undefined}>{hasViewedMap?<MapView cameras={filtered} health={health} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen} onReady={onMapReady} onViewportChange={onMapViewport} onRadarToggle={()=>setRadarOpen(true)}/>:null}</div>{mapLoading&&<MapLoading key={mapEntrySequence} leaving={mapLeaving} onSkip={dismissMapEntry}/>}</div>
+          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}><div className="map-entry-content" inert={mapLoading} aria-hidden={mapLoading||undefined}>{hasViewedMap?<MapView cameras={filtered} health={health} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen} onReady={onMapReady} onViewportChange={onMapViewport} onRadarToggle={openRadar}/>:null}</div></div>
           {view==='list'&&<div className="gallery-view">
             <div className="gallery-heading"><div><p className="eyebrow">{onlyFavorites?'TERSIMPAN UNTUKMU':'JELAJAHI RUANG PUBLIK'}</p><h2>{onlyFavorites?'Sudut kota pilihanmu.':'Jombang dalam pandangan.'}</h2><p>Pilih kamera untuk menonton. Sampul berlabel arsip atau foto area, bukan live.</p></div><span className="gallery-result-count">{filtered.length}<small>kamera</small></span></div>
             <div className="camera-grid">{filtered.map(camera=><CameraGalleryCard camera={camera} selected={selectedId===camera.id} favorite={favorites.includes(camera.id)} status={health[camera.id]?.status} onSelect={select} onToggleFavorite={toggleFavorite} key={camera.id}/>)}</div>{!filtered.length&&empty}
           </div>}
           {!selected&&view==='map'&&(filtered.length?<div className="map-start-hint"><span><CameraIcon size={19}/></span><div><strong>Sudut mana yang ingin kamu lihat?</strong><p>Pilih titik di peta atau cari kamera di daftar.</p></div></div>:<div className="map-empty-state">{empty}</div>)}
-          {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} heading={
+          {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} weatherOpen={weatherCameraId===selected.id} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} heading={
             <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.id).padStart(2,'0')}</span></p><h2 ref={focusDetailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
           }>
             <CameraPlayer key={selected.id} camera={selected} onHealthChange={reportHealth} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)}/>
-            <CameraWeather key={`weather-${selected.id}`} camera={selected}/>
+            <CameraWeather key={`weather-${selected.id}`} camera={selected} open={weatherCameraId===selected.id} onOpenChange={open=>setWeatherCameraId(open?selected.id:null)}/>
           </CameraDetailPanel>}
         </section>
       </main>
@@ -182,7 +192,7 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
         <Collapsible.Trigger asChild><button type="button" className="footer-bar floating-source-trigger" aria-label="Informasi sumber data"><span><span className="floating-source-dot"/>SUMBER PUBLIK · DISKOMINFO JOMBANG</span><span className="footer-info" aria-hidden="true"><Info size={14}/><ChevronDown size={12}/></span></button></Collapsible.Trigger>
       </Collapsible.Root>
       <div className={`explorer-notice ${notice?'is-visible':''}`} role="status" aria-live="polite">{notice&&<><Check size={15}/>{notice}</>}</div>
-      <Dialog open={radarOpen} onOpenChange={setRadarOpen}><DialogContent className="weather-radar-dialog" closeLabel="Tutup informasi radar"><DialogTitle>Radar hujan Jombang</DialogTitle><DialogDescription>Pantauan radar dan kondisi CCTV dapat berbeda waktu dan lokasi.</DialogDescription>{radarOpen&&<RadarPanel/>}<Link className="weather-inline-button" href="/cuaca?radar=1" prefetch={false}>Buka halaman Cuaca Jombang</Link></DialogContent></Dialog>
+      <RadarSummaryDialog open={radarOpen} onOpenChange={setRadarOpen} desktop={desktop} returnFocus={radarTrigger}/>
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}><DialogContent className="data-dialog explorer-mobile-dialog" closeLabel="Tutup informasi kamera dan peta"><div className="explorer-dialog-header"><span className="dialog-sheet-mark" aria-hidden="true"/><DialogTitle>Tentang kamera dan peta</DialogTitle><DialogDescription>Pantau Jombang adalah penampil independen untuk CCTV publik Jombang.</DialogDescription></div><div className="explorer-dialog-body"><DataNotes total={cameras.length} mapped={mapped}/></div><div className="explorer-dialog-footer"><DialogClose asChild><Button className="dialog-done">Mengerti<Check size={17}/></Button></DialogClose></div></DialogContent></Dialog>
     </div>
   </ExplorerTooltip.Provider>;

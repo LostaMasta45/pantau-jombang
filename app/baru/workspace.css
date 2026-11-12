@@ -254,3 +254,34 @@ html[data-theme='dark'] .floating-workspace {
   .floating-workspace[data-sidebar='closed'].explorer-app.explorer-desktop-upgrade .explorer-sidebar { transition: opacity 120ms ease, visibility 0s 120ms; }
   .floating-workspace .floating-panel-trigger:active { transform: none; }
 }
+/* Camera weather: preserve the player, give the forecast the remaining space. */
+.floating-workspace.explorer-app.explorer-desktop-upgrade .camera-detail[data-weather-open] { display:flex; flex-direction:column; min-height:0; }
+.floating-workspace .camera-detail[data-weather-open] .detail-sheet-body { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
+.floating-workspace .camera-detail[data-weather-open] .camera-player { flex:0 0 auto; min-width:0; }
+.floating-workspace.explorer-app.explorer-desktop-upgrade .camera-detail[data-weather-open] .viewer-stage { flex:none; width:100%; aspect-ratio:16/9; min-height:0; }
+.floating-workspace .camera-detail[data-weather-open] .video-viewport { height:100%; aspect-ratio:16/9; }
+.floating-workspace .camera-detail .live-image { object-fit:contain; }
+.floating-workspace .camera-detail[data-weather-open] .camera-weather { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
+.floating-workspace .camera-detail[data-weather-open] .camera-weather-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-gutter:stable; }
+.floating-workspace .camera-detail[data-weather-scroll='panel'] .detail-sheet-body { overflow-y:auto; overscroll-behavior-y:contain; }
+.floating-workspace .camera-detail[data-weather-scroll='panel'] .camera-weather { flex:none; overflow:visible; }
+.floating-workspace .camera-detail[data-weather-scroll='panel'] .camera-weather-body { flex:none; overflow:visible; }
+.floating-workspace.explorer-desktop-upgrade .camera-detail .detail-heading h2 { font-size:1.25rem; line-height:1.5; letter-spacing:-.02em; }
+@media (min-width:900px) {
+  .floating-workspace.explorer-app.explorer-desktop-upgrade .camera-detail[data-weather-open][data-presentation='compact'] { height:calc(100% - 188px); }
+}
+@media (max-width:899px) {
+  .floating-workspace.explorer-app.explorer-desktop-upgrade { --mobile-dock:var(--mobile-dock-clearance); }
+  .floating-workspace.explorer-app.explorer-desktop-upgrade .camera-detail[data-weather-open][data-presentation='compact'] { top:max(8px, env(safe-area-inset-top)); bottom:calc(var(--mobile-dock) + 30px); height:auto; max-height:none; }
+  .floating-workspace .camera-detail[data-weather-open] .detail-heading { grid-column:auto; grid-row:auto; }
+  .floating-workspace .camera-detail[data-weather-open] .detail-sheet-body { padding:0 12px 12px; }
+  .floating-workspace .map-canvas .leaflet-bottom.leaflet-right { bottom:calc(var(--mobile-dock) + 5px); z-index:25; }
+  .floating-workspace .map-canvas .leaflet-bottom.leaflet-left { bottom:max(calc(var(--mobile-dock) + 30px),var(--map-preview-height,0px)); }
+  html[data-theme] .floating-workspace .map-legend { bottom:calc(var(--mobile-dock) + 32px); }
+  .floating-workspace .camera-detail[data-presentation='compact'] { bottom:calc(var(--mobile-dock) + 30px)!important; }
+}
+/* The attribution stays visible on its own strip, above the dock and below panels. */
+.explorer-app.floating-workspace .map-canvas .leaflet-control-attribution { font-size:12px!important; line-height:1.5; padding:2px 6px; max-width:100%; background:var(--surface)!important; }
+@media (min-width:900px) {
+  .floating-workspace[data-panel='open'] .map-canvas .leaflet-bottom.leaflet-right { bottom:4px; }
+}

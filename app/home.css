@@ -463,3 +463,51 @@ body:has(.home-page) { background: var(--background); }
   .home-page .home-category-links a { gap: 5px; padding-inline: 7px; font-size: 11px; }
   .home-page .home-category-links a > svg:last-child { display: none; }
 }
+/* Homepage reading roles: supporting copy stays readable at narrow widths. */
+.home-page { --home-type-body:1rem; --home-type-meta:.875rem; --home-type-label:.8125rem; }
+.home-page .landmark-copy .hero-proof { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; max-width:440px; list-style:none; padding:20px 0 0; margin:24px 0 0; border-top:1px solid var(--home-line); }
+.home-page .hero-proof li { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.home-page .hero-proof li>svg { flex:none; margin-top:3px; color:var(--home-green); }
+.home-page .hero-proof li>div { display:grid; gap:3px; min-width:0; }
+.home-page .hero-proof strong { color:var(--home-ink); font-size:var(--home-type-body); font-weight:650; line-height:1.5; font-variant-numeric:tabular-nums; }
+.home-page .hero-proof li span { display:block; color:var(--home-muted); font-size:var(--home-type-meta); line-height:1.6; }
+.home-page .landmark-scroll-link { margin-top:20px; gap:12px; font-size:var(--home-type-meta); line-height:1.5; font-weight:600; color:var(--home-green); text-underline-offset:4px; }
+.home-page .landmark-scroll-link>span { width:36px; height:36px; flex:none; }
+.home-page .landmark-scroll-link:hover { text-decoration:underline; }
+.home-page :is(.home-kicker,.manifesto-intro .home-kicker,.strip-signature,.landmark-art-label,.landmark-bottom-line,.manifesto-catalog-heading) { font-size:var(--home-type-label); line-height:1.6; letter-spacing:.06em; }
+.home-page .home-kicker { flex-wrap:wrap; }
+.home-page :is(.strip-message,.home-live-note,.manifesto-catalog-note,.manifesto-stats dt,.home-step-link,.home-text-link) { font-size:var(--home-type-meta); line-height:1.65; }
+.home-page :is(.home-live-note,.manifesto-catalog-note) { max-width:65ch; text-wrap:pretty; }
+.home-page .landmark-caption { flex-wrap:wrap; gap:12px 20px; }
+.home-page .landmark-caption strong { font-size:var(--home-type-body); line-height:1.5; }
+.home-page .landmark-caption small,.home-page .landmark-caption>a { font-size:var(--home-type-meta); line-height:1.5; }
+.home-page .landmark-caption svg { flex:none; }
+.home-page .landmark-model-stage { bottom:108px; }
+.home-page .landmark-model-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px; max-width:520px; margin-inline:auto; padding:12px 4px; text-align:left; }
+.home-page .landmark-model-guidance { min-width:0; }
+.home-page .landmark-model-guidance p { margin:0; font-size:var(--home-type-meta); font-weight:600; line-height:1.5; color:var(--home-ink); }
+.home-page .landmark-model-guidance p>span { display:block; margin-top:4px; font-size:var(--home-type-label); font-weight:400; color:var(--home-muted); line-height:1.6; }
+.home-page .landmark-model-tools button { font:inherit; font-size:var(--home-type-meta); line-height:1.5; padding:10px 14px; min-height:44px; }
+.home-page .landmark-model-tools button:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+.home-page .landmark-model-guidance .landmark-touch-hint { display:none; }
+.home-page .home-category-links a { font-size:var(--home-type-meta); line-height:1.5; min-width:0; }
+.home-page .home-category-links a>span { min-width:0; overflow-wrap:break-word; }
+.home-page .landmark-bottom-line { flex-wrap:wrap; gap:8px 24px; }
+@media (pointer:coarse) {
+  .home-page .landmark-model-guidance .landmark-touch-hint { display:block; }
+  .home-page .landmark-model-guidance .landmark-mouse-hint { display:none; }
+}
+@media (max-width:760px) {
+  .home-page .landmark-copy .hero-proof { gap:16px; margin-top:24px; padding-top:18px; }
+  .home-page .landmark-scroll-link { margin-top:16px; }
+  .home-page .landmark-model-stage { bottom:120px; }
+  .home-page .landmark-model-tools { gap:12px; }
+}
+@media (max-width:359px) {
+  .home-page .hero-proof li { gap:7px; }
+  .home-page .hero-proof strong { font-size:.9375rem; }
+  .home-page .landmark-model-tools { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .home-page .landmark-model-tools button { justify-self:start; }
+  .home-page .landmark-model-stage { bottom:164px; }
+  .home-page .home-category-links { grid-template-columns:minmax(0,1fr); }
+}

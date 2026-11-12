@@ -13,7 +13,8 @@ import {ThemeToggle} from '@/components/theme-toggle';
 import {useExplorerMobileNav,type MobileTab} from '@/components/mobile-nav';
 import {Dialog,DialogContent,DialogDescription,DialogTitle,DialogTrigger} from '@/components/ui/dialog';
 import {Input} from '@/components/ui/input';
-import {AlertPanel,RegionSelector} from './weather-panels';
+import {AlertPanel} from './weather-panels';
+import {LocationRegionSelector} from './location-region-selector';
 import {PointForecast} from './point-forecast';
 import {RainTimeline,RainTimeControls} from './rain-timeline';
 import {RAIN_PALETTE_GRADIENT} from '@/lib/weather/rain-palette';
@@ -171,7 +172,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
           <div className="wx-search-field"><Search size={18}/><Input type="search" aria-label="Cari desa atau kecamatan" placeholder="Cari desa atau kecamatan…" maxLength={120} value={query} onChange={event=>setQuery(event.target.value)}/></div>
           <button type="button" className="wx-center-location" onClick={()=>{selectPoint(JOMBANG_CENTER);setLabel('Pusat Jombang');setLocationOpen(false);openForecast();setResetMap(value=>value+1);}}><Compass size={18}/><span>Pusat Jombang<small>Kembali ke pusat kota</small></span></button>
           {query.trim()?<div className="wx-location-results">{searchedVillages.map(item=><button type="button" key={item.code} onClick={()=>{gps.stop();setApproximateLocation(false);setVillage(item.code);setDistrict(item.district);setPendingVillage(item.code);}}><span className="wx-result-icon"><MapPin size={17}/></span><span><strong>{item.name}</strong><small>Kecamatan {districtByCode.get(item.district)?.name}</small></span>{pendingVillage===item.code&&<Check size={16}/>}</button>)}{!searchedVillages.length&&<p className="weather-muted">Desa belum ditemukan. Coba nama kecamatan atau pilih langsung di peta.</p>}</div>:null}
-          <details className="wx-village-disclosure" open={!query.trim()}><summary>Pilih kecamatan dan desa</summary><RegionSelector district={district} village={village} onDistrict={value=>{setDistrict(value);setVillage('');setPendingVillage('');}} onVillage={value=>{gps.stop();setApproximateLocation(false);setVillage(value);setPendingVillage(value);}}/></details>
+          <details className="wx-village-disclosure" open={!query.trim()}><summary>Pilih kecamatan dan desa</summary><LocationRegionSelector district={district} village={village} onDistrict={value=>{setDistrict(value);setVillage('');setPendingVillage('');}} onVillage={value=>{gps.stop();setApproximateLocation(false);setVillage(value);setPendingVillage(value);}}/></details>
           {pendingVillage&&<WeatherLoading compact label="Mencari lokasi desa"/>}
         </DialogContent>
       </Dialog>

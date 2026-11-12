@@ -34,3 +34,14 @@
   .home-weather-art [data-weather-motion="rain"]{animation:home-sky-soft-rain 6s ease-in-out infinite!important}
   .home-weather-art [data-weather-motion="ripple"]{animation:home-sky-soft-ripple 8s ease-in-out infinite!important}
 }
+/* Supporting information uses the homepage's reading scale. */
+.home-page .home-weather-badge { flex-wrap:wrap; font-size:var(--home-type-label); line-height:1.6; letter-spacing:.04em; }
+.home-page .home-weather-copy>p { font-size:var(--home-type-body); line-height:1.65; }
+.home-page .home-weather-capabilities { flex-wrap:wrap; gap:10px 18px; }
+.home-page .home-weather-capabilities li { font-size:var(--home-type-meta); line-height:1.5; }
+.home-page .home-weather-small-note { font-size:var(--home-type-meta); line-height:1.6; }
+.home-page .home-weather-alert { flex-wrap:wrap; align-items:flex-start; gap:8px 12px; }
+.home-page .home-weather-alert p { flex:1 1 200px; font-size:var(--home-type-meta); line-height:1.65; }
+.home-page .home-weather-alert a { font-size:var(--home-type-meta); line-height:1.5; }
+.home-page .home-weather-location,.home-page .home-weather-visual-label>span { font-size:var(--home-type-label); line-height:1.6; letter-spacing:.05em; }
+.home-page .home-weather-cta { font-size:var(--home-type-body); line-height:1.5; }

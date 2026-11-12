@@ -5,6 +5,7 @@ import './weather-alerts.css';
 import {districts,villages} from '@/lib/weather/regions';
 import type {AlertData,ForecastData,RadarData,WeatherAlert} from '@/lib/weather/types';
 import {useWeather,weatherTime} from './use-weather';
+import {RAIN_LEGEND,RAIN_PALETTE_GRADIENT} from '@/lib/weather/rain-palette';
 
 export function RegionSelector({district,village,onDistrict,onVillage}:{district:string;village:string;onDistrict:(code:string)=>void;onVillage:(code:string)=>void}){
   const id=useId();
@@ -16,6 +17,7 @@ export function ForecastPanel({data,loading,error,onRetry}:{data:ForecastData|nu
   if(loading&&!data)return <p role="status" className="weather-muted">Memuat prakiraan BMKG…</p>;
   if(error||data?.meta.status==='unavailable')return <div role="status" className="weather-message"><p>{data?.meta.message||'Prakiraan BMKG belum dapat dimuat.'}</p><Retry onRetry={onRetry}/></div>;
   if(!data?.location)return <p className="weather-muted">Pilih desa untuk melihat prakiraan tiga hari. Suhu dan kondisi yang ditampilkan berlaku untuk desa pilihanmu.</p>;
+  if(!data.slots.length)return <div className="weather-message" role="status"><p>Belum ada prakiraan untuk {data.location.village}. Coba muat kembali beberapa saat lagi.</p><Retry onRetry={onRetry}/></div>;
   const now=Date.now();
   const current=data.slots.find(slot=>Date.parse(slot.time)<=now&&now<Date.parse(slot.time)+3*3600000);
   const following=data.slots.filter(slot=>Date.parse(slot.time)>now);
@@ -47,5 +49,16 @@ export function AlertPanel({data,loading,error,onRetry,cameraId,onChoose}:{data:
 
 export function RadarPanel({active=true}:{active?:boolean}){
   const {data,error,loading,retry}=useWeather<RadarData>('/api/weather/radar',60000,active);
-  return <section className="weather-radar" aria-label="Peta estimasi hujan"><span className="weather-eyebrow">ESTIMASI HUJAN JOMBANG</span><h3><CloudRain size={22} aria-hidden="true"/>{data?.enabled?'Peta hujan bergerak tersedia':'Peta estimasi hujan'}</h3><p>{loading&&!data?'Menghubungkan ke LibreWXR?':error||data?.meta.status==='unavailable'?'Peta estimasi hujan belum dapat dimuat. Prakiraan dan CCTV tetap tersedia.':`${data?.frames.length||0} frame riwayat dan prakiraan pendek dari LibreWXR. Buka halaman Cuaca untuk memutar dan memilih waktu.`}</p>{(error||data?.meta.status==='unavailable')&&<Retry onRetry={retry}/>}<a className="weather-action" href="/cuaca?radar=1">Buka peta Cuaca Jombang<ExternalLink size={16} aria-hidden="true"/></a><p className="weather-muted">Estimasi satelit/model. Area kosong belum memastikan tidak hujan. Waktu frame dan prakiraan ditampilkan terpisah.</p><a className="weather-source" href="https://librewxr.net/" target="_blank" rel="noopener noreferrer">LibreWXR ? NOAA / Open-Meteo<ExternalLink size={12}/></a></section>;
+  const latest=data?.frames.filter(frame=>frame.kind==='past').sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))[0];
+  const unavailable=!!error||data?.meta.status==='unavailable'||!!data&&!data.enabled;
+  return <section className="weather-radar" aria-label="Ringkasan estimasi hujan">
+    <div className="radar-availability" role="status" aria-live="polite"><strong>{loading&&!data?'Memuat estimasi hujan…':unavailable?'Estimasi hujan belum tersedia':data?.enabled&&data.frames.length?'Estimasi hujan tersedia':'Belum ada frame hujan'}</strong>
+      <p>{latest?`Frame riwayat terbaru: ${weatherTime(latest.time,true)}`:'Waktu frame belum tersedia.'}</p>
+      {data?.meta.status==='stale'&&<p className="weather-message">Data belum diperbarui. Perhatikan waktu frame.</p>}
+      {unavailable&&<><p>Data estimasi belum dapat dimuat. Prakiraan dan CCTV tetap tersedia.</p><Retry onRetry={retry}/></>}
+    </div>
+    <div className="radar-summary-legend"><h3>Intensitas hujan</h3><div className="radar-summary-gradient" style={{background:RAIN_PALETTE_GRADIENT}} aria-hidden="true"/><ul>{RAIN_LEGEND.map(item=><li key={item.label}><i style={{background:item.color}} aria-hidden="true"/><span>{item.label}</span><span>{item.range}</span></li>)}</ul></div>
+    <p>Estimasi satelit/model dapat berbeda dengan kondisi CCTV. Area kosong bukan kepastian tidak hujan. Skala dBZ menunjukkan intensitas relatif, bukan peluang hujan.</p>
+    <details className="radar-summary-sources"><summary>Sumber data</summary><p>Estimasi hujan: LibreWXR dengan data NOAA / Open-Meteo. Prakiraan desa dan peringatan pada halaman cuaca bersumber dari BMKG.</p>{data?.attribution&&<p>{data.attribution}</p>}<a href="https://librewxr.net/" target="_blank" rel="noopener noreferrer">LibreWXR</a> · <a href="https://www.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></details>
+  </section>;
 }

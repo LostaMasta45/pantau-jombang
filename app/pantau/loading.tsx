@@ -1,5 +1,5 @@
-import {MapLoading} from '@/components/map-loading';
+import {ExplorerRouteLoading} from '@/components/explorer-route-loading';
 
 export default function Loading() {
-  return <MapLoading/>;
+  return <ExplorerRouteLoading/>;
 }

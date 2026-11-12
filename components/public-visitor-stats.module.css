@@ -63,3 +63,11 @@
   .definitions p { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .explanation summary > span { transition: none; } }
+/* Readable labels and explanations in the homepage visitor section. */
+.eyebrow { font-size:.8125rem; line-height:1.6; letter-spacing:.06em; }
+.heading p { font-size:1rem; line-height:1.65; }
+.status,.metricTop,.metric>p,.metricFoot,.source p,.explanation summary,.definitions p,.footer { font-size:.875rem; line-height:1.65; }
+.status { flex-shrink:1; text-align:center; }
+.metricTop { flex-wrap:wrap; }
+.metricFoot { flex-wrap:wrap; }
+@media (max-width:359px) { .metrics { grid-template-columns:minmax(0,1fr); } .online { grid-column:auto; } }

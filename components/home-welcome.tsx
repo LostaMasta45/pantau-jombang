@@ -3,6 +3,7 @@
 import {useLayoutEffect, useRef, useState} from 'react';
 import {LazyMotion, domAnimation} from 'motion/react';
 import {HomeLoadingScreen} from '@/components/home-loading-screen';
+import {useClientNavigation} from '@/components/mobile-nav';
 import './home-welcome.css';
 
 const progressStepMs = 60;
@@ -11,12 +12,13 @@ const exitDurationMs = 240;
 
 export function HomeWelcome() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  // Render on every mount, including refreshes in the same tab. No session skip.
-  // Match the server HTML so the loading screen appears before hydration.
-  const [showing, setShowing] = useState(true);
+  const internalNavigation=useClientNavigation();
+  // Keep the introduction on direct visits/refreshes, without interrupting app navigation.
+  const [showing, setShowing] = useState(!internalNavigation);
   const [progress, setProgress] = useState(1);
 
   useLayoutEffect(() => {
+    if(internalNavigation)return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     const previousFocus = document.activeElement;
@@ -78,9 +80,9 @@ export function HomeWelcome() {
         if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({preventScroll: true});
       }
     };
-  }, []);
+  }, [internalNavigation]);
 
-  if (!showing) return null;
+  if (!showing||internalNavigation) return null;
 
   return <dialog open ref={dialogRef} className="home-welcome" tabIndex={-1} aria-modal="true" aria-label="Menyiapkan Pantau Jombang" onCancel={event => event.preventDefault()}>
     <LazyMotion features={domAnimation} strict><HomeLoadingScreen concept="mosaic" fullscreen preview={false} progress={progress} /></LazyMotion>

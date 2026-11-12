@@ -7,8 +7,8 @@ type Presentation='compact'|'focus';
 type Drag={id:number;start:number;distance:number;top:number};
 
 // Presentation changes resize this host; they never reparent or remount its player.
-export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,heading,children}:{
-  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;heading:ReactNode;children:ReactNode;
+export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,heading,children,weatherOpen=false}:{
+  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;heading:ReactNode;children:ReactNode;weatherOpen?:boolean;
 }){
   const panel=useRef<HTMLElement>(null);
   const animation=useRef<{stop:()=>void}|null>(null);
@@ -16,6 +16,24 @@ export function CameraDetailPanel({cameraId,label,presentation,onPresentationCha
   const previousTop=useRef<number|null>(null);
   const dragged=useRef(false);
   const reduced=useReducedMotion();
+
+  useLayoutEffect(()=>{
+    const element=panel.current;if(!element||!weatherOpen)return;
+    let frame=0;
+    const measure=()=>{
+      const player=element.querySelector<HTMLElement>('.camera-player');
+      const heading=element.querySelector<HTMLElement>('.detail-heading');
+      const grip=element.querySelector<HTMLElement>('.detail-sheet-grip');
+      const toggle=element.querySelector<HTMLElement>('.camera-weather-toggle');
+      const fixed=(player?.scrollHeight??0)+(heading?.offsetHeight??0)+(grip?.offsetHeight??0)+(toggle?.offsetHeight??0)+40;
+      element.dataset.weatherScroll=element.clientHeight-fixed<180?'panel':'weather';
+    };
+    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);};
+    const resize=new ResizeObserver(schedule);
+    const observe=()=>{resize.disconnect();resize.observe(element);element.querySelectorAll('.camera-player,.detail-heading,.camera-weather-toggle').forEach(node=>resize.observe(node));schedule();};
+    const mutation=new MutationObserver(observe);mutation.observe(element,{childList:true,subtree:true});observe();
+    return()=>{cancelAnimationFrame(frame);resize.disconnect();mutation.disconnect();delete element.dataset.weatherScroll;};
+  },[weatherOpen,cameraId]);
 
   useLayoutEffect(()=>{
     const element=panel.current;if(!element)return;
@@ -81,7 +99,7 @@ export function CameraDetailPanel({cameraId,label,presentation,onPresentationCha
     }else settle(current.distance);
   };
 
-  return <section ref={panel} className="camera-detail" data-presentation={presentation} aria-label={label}>
+  return <section ref={panel} className="camera-detail" data-presentation={presentation} data-weather-open={weatherOpen||undefined} aria-label={label}>
     <button type="button" className="detail-sheet-grip" aria-label={presentation==='focus'?'Kecilkan panel kamera':'Perbesar panel kamera'} aria-expanded={presentation==='focus'}
       onPointerDown={start} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}
       onKeyDown={()=>{dragged.current=false;}} onClick={()=>{if(dragged.current){dragged.current=false;return;}onPresentationChange(presentation==='focus'?'compact':'focus');}}>

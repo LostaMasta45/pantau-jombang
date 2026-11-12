@@ -11,3 +11,6 @@
 @media(max-height:700px){.weather-entry-overlay{padding-top:70px;padding-bottom:110px}.weather-entry-art{width:min(50vh,280px);margin-block:3px}.weather-entry-card h1{font-size:25px}.weather-entry-progress{margin-top:17px}.weather-entry-footer{display:none}}
 @media(max-width:359px){.weather-entry-brand>span:last-child{font-size:6px;letter-spacing:1px;padding-left:12px}.weather-entry-card h1{font-size:26px}.weather-entry-eyebrow{font-size:7px;letter-spacing:1.5px}}
 @media(prefers-reduced-motion:reduce){.weather-entry-overlay,.weather-entry-track i{transition-duration:0s}}
+@media (max-width:899px) {
+  .weather-entry-overlay { z-index:40; bottom:var(--mobile-dock-clearance); min-height:0; padding-bottom:24px; }
+}

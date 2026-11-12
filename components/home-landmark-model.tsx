@@ -39,8 +39,8 @@ export function HomeLandmarkModel() {
       <div className="landmark-model-canvas" ref={host} />
     </div>
     <figcaption>
-      {status === 'ready' && <div className="landmark-model-tools"><span>Drag untuk memutar · Shift + drag untuk menggeser</span><button type="button" onClick={() => controller.current?.reset()}>Reset sudut</button></div>}
-      <p id="landmark-model-help" className="sr-only" role="status">{status === 'loading' ? 'Menyiapkan model 3D…' : status === 'failed' ? 'Model 3D belum dapat dimuat. Muat ulang halaman untuk mencoba kembali.' : 'Drag kiri atau satu jari untuk memutar. Drag kanan, Shift + drag, atau dua jari untuk menggeser. Tombol panah menggeser; Shift + panah memutar. Home mengembalikan sudut awal. Putaran otomatis berhenti selama interaksi dan berlanjut perlahan setelah dilepas.'}</p>
+      {status === 'ready' && <div className="landmark-model-tools"><div className="landmark-model-guidance"><p className="landmark-mouse-hint">Klik dan geser untuk memutar<span>Tahan Shift saat menggeser untuk memindahkan model.</span></p><p className="landmark-touch-hint">Usap satu jari untuk memutar<span>Gunakan dua jari untuk menggeser model.</span></p></div><button type="button" onClick={() => controller.current?.reset()} aria-label="Kembalikan sudut pandang model ke posisi awal">Atur ulang</button></div>}
+      <p id="landmark-model-help" className="sr-only" role="status">{status === 'loading' ? 'Menyiapkan model 3D…' : status === 'failed' ? 'Model 3D belum dapat dimuat. Muat ulang halaman untuk mencoba kembali.' : 'Klik dan geser dengan mouse atau usap satu jari untuk memutar. Tahan Shift sambil menggeser, geser dengan tombol kanan mouse, atau gunakan dua jari untuk memindahkan model. Tombol panah menggeser; Shift dan panah memutar. Tombol Home mengembalikan sudut awal. Putaran otomatis berhenti selama interaksi dan berlanjut perlahan setelah dilepas.'}</p>
     </figcaption>
   </figure>;
 }
