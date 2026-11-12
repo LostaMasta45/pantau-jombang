@@ -1,15 +1,13 @@
 'use client';
-import {useId} from 'react';
 import {CloudRain,ExternalLink,RefreshCw,ShieldCheck,TriangleAlert,Wind,Droplets} from 'lucide-react';
 import './weather-alerts.css';
-import {districts,villages} from '@/lib/weather/regions';
+import {LocationRegionSelector} from './location-region-selector';
 import type {AlertData,ForecastData,RadarData,WeatherAlert} from '@/lib/weather/types';
 import {useWeather,weatherTime} from './use-weather';
 import {RAIN_LEGEND,RAIN_PALETTE_GRADIENT} from '@/lib/weather/rain-palette';
 
 export function RegionSelector({district,village,onDistrict,onVillage}:{district:string;village:string;onDistrict:(code:string)=>void;onVillage:(code:string)=>void}){
-  const id=useId();
-  return <div className="weather-region-fields"><label htmlFor={`${id}-district`}>Kecamatan<select id={`${id}-district`} value={district} onChange={event=>onDistrict(event.target.value)}>{districts.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label><label htmlFor={`${id}-village`}>Desa / kelurahan<select id={`${id}-village`} value={village} onChange={event=>onVillage(event.target.value)}><option value="">Pilih desa untuk prakiraan</option>{villages.filter(item=>item.district===district).map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label></div>;
+  return <LocationRegionSelector district={district} village={village} onDistrict={onDistrict} onVillage={onVillage}/>;
 }
 
 function Retry({onRetry}:{onRetry:()=>void}){return <button className="weather-inline-button" type="button" onClick={onRetry}><RefreshCw size={14} aria-hidden="true"/>Coba lagi</button>;}
@@ -24,7 +22,7 @@ export function ForecastPanel({data,loading,error,onRetry}:{data:ForecastData|nu
   const shown=current?[current,...following]:following;
   const stale=data.meta.status==='stale'||!shown.length;
   return <div className="weather-forecast">
-    <div className="weather-section-title"><div><span className="weather-eyebrow">PRAKIRAAN DESA</span><h3>{data.location.village}</h3><p className="weather-muted">Kecamatan {data.location.district}</p></div><CloudRain size={28} aria-hidden="true"/></div>
+    <div className="weather-section-title"><div><h3>{data.location.village}</h3><p className="weather-muted">Kecamatan {data.location.district}</p></div><CloudRain size={28} aria-hidden="true"/></div>
     {stale&&<p className="weather-message" role="status">Prakiraan belum diperbarui. Perhatikan tanggal dan waktu berlakunya.</p>}
     {current&&!stale&&<div className="weather-current"><strong>{current.temperature===null?'—':`${current.temperature}°`}<small>C</small></strong><div><b>{current.description}</b><p>{weatherTime(current.time)} – {weatherTime(new Date(Date.parse(current.time)+3*3600000).toISOString())}</p><span><Droplets size={14} aria-hidden="true"/>{current.humidity===null?'—':`${current.humidity}%`}<Wind size={14} aria-hidden="true"/>{current.windSpeed===null?'—':`${current.windSpeed} km/jam`}{current.windDirection?` · ${current.windDirection}`:''}</span></div></div>}
     <p className="weather-muted">Prakiraan per tiga jam, bukan pengamatan langsung. Terbit {weatherTime(data.meta.sourceUpdatedAt,true)}.</p>

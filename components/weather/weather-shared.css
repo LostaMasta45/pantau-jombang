@@ -100,3 +100,129 @@ a.weather-source{text-decoration:underline;text-underline-offset:3px}
 .radar-summary-dialog .radar-summary-content :is(p,li,a) { overflow-wrap:anywhere; }
 .camera-weather .weather-alerts .wx-alert-clear p { font-size:var(--panel-body); line-height:1.6; }
 .radar-summary-actions { flex:none; }
+
+/* Camera weather and map rain summary share a deliberate reading scale. */
+.camera-weather { border-radius:18px; background:var(--surface); }
+.camera-weather-toggle { padding:16px; gap:12px; line-height:1.45; }
+.camera-weather-toggle>svg:first-child { width:40px; height:40px; padding:9px; border-radius:12px; background:var(--accent); }
+.camera-weather-toggle>span { display:grid; gap:4px; min-width:0; }
+.camera-weather-toggle small { color:var(--muted-foreground); font-size:.6875rem; letter-spacing:.1em; font-weight:600; }
+.camera-weather-toggle .camera-weather-chevron { margin-left:auto; color:var(--muted-foreground); }
+.camera-weather[data-open] .camera-weather-chevron { transform:rotate(180deg); }
+.camera-weather-body { padding:0 16px 20px; }
+.camera-weather-context { display:flex; align-items:flex-start; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+.camera-weather-context>svg { flex:none; color:var(--primary); margin-top:3px; }
+.camera-weather-context strong { font-size:.9375rem; font-weight:650; }
+.camera-weather-context p { margin:6px 0 0; color:var(--muted-foreground); font-size:.875rem; line-height:1.65; text-wrap:pretty; }
+.camera-weather .weather-forecast { padding-top:24px; margin-top:24px; border-top:1px solid var(--border); }
+.camera-weather .weather-current { padding:20px 0; gap:16px; margin-block:0; }
+.camera-weather .weather-current>strong { font-size:3.5rem; line-height:1.1; letter-spacing:-.045em; }
+.camera-weather .weather-timeline article { flex-basis:176px; padding:16px; border-radius:16px; gap:10px; }
+.camera-weather .weather-timeline time { font-size:.8125rem; }
+.camera-weather .weather-timeline strong { font-size:1.5rem; line-height:1.25; }
+.camera-weather-body>.weather-inline-button { width:100%; margin-top:24px; justify-content:space-between; text-align:left; }
+.camera-weather .weather-alerts { padding-top:24px; margin-top:24px; border-top:1px solid var(--border); }
+.camera-weather .weather-section-title { flex-wrap:wrap; }
+.camera-weather .weather-pill { font-size:.8125rem; }
+.radar-summary-dialog { width:min(38rem,calc(100vw - 32px)); }
+.radar-summary-header h2 { font-size:1.5rem; line-height:1.3; letter-spacing:-.025em; }
+.radar-summary-header p { font-size:.9375rem; line-height:1.6; }
+.radar-availability { padding:20px; border:1px solid var(--theme-green-border); border-radius:16px; }
+.radar-availability strong { display:block; font-size:1.125rem; line-height:1.45; }
+.radar-summary-legend { margin-block:28px; }
+.radar-summary-legend h3 { font-size:1.125rem; }
+.radar-summary-legend li { padding-block:8px; border-bottom:1px solid var(--border); }
+.radar-summary-gradient { height:10px; margin-block:16px; }
+.radar-summary-sources summary { font-size:.9375rem; font-weight:600; }
+@media(max-width:899px) { .radar-summary-dialog { width:100%; } }
+
+/* Inter Latin variable, Fontsource 5.3.0, OFL-1.1; notice in public/fonts. */
+@font-face {
+  font-family:"Inter Weather";
+  src:url('/fonts/inter-latin-variable.woff2') format('woff2');
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
+.camera-weather,
+.radar-summary-dialog,
+.wx-location-dialog.wx-location-dialog,
+.wx-info-dialog.wx-info-dialog,
+.wx-location-options,
+.wx-more-menu,
+.wx-layer-settings {
+  font-family:"Inter Weather",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-size:1rem;
+  font-weight:400;
+  line-height:1.6;
+  font-kerning:normal;
+  letter-spacing:0;
+}
+:is(.camera-weather,.radar-summary-dialog,.wx-location-dialog,.wx-info-dialog,.wx-more-menu,.wx-layer-settings) :is(button,input,select) { font-family:inherit; }
+.camera-weather { --panel-meta:.875rem; --panel-title:1.25rem; }
+.camera-weather-toggle { font-size:1rem; font-weight:500; padding:20px 16px; }
+.camera-weather-context { padding-top:20px; }
+.camera-weather-context strong { font-size:1rem; font-weight:500; }
+.camera-weather-context p { margin-top:8px; font-size:.875rem; line-height:1.7; }
+.camera-weather :is(.weather-section-title h3,.weather-alert h4) { font-weight:600; letter-spacing:-.015em; }
+.camera-weather :is(.weather-muted,.weather-message,.weather-alert p) { line-height:1.7; }
+.camera-weather .weather-source { margin-top:16px; }
+.camera-weather .weather-timeline article { gap:12px; padding:20px 16px; }
+.camera-weather .weather-timeline time { font-size:.875rem; }
+.camera-weather .weather-current b { font-weight:500; }
+.camera-weather .wx-alert-clear { padding:24px 20px; }
+.camera-weather .wx-alert-clear h4 { font-weight:600; letter-spacing:-.02em; }
+.radar-summary-header { padding:28px 64px 24px 24px; }
+.radar-summary-header h2 { font-size:1.5rem; font-weight:600; line-height:1.35; letter-spacing:-.025em; }
+.radar-summary-header p { font-size:1rem; line-height:1.65; margin-top:12px; }
+.radar-summary-content { padding:24px; }
+.radar-summary-content :is(p,li) { line-height:1.7; }
+.radar-summary-legend h3 { font-size:1.25rem; font-weight:600; letter-spacing:-.015em; }
+.radar-summary-legend li { padding-block:12px; font-size:.875rem; }
+.radar-availability { padding:24px 20px; }
+.radar-availability strong { font-size:1rem; font-weight:600; }
+.radar-summary-sources summary { font-size:1rem; font-weight:500; }
+.wx-location-dialog-header { padding-block:28px 24px; }
+.wx-location-dialog-header p { margin-top:12px; line-height:1.65; }
+.wx-location-dialog .wx-location-dialog-body { padding-block:24px; }
+.wx-location-dialog .wx-location-results strong { font-weight:500; }
+.wx-location-dialog .wx-location-results small { line-height:1.65; }
+.wx-info-dialog :is(h2,h3) { font-weight:600; letter-spacing:-.02em; line-height:1.4; }
+.wx-info-dialog h2 { font-size:1.5rem; padding-right:40px; }
+.wx-info-dialog :is(p,.wx-share-fallback) { font-size:1rem; line-height:1.7; }
+.wx-info-dialog .wx-source-list :is(a,span) { font-size:.875rem; line-height:1.65; }
+.wx-info-dialog .wx-source-list h3 { font-size:1.125rem; }
+.wx-info-dialog .wx-source-list { gap:28px; margin-block:28px; }
+.wx-more-menu>button,.wx-more-menu>div { min-height:48px; font-size:.875rem; padding:12px; }
+.wx-layer-settings strong { font-size:1rem; font-weight:600; }
+.wx-layer-settings :is(label,p) { font-size:.875rem; line-height:1.7; }
+@media(max-width:599px) {
+  .radar-summary-header { padding:28px 60px 20px 20px; }
+  .radar-summary-content { padding:24px 20px; }
+}
+@media(max-height:599px) {
+  .wx-location-dialog-header { padding-block:16px 12px; }
+  .wx-location-dialog .wx-location-dialog-body { padding-block:16px; }
+  .radar-summary-header { padding-block:20px 16px; }
+}
+
+/* Utility surfaces use Inter; no body or homepage font override. */
+.floating-workspace,
+.wx-app,
+.explorer-mobile-dialog,
+.explorer-select-content,
+.explorer-menu-content,
+.explorer-tooltip,
+.camera-filter-sheet,
+.city-angle-dialog {
+  font-family:"Inter Weather",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-kerning:normal;
+}
+:is(.floating-workspace,.wx-app,.explorer-mobile-dialog,.explorer-select-content,.explorer-menu-content,.camera-filter-sheet,.city-angle-dialog) :is(button,input,select,textarea),
+.floating-workspace .leaflet-container,
+.wx-app .leaflet-container {
+  font-family:inherit;
+}
+body:has(.floating-workspace,.wx-app) .mobile-dock {
+  font-family:"Inter Weather",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}

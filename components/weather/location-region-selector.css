@@ -1,0 +1,23 @@
+/* Shared, portaled location controls for the map and weather workspace. */
+.wx-location-region-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; margin-top:24px; min-width:0; }
+.wx-location-field { display:grid; gap:8px; min-width:0; }
+.wx-location-field>label { font-size:.875rem; line-height:1.5; font-weight:500; color:var(--foreground); }
+.wx-location-select { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-width:0; min-height:48px; padding:12px 14px; background:var(--surface); color:var(--foreground); border:1px solid var(--border); border-radius:12px; font:inherit; font-size:1rem; line-height:1.5; text-align:left; cursor:pointer; }
+.wx-location-select>span:first-child { min-width:0; white-space:normal; overflow-wrap:break-word; }
+.wx-location-select>span:last-child { flex:none; display:flex; color:var(--primary); }
+.wx-location-select[data-placeholder] { color:var(--muted-foreground); }
+.wx-location-select[data-state=open] { border-color:var(--ring); }
+.wx-location-select:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+.wx-location-region-hint { margin:0; font-size:.875rem; line-height:1.6; color:var(--muted-foreground); }
+.wx-location-options { z-index:2200; display:flex; flex-direction:column; width:var(--radix-select-trigger-width); min-width:0; max-width:calc(100vw - 24px); max-height:min(24rem,var(--radix-select-content-available-height)); overflow:hidden; border:1px solid var(--border); border-radius:14px; background:var(--surface); color:var(--foreground); box-shadow:0 12px 32px #0002; font-family:"Inter Weather",ui-sans-serif,system-ui,sans-serif; }
+.wx-location-option-viewport { flex:1; min-height:0; padding:6px;  overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:6px; }
+.wx-location-option { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:11px 12px; border-radius:8px; font-size:1rem; line-height:1.5; cursor:pointer; outline:none; user-select:none; }
+.wx-location-option>span:first-child { min-width:0; white-space:normal; overflow-wrap:break-word; }
+.wx-location-option>span:last-child:not(:first-child) { flex:none; color:var(--primary); }
+.wx-location-option[data-highlighted] { background:var(--accent); color:var(--primary); }
+.wx-location-option[data-state=checked] { font-weight:600; }
+.wx-location-option-scroll { display:flex; flex:none; justify-content:center; align-items:center; min-height:28px; background:var(--surface); color:var(--primary); }
+.wx-location-region-fields { margin-block:24px; }
+.wx-location-select { background:var(--background); border-radius:14px; }
+.wx-location-option-viewport { scrollbar-width:thin; }
+.wx-location-options :focus-visible { outline:2px solid var(--ring); outline-offset:-2px; }

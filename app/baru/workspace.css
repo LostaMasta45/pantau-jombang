@@ -1,6 +1,6 @@
 /* The alternate workspace is scoped so navigation back to /pantau keeps its layout. */
 .floating-workspace {
-  font-family: var(--font-explorer-mobile), sans-serif;
+  font-family: "Inter Weather",ui-sans-serif,system-ui, sans-serif;
   --floating-shadow: 0 12px 40px #102c1d12, 0 2px 8px #102c1d08;
 }
 html[data-theme='dark'] .floating-workspace {
