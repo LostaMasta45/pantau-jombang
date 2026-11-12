@@ -159,3 +159,46 @@ Component research was limited to relevant card patterns, not all 32 sources:
 Changed files: `app/page.tsx`, `app/home.css`, `app/theme.css`, and `components/home-manifesto-card.tsx`. Removed obsolete manifesto theme rules so the replacement uses shared surface/green tokens in both themes.
 
 Focused Chrome DevTools DOM measurements for the reported mobile crowding: 320 px and 390 px mobile layouts had no elements outside the viewport and zero logo elements in the section. At 320 px the heading preceded the copy and the story preceded the statistics. At 1440 px the story and statistics occupied two non-overlapping columns, with no section overflow. A temporary dark-theme DOM check confirmed distinct dark card/panel surfaces and green text, then restored the original light theme. No screenshots or visual inspection, production build, lint, typecheck or test suite were run. No push or deployment was performed.
+
+## Perapian penempatan hero homepage
+
+- Permintaan pengguna: petunjuk klik/geser, identitas Ringin Contong, jumlah kamera/tanpa akun, dan Buka kamera belum rapi pada desktop/mobile.
+- HomeLandmarkModel kini memiliki artboard dan figcaption dalam alur dokumen. Ornamen server diteruskan sebagai children ke artboard; petunjuk/reset berada setelah area model, tanpa absolute bottom atau kompensasi108/120/164px. Tidak mengubah engine/interaksi 3D maupun font homepage.
+- Caption memakai grid identitas + aksi pada desktop; pada layar480px ke bawah tombol48px memenuhi baris tersendiri. Petunjuk/reset dua kolom, menjadi satu kolom di bawah360px. Hero-proof memakai dua kolom sejajar, gap16/24px dan teks boleh membungkus. Area footer petunjuk dicadangkan agar posisi identitas tidak meloncat besar saat model siap.
+- Pemeriksaan khusus keluhan via Chrome DevTools MCP, DOM/geometri saja tanpa screenshot/snapshot/CUA:390x844 model ready, artboardbottom942, toolsy944-bottom1052, captiony1054; tombolw343,h48 pada baris setelah identitas. Kedua info layanan y454,w164 dan tidak ada overflow halaman.320x667 artboardbottom1026, toolsy1036-bottom1180, captiony1190; reset44px, CTAw282,h48, info layanan sejajary531 dan tanpa overflow internal/halaman. Desktop viewport aktual1920x1200: artboardbottom798, petunjuky798,h109, caption setelah petunjuk; identitas dan CTA sejajar y919/920, CTA48px; info layanan sejajary767, tanpa overflow. Model ready dan alat bantu memakai position relative.
+- git diff --check bersih (peringatan normalLF/CRLF). Tanpa build/lint/typecheck/full suite. Perubahan lokal saja; belum push/deploy. File: components/home-landmark.tsx, components/home-landmark-model.tsx, app/home.css.
+
+## Revisi komposisi desktop dan tautan mobile
+
+- Pengguna masih menilai desktop belum rapi dan tautan Kenali sudut kotamu mengganggu pada mobile. Tautan disembunyikan lewat CSS pada lebar760px ke bawah; tujuan Pilihan kamera tetap tersedia melalui navigasi homepage.
+- Hero memakai dua kolom seimbang dengan lebar maksimum1440px, gap32-72px. Teks, CTA utama, dan dua fakta layanan terkumpul pada kolom kiri. Kolom kanan menjadi satu panel berbingkai: header Ringin Contong/lokasi + Buka kamera; model dibatasi tinggi320-430px; petunjuk/reset pada footer berseparator. Label IKON KOTA dihapus agar tidak mengulang identitas. Petunjuk kedua dipadatkan. Font/palet dan engine3D dipertahankan.
+- Pada761-1100px header panel menyusun identitas dan CTA dua baris; mobile satu kolom hero, tombol kamera memenuhi lebar panel, petunjuk/reset menjadi satu kolom di bawah360px. Ornamen model dibatasi overflow:clip di artboard agar orbit berputar tidak keluar panel.
+- Referensi komponen hanya inspirasi struktur, bukan kode/library disalin: Mantine Hero with image on right https://ui.mantine.dev/category/hero/ ; Tailark split hero source https://raw.githubusercontent.com/tailark/blocks/8139698115c1341bfd2e3e286c04bb4d8146f472/registry/bases/base/dusk/blocks/hero-section/seven/hero-section.tsx ; Float UI hero image/video https://floatui.com/demo . Dokumentasi/source dibaca, bukan pengamatan visual demo. Pilih pola split Mantine/Tailark karena mempertahankan konteks dan CTA dekat teks; Float hero video tidak dipakai karena hero sudah memakai model interaktif. URL halaman kategori Tailark lama404, source resmi masih terbaca. Tanpa dependensi baru atau penyalinan asset/demo.
+- Chrome DevTools DOM/geometri terkait keluhan: desktop aktual1440x900 panel600x622, header550x90, artboard550x430, footer toolsy583 setelah artboardbottom576, CTA header48px; tanpa overflow halaman. Mobile320x667: tautan tersembunyi, header248x154, model248x300, tools248x136 dan urutan vertikal jelas. Sebelum clip orbit keluar artboard; sesudah clip, pada viewport aktual427x952 panel tidak overflow, header334x154, model334x363, tools334x80; tanpa overflow halaman. Pembacaan sesaat ketika emulasi/reload terjadi dapat menangkap CSS lama/belum terpasang; satu reload memulihkan stylesheet, data sesudahnya dipakai. Ukuran tablet1024 yang diminta emulator tidak bertahan sehingga tidak diklaim diverifikasi.
+- Tanpa screenshot/penilaian visual menyeluruh/build/lint/typecheck/full suite. git diff --check bersih. Perubahan lokal saja, belum push/deploy. File: app/home.css, components/home-landmark.tsx, components/home-landmark-model.tsx.
+
+## Komposisi hero tanpa shape panel
+
+- Pengguna meminta menghilangkan shape sambil merapikan tulisan. Bingkai, radius, latar panel Ringin Contong serta garis pemisah header/footer dihapus; konten berada langsung pada latar homepage. Tombol tetap berbentuk kontrol untuk kejelasan interaksi.
+- Padding panel dilepas agar identitas, model, petunjuk dan reset memakai sumbu kiri/kanan yang sama. Gap header16/24px, leading lokasi1.6 dan tracking judul identitas diperhalus. Grid responsif serta penyembunyian Kenali sudut kotamu di mobile dipertahankan. Font homepage tidak diganti.
+- Perubahan CSS lokal saja; tidak menjalankan browser/screenshot/build/lint/typecheck/tes rutin karena tidak ada error baru. Belum push/deploy.
+
+## Identitas model dan penghapusan CTA duplikat
+
+- Tombol Buka kamera di area Ringin Contong dihapus sesuai permintaan karena hero sudah memiliki dua aksi utama. Import Link/Camera/ArrowUpRight yang tidak terpakai dibersihkan.
+- Identitas Ringin Contong dan Jombang, Jawa Timur dipindah dari header atas menjadi caption terpusat tepat di bawah model, diikuti petunjuk/reset. Caption masuk ke figcaption model sebagai prop ReactNode; susunan semantik dan alur dokumen dipertahankan. Petunjuk dibatasi520px dan sejajar pada sumbu model; tanpa shape panel, font tetap.
+- Pemeriksaan source saja; tidak menjalankan browser/screenshot/build/lint/typecheck/tes rutin karena tidak ada error baru. Perubahan masih lokal, belum push/deploy.
+
+## Hero minimal: kurangi teks setelah screenshot pengguna
+
+- Screenshot pengguna memperlihatkan teks padat pada hero desktop. Dua fakta layanan dengan ikon/subjudul diganti satu catatan14px: jumlah kamera publik dan Tanpa akun. Deskripsi utama dipadatkan. Tautan Kenali sudut kotamu dihapus seluruhnya bersama dua slogan dekoratif bawah hero.
+- Footer model kini satu baris: Ringin Contong14px dan ikon bantuan/reset44px. Lokasi Jombang, Jawa Timur serta petunjuk inline/teks tombol reset dihapus dari tampilan awal. Instruksi tetap tersedia lewat details bantuan, fokus keyboard, Escape menutup dan kembali ke summary; reset tetap memiliki aria-label/title. Popover bantuan dipusatkan terhadap footer dengan lebar terbatas agar muat pada HP.
+- Tanpa mengganti font homepage, menambah paket, atau mengubah engine3D. Saat pemeriksaan ditemukan error Camera is not defined karena import ikon masih dipakai pada bagian homepage lain; import dikembalikan dan HTTP200 terkonfirmasi.
+- Chrome DevTools pembacaan terarah: desktop1440x900 catatan layanan22.4px tinggi (satu baris), footer64px, tanpa overflow horizontal; bantuan280px berada dalam viewport, Escape menutup dan mengembalikan fokus. Mobile320x667 catatan22.4px dan footer64px, dua CTA utama tetap tersedia, tanpa overflow halaman; popup bantuan muat dalam layar. Tanpa screenshot baru/build/lint/typecheck/full suite. git diff --check bersih. Perubahan tetap lokal, belum push/deploy.
+- File: app/page.tsx, app/home.css, components/home-landmark.tsx, components/home-landmark-model.tsx.
+
+## Putaran otomatis halus dan publikasi homepage
+
+- Pengguna menyetujui hero minimal, meminta putaran Ringin Contong pelan/smooth tanpa kehilangan fungsi, kemudian push/deploy.
+- Skill threejs-animation dan animate dibaca. Scene sudah mempunyai putaran otomatis180detik; kini120detik per putaran agar lebih terlihat sambil tetap pelan. Kecepatan berbasis delta frame dengan ramp eksponensial0.8detik, jeda interaksi1800ms. Preferensi reduced-motion tetap memakai putaran600detik seperti sebelumnya. Drag/rotate/pan, keyboard, tombol bantuan/reset, jeda offscreen/tab tersembunyi dan cleanup dipertahankan; tidak membuat render loop atau dependensi baru.
+- Tidak menjalankan browser/tes/build/lint/typecheck lokal tambahan karena tidak ada error baru; fungsi dipertahankan melalui perubahan terarah pada perhitungan kecepatan dan konstanta jeda. Build rilis dijalankan Vercel setelah push. Hasil deployment dilaporkan setelah status tersedia.

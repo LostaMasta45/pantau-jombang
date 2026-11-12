@@ -17,6 +17,11 @@ type Callbacks = {
   onError: () => void;
 };
 
+const ROTATION_PERIOD_SECONDS = 120;
+const REDUCED_ROTATION_PERIOD_SECONDS = 600;
+const ROTATION_RAMP_SECONDS = 0.8;
+const INTERACTION_PAUSE_MS = 1800;
+
 let modelBytes: Promise<ArrayBuffer> | undefined;
 function loadModelBytes() {
   // Share the preload across React remounts without aborting another scene's
@@ -95,8 +100,9 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
     const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
     lastTime = time;
     const paused = interacting || time < resumeAt;
-    const targetSpeed = paused ? 0 : Math.PI * 2 / (motion.matches ? 600 : 180);
-    rotationSpeed += (targetSpeed - rotationSpeed) * (1 - Math.exp(-2 * delta));
+    const period = motion.matches ? REDUCED_ROTATION_PERIOD_SECONDS : ROTATION_PERIOD_SECONDS;
+    const targetSpeed = paused ? 0 : Math.PI * 2 / period;
+    rotationSpeed += (targetSpeed - rotationSpeed) * (1 - Math.exp(-delta / ROTATION_RAMP_SECONDS));
     if (model) model.rotation.y = (model.rotation.y + rotationSpeed * delta) % (Math.PI * 2);
     controls.update(delta);
     renderer.render(scene, camera);
@@ -140,7 +146,7 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
 
   function onInteractionEnd() {
     interacting = false;
-    resumeAt = performance.now() + 1800;
+    resumeAt = performance.now() + INTERACTION_PAUSE_MS;
   }
 
   function reset() {
@@ -154,7 +160,7 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
     resize();
     controls.enableDamping = true;
     rotationSpeed = 0;
-    resumeAt = performance.now() + 1800;
+    resumeAt = performance.now() + INTERACTION_PAUSE_MS;
     renderer.render(scene, camera);
   }
 
@@ -165,7 +171,7 @@ export function createLandmarkScene(host: HTMLDivElement, callbacks: Callbacks):
     }
     if (event.key.startsWith('Arrow')) {
       rotationSpeed = 0;
-      resumeAt = performance.now() + 1800;
+      resumeAt = performance.now() + INTERACTION_PAUSE_MS;
       wake();
     }
   }
