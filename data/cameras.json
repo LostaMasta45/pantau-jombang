@@ -531,7 +531,12 @@
         "lng": 112.233742
       }
     ],
-    "snapshot": null
+    "snapshot": {
+      "url": "/snapshots/120.webp",
+      "capturedAt": "2026-11-04T03:37:30.157Z",
+      "width": 480,
+      "height": 360
+    }
   },
   {
     "id": 121,
@@ -577,7 +582,12 @@
         "lng": 112.233619
       }
     ],
-    "snapshot": null
+    "snapshot": {
+      "url": "/snapshots/122.webp",
+      "capturedAt": "2026-11-04T03:37:44.990Z",
+      "width": 480,
+      "height": 360
+    }
   },
   {
     "id": 123,
@@ -600,7 +610,12 @@
         "lng": 112.233399
       }
     ],
-    "snapshot": null
+    "snapshot": {
+      "url": "/snapshots/123.webp",
+      "capturedAt": "2026-11-04T03:37:44.375Z",
+      "width": 480,
+      "height": 360
+    }
   },
   {
     "id": 124,

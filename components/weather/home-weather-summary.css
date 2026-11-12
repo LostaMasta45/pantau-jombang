@@ -25,14 +25,17 @@
 @keyframes home-sky-cloud{0%,100%{transform:translate(-10px,0)}50%{transform:translate(10px,-5px)}}
 @keyframes home-sky-rain{0%{transform:translate(0,0);opacity:0}20%,80%{opacity:.85}100%{transform:translate(-9px,34px);opacity:0}}
 @keyframes home-sky-ripple{0%{transform:scale(.35);opacity:0}35%{opacity:.4}100%{transform:scale(1.5);opacity:0}}
-@keyframes home-sky-soft-drift{0%,100%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}}
-@keyframes home-sky-soft-rain{0%,100%{transform:translate(-1px,12px);opacity:.3}50%{transform:translate(-3px,16px);opacity:.5}}
-@keyframes home-sky-soft-ripple{0%,100%{transform:scale(.8);opacity:.15}50%{transform:scale(.95);opacity:.25}}
+@keyframes home-sky-soft-drift{0%,100%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}}
+@keyframes home-sky-soft-cloud{0%,100%{transform:translate(-8px,0)}50%{transform:translate(8px,-3px)}}
+@keyframes home-sky-soft-rain{0%{transform:translate(0,4px);opacity:0}20%,75%{opacity:.55}100%{transform:translate(-4px,24px);opacity:0}}
+@keyframes home-sky-soft-ripple{0%{transform:scale(.55);opacity:0}35%{opacity:.3}100%{transform:scale(1.25);opacity:0}}
 @media(prefers-reduced-motion:reduce){
-  .home-weather-art [data-weather-motion="sun"]{animation:home-sky-soft-drift 12s ease-in-out infinite!important}
-  .home-weather-art [data-weather-motion="cloud"]{animation:home-sky-soft-drift 10s ease-in-out infinite reverse!important}
-  .home-weather-art [data-weather-motion="rain"]{animation:home-sky-soft-rain 6s ease-in-out infinite!important}
-  .home-weather-art [data-weather-motion="ripple"]{animation:home-sky-soft-ripple 8s ease-in-out infinite!important}
+  .home-weather-art [data-weather-motion="sun"]{animation:home-sky-soft-drift 9s ease-in-out infinite!important}
+  .home-weather-art [data-weather-motion="sun-rays"]{animation:home-sky-rays 72s linear infinite!important}
+  .home-weather-art [data-weather-motion="cloud"]{animation:home-sky-soft-cloud 8s ease-in-out infinite!important}
+  .home-weather-art [data-weather-motion="rain"]{animation:home-sky-soft-rain 3.6s linear infinite!important;animation-delay:-.4s!important}
+  .home-weather-art [data-weather-motion="rain"]:nth-child(2){animation-delay:-2s!important}
+  .home-weather-art [data-weather-motion="ripple"]{animation:home-sky-soft-ripple 4.8s cubic-bezier(.23,1,.32,1) infinite!important}
 }
 /* Supporting information uses the homepage's reading scale. */
 .home-page .home-weather-badge { flex-wrap:wrap; font-size:var(--home-type-label); line-height:1.6; letter-spacing:.04em; }

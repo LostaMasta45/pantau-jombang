@@ -168,11 +168,10 @@ html[data-theme] .home-page {
 html[data-theme=dark] .home-page { --home-on-red: #3B171B; --home-red-hover: #FFC7C3; }
 html[data-theme] .home-page .home-primary { color: var(--primary-foreground) !important; background: var(--primary); }
 html[data-theme] .home-page .home-location-search { border-color: var(--input); }
-html[data-theme] .home-page :is(.home-header .brand-icon, .manifesto-label .brand-icon) { color: var(--primary-foreground); background: var(--primary); }
+html[data-theme] .home-page .home-header .brand-icon { color: var(--primary-foreground); background: var(--primary); }
 html[data-theme] .home-page :is(.home-discover, .home-camera-card, .home-category-links a, .landmark-note, .landmark-caption > a) { background: var(--surface); border-color: var(--border); }
-html[data-theme] .home-page :is(.home-camera-card:first-child, .home-manifesto) { background: var(--theme-green-surface); border-color: var(--theme-green-border); }
-html[data-theme] .home-page :is(.home-manifesto > div > p, .home-facts > span) { color: var(--muted-foreground); }
-html[data-theme] .home-page :is(.home-facts, .home-camera-card:first-child .home-camera-action) { border-color: var(--theme-green-border); }
+html[data-theme] .home-page .home-camera-card:first-child { background: var(--theme-green-surface); border-color: var(--theme-green-border); }
+html[data-theme] .home-page .home-camera-card:first-child .home-camera-action { border-color: var(--theme-green-border); }
 html[data-theme] .home-page .home-source { background: var(--theme-muted-surface); border-color: var(--border); }
 html[data-theme] .home-page .home-steps article { background: var(--surface); border-color: var(--border); }
 html[data-theme] .home-page :is(.home-steps article > div > svg, .landmark-note-icon) { background: var(--theme-green-surface); color: var(--theme-green-ink); }
@@ -195,7 +194,6 @@ html[data-theme] .home-page .dock-map .dock-icon { background: var(--primary) !i
 html[data-theme] .home-page .dock-item[aria-current=page]:after { background: var(--theme-secondary); }
 html[data-theme=dark] .home-page .home-last-call { background: #0D1C17; border-top: 1px solid var(--border); }
 html[data-theme=dark] .home-page .last-call-mark { color: #17372B; }
-html[data-theme=dark] .home-page .manifesto-word { color: #294237; }
 html[data-theme=dark] .home-page .landmark-backdrop-word { color: #17372B; }
 html[data-theme=dark] .home-page .landmark-halo { background: radial-gradient(ellipse, #17372B 0%, #17372B7D 43%, #07120F00 71%); }
 html[data-theme=dark] .home-page .landmark-footprint { background: radial-gradient(ellipse, #06251F80, transparent 68%); }

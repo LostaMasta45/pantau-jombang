@@ -33,12 +33,12 @@
 .onDark .white { visibility: visible; }
 
 @media (max-width: 899px) {
-  .compact { width: 84px; }
+  .compact { width: 76px; }
 }
 
 @media (max-width: 760px) {
-  .header { width: 116px; }
-  .noTagline.header { width: 112px; }
+  .header { width: 96px; }
+  .noTagline.header { width: 92px; }
   .noTagline.feature { width: 160px; }
   .sidebar { width: 132px; }
   .auth { width: 180px; }

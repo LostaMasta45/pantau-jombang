@@ -1,4 +1,5 @@
 export default {
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   devIndicators: false,
   images:{qualities:[60,75]},

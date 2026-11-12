@@ -1,6 +1,17 @@
 ﻿# Cuaca Jombang — checkpoint implementasi lokal
 
-Diperbarui 5 November 2026. Catatan ini mengikuti source lokal saat ini.
+Diperbarui 11 November 2026. Catatan ini mengikuti source lokal saat ini.
+
+## Thumbnail setara, legenda dan pemutaran hujan — 11 November 2026
+
+- Homepage: kolom thumbnail berubah dari 1.25fr/1fr/1fr menjadi tiga kolom sama lebar. Foto tidak menyusut sebagai flex item. Pemeriksaan hasil build pada desktop 1920px mengukur ketiga kartu sekitar 453.33 × 495px dan foto 437.33 × 328px (selisih subpixel pembagian grid).
+- `lib/weather/rain-palette.ts` menyatukan palet Viper HD (ID 10), versi URL cache, dan zoom native 12. Proxy meminta PNG 512px dengan smoothing sumber `1_0`, menggantikan 256px, zoom 8 dan `0_0`. Tile dan legenda memakai palet yang sama; parameter rendering diberi versi query agar cache lama tidak tercampur. Tidak menambah detail meteorologi di luar resolusi sumber.
+- Legenda gradasi berada di panel waktu, bukan overlay tambahan. Biru/hijau ringan, kuning/jingga sedang, merah/ungu lebih kuat; detail lima kelas dan skala dBZ bisa dibuka. Ini panduan intensitas relatif, bukan peluang atau pengukuran mm/jam di titik kamera. `interpretationEnabled` tetap false untuk interpretasi titik.
+- Slider bergerak kontinu sambil memilih frame sumber terdekat, dengan debounce 100ms, commit saat dilepas, satu frame per panah keyboard, label waktu WIB/selisih menit, penanda frame terkini, pemilih riwayat/prakiraan dan kecepatan 0.5×/1×/2×. Pemutaran tetap menunggu frame siap dan mempertahankan interval asli sumber. Lapisan sebelumnya dipertahankan saat seek agar fade 360ms (100ms pada reduced motion) tidak berkedip. Preload dibatasi pada frame sekitar pilihan.
+- Panduan sumber: [format tile dan smoothing LibreWXR](https://github.com/JoshuaKimsey/LibreWXR/blob/main/docs/web-integration-guide.md), [tabel warna resminya](https://github.com/JoshuaKimsey/LibreWXR/blob/main/src/librewxr/colors/color_table.csv), serta [referensi UX/skala radar WOFI Juanda](https://stamet-juanda.bmkg.go.id/radar/index.html). Data peta tetap LibreWXR, bukan feed radar BMKG. Panduan React, Responsive, Animate dan Animation Performance yang sudah dibaca dipakai kembali; panduan Route Handlers Next.js terpasang dibaca.
+- Build final `.local/next-weather-upgrade-v2` exit 0, termasuk TypeScript. Hasil build berjalan di http://127.0.0.1:3013/ dengan PID 30616. Log `.local/weather-upgrade-build-v2.log` dan `.local/weather-upgrade-server-v2.log`; perubahan konfigurasi otomatis build dipulihkan dengan mempertahankan konfigurasi lokal sebelumnya.
+- Pemeriksaan Chrome DevTools terarah: lebar kartu desktop setara; mobile 390 × 844 tidak overflow, legenda di dalam panel, dan area 156px di antara kontrol atas/panel tetap terlihat. Tile proxy 512px termuat. Slider mempertahankan nilai fraksional 5.35 saat drag lalu memilih frame 5; panah memilih satu frame; lima arti warna tersedia; pemutaran 2× maju dari frame 0 ke 1. Label WIB ganda yang ditemukan saat pemeriksaan diperbaiki, build diulang, lalu label dan pemutaran diverifikasi. Emulasi dipulihkan. Ini pemeriksaan DOM/style dan interaksi sintetis, bukan screenshot atau benchmark ponsel fisik.
+- Sumber sempat gagal pada permintaan awal, lalu endpoint 200/available dan tombol Coba lagi memulihkan tampilan; tidak menyamarkan kegagalan sumber sebagai kondisi kering. Tidak menjalankan full suite, push atau deploy publik.
 
 ## Hasil dan keputusan
 

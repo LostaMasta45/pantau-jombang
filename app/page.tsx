@@ -9,6 +9,7 @@ import {HomeLandmark} from '@/components/home-landmark';
 import {HomeCameraPicks} from '@/components/home-camera-picks';
 import {HomeWelcome} from '@/components/home-welcome';
 import {HomeFooter} from '@/components/home-footer';
+import {HomeManifestoCard} from '@/components/home-manifesto-card';
 import {BrandLogo} from '@/components/brand-logo';
 import {PublicVisitorStats} from '@/components/public-visitor-stats';
 import {HomeWeatherSummary} from '@/components/weather/home-weather-summary';
@@ -42,7 +43,32 @@ export default function HomePage(){
       </section>
       <HomeWeatherSummary/>
       <section className="home-picks home-section" id="pilihan" aria-labelledby="picks-title"><div className="section-heading"><div><p className="home-kicker">01 / SUDUT PILIHAN</p><h2 id="picks-title">Satu kota.<br/><span className="type-red">Banyak cerita.</span></h2></div><div><p>Lihat kotamu bergerak, sekarang.<br/>Tayangan live langsung dari kamera publik.</p><Link className="home-text-link" href="/pantau?view=list" prefetch={false}>Jelajahi semua kamera<ArrowUpRight size={17} aria-hidden="true"/></Link></div></div><HomeCameraPicks candidates={picks}/><p className="home-live-note">Pilih kamera untuk membuka tayangan. CCTV bersumber dari Diskominfo Jombang; ketersediaan mengikuti sumber.</p></section>
-      <section className="home-manifesto home-section" id="tentang"><div className="manifesto-label"><BrandLogo noTagline/><p className="home-kicker">KOTA KITA.<br/>DALAM SATU PANDANGAN.</p><span className="manifesto-word" aria-hidden="true">Jbg<span>.</span></span></div><div><h2><span className="type-green">Ijo Abang.</span><br/><span className="type-red">Dekat di hati.</span></h2><p>Kami percaya, melihat kotamu seharusnya sesederhana membuka peta. Pantau Jombang menyatukan kamera publik dalam satu pengalaman yang ringan, mudah dijelajahi, dan nyaman di genggaman.</p><p>Untuk kamu yang bersiap berangkat, ingin melihat suasana jalan, atau sekadar merasa lebih dekat dengan Jombang.</p><div className="home-facts"><span><strong>{cameras.length}</strong>Kamera dalam katalog</span><span><strong>{categories.length-1}</strong>Kategori lokasi</span><span><strong>1</strong>Kota yang kita kenal</span></div></div></section>
+      <section className="home-manifesto home-section" id="tentang" aria-labelledby="manifesto-title">
+        <HomeManifestoCard>
+          <div className="manifesto-story">
+            <div className="manifesto-intro" data-manifesto-reveal>
+              <p className="home-kicker">KOTA KITA. DALAM SATU PANDANGAN.</p>
+              <h2 id="manifesto-title"><span className="type-green">Ijo Abang.</span><br/><span className="type-red">Dekat di hati.</span></h2>
+            </div>
+            <div className="manifesto-copy" data-manifesto-reveal>
+              <p>Kami percaya, melihat kotamu seharusnya sesederhana membuka peta. Pantau Jombang menyatukan kamera publik dalam satu pengalaman yang ringan, mudah dijelajahi, dan nyaman di genggaman.</p>
+              <p>Untuk kamu yang bersiap berangkat, ingin melihat suasana jalan, atau sekadar merasa lebih dekat dengan Jombang.</p>
+              <Link className="manifesto-explore" href="/pantau" prefetch={false}>Lihat sudut kotamu<ArrowUpRight size={19} aria-hidden="true"/></Link>
+            </div>
+          </div>
+          <div className="manifesto-catalog" data-manifesto-reveal>
+            <div className="manifesto-catalog-heading"><span>JOMBANG, TERHUBUNG.</span><Camera size={20} strokeWidth={1.5} aria-hidden="true"/></div>
+            <dl className="manifesto-stats">
+              <div className="manifesto-stat-main"><dt>Kamera dalam katalog</dt><dd>{cameras.length}<span aria-hidden="true">.</span></dd></div>
+              <div className="manifesto-stat-pair">
+                <div><dt>Kategori lokasi</dt><dd>{categories.length-1}</dd></div>
+                <div><dt>Kota yang kita kenal</dt><dd>1</dd></div>
+              </div>
+            </dl>
+            <p className="manifesto-catalog-note"><MapPin size={14} aria-hidden="true"/>Banyak sudut. Satu rasa dekat.</p>
+          </div>
+        </HomeManifestoCard>
+      </section>
       <section className="home-how home-section"><div className="section-heading"><div><p className="home-kicker">02 / DIBUAT UNTUK MEMUDAHKAN</p><h2>Buka. Pilih.<br/><span className="type-red">Langsung pantau.</span></h2></div><p>Tanpa instal aplikasi.<br/>Buka, pilih, dan lihat.</p></div><div className="home-steps">{[{icon:Map,href:'/pantau',action:'Buka peta',title:'Temukan lokasinya.',text:'Geser peta atau cari nama jalan. Kamera tanpa titik peta tetap bisa kamu temukan di daftar.'},{icon:Expand,href:'/pantau?view=list',action:'Pilih kamera',title:'Lihat lebih leluasa.',text:'Buka kamera pilihanmu, perluas layar, dan perbesar gambar untuk melihat detail dari sumber.'},{icon:Star,href:'/pantau?view=list&favorites=1',action:'Buka favorit',title:'Simpan sudut favorit.',text:'Tandai lokasi yang sering kamu lihat. Pilihanmu tersimpan di browser, siap dibuka lagi.'}].map(({icon:Icon,title,text,href,action},i)=><article key={title}><div><Icon size={24} aria-hidden="true"/><span>0{i+1}</span></div><h3>{title}</h3><p>{text}</p><Link className="home-step-link" href={href} prefetch={false}>{action}<ArrowUpRight size={15} aria-hidden="true"/></Link></article>)}</div></section>
       <section className="home-source home-section"><ShieldCheck size={27}/><div><h2>Sumbernya jelas.<br/><span className="type-red">Informasinya jujur.</span></h2><p>Pantau Jombang adalah penampil independen. Tayangan berasal dari CCTV publik Dinas Kominfo Kabupaten Jombang. Ketersediaan dan kualitas gambar mengikuti sumber. Status live ditampilkan setelah gambar dari sumber diterima.</p><a href="https://cctv.jombangkab.go.id/v2/" target="_blank" rel="noreferrer" className="home-text-link">Kunjungi sumber resmi<ArrowUpRight size={16}/></a></div></section>
       <section className="home-last-call"><p className="home-kicker">KOTAMU MASIH DI SINI.</p><h2>Jombang,<br/><span className="type-red">selalu dekat.</span></h2><Button asChild className="home-primary"><Link href="/pantau" prefetch={false}>Buka peta kamera<ArrowUpRight size={21}/></Link></Button><span className="last-call-mark" aria-hidden="true">✳</span></section>
