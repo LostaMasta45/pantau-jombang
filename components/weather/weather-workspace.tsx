@@ -15,6 +15,7 @@ import {Dialog,DialogContent,DialogDescription,DialogTitle,DialogTrigger} from '
 import {Input} from '@/components/ui/input';
 import {AlertPanel} from './weather-panels';
 import {LocationRegionSelector} from './location-region-selector';
+import {LocationDialog} from './location-dialog';
 import {PointForecast} from './point-forecast';
 import {RainTimeline,RainTimeControls} from './rain-timeline';
 import {RAIN_PALETTE_GRADIENT} from '@/lib/weather/rain-palette';
@@ -52,7 +53,6 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
   const gpsInRegion=!!gps.fix&&inJombang(gps.fix);
   const [notice,setNotice]=useState(''),[shareFallback,setShareFallback]=useState(''),[selectedTime,setSelectedTime]=useState<string|null>(null);
   const [rainCoverage,setRainCoverage]=useState<RainMapCoverage>({frameId:'',state:'loading'});
-  const searchDialog=useRef<HTMLDivElement>(null);
   const autoplayInitialized=useRef(false),restoredFrame=useRef('');
   const forecast=useWeather<ForecastData>(ready?`/api/weather/forecast?lat=${point.lat.toFixed(3)}&lng=${point.lng.toFixed(3)}`:null,900000,ready);
   const alerts=useWeather<AlertData>('/api/weather/alerts',60000,ready);
@@ -94,13 +94,6 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
     setReady(true);window.addEventListener('popstate',read);
     return()=>{media.removeEventListener('change',resize);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('popstate',read);};
   },[cameras,gps.stop]);
-  useEffect(()=>{
-    if(!locationOpen||!window.visualViewport)return;
-    const viewport=window.visualViewport;
-    const update=()=>{searchDialog.current?.style.setProperty('--wx-visual-height',`${viewport.height}px`);searchDialog.current?.style.setProperty('--wx-visual-top',`${viewport.offsetTop}px`);};
-    const raf=requestAnimationFrame(update);viewport.addEventListener('resize',update);viewport.addEventListener('scroll',update);
-    return()=>{cancelAnimationFrame(raf);viewport.removeEventListener('resize',update);viewport.removeEventListener('scroll',update);};
-  },[locationOpen]);
   const sharedFrame=playing?'':frame?.id||'';
   useEffect(()=>{
     if(!ready)return;const url=new URL(location.href);url.search='';url.searchParams.set('lat',point.lat.toFixed(5));url.searchParams.set('lng',point.lng.toFixed(5));
@@ -167,14 +160,14 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
     <a className="skip-link" href="#wx-weather-panel" onClick={()=>{setCollapsed(false);setSheetPosition('expanded');requestAnimationFrame(()=>document.getElementById('wx-tab-forecast')?.focus());}}>Langsung ke informasi cuaca</a>
     <header className="wx-header"><Link href="/" className="wx-brand" aria-label="Pantau Jombang, beranda"><BrandLogo size="compact" noTagline/></Link><nav className="wx-header-nav" aria-label="Navigasi utama"><Link href="/pantau" prefetch={false}><Map size={16}/>Peta</Link><Link href="/pantau?view=list" prefetch={false}><CameraIcon size={16}/>Kamera</Link><Link href="/cuaca" aria-current="page"><CloudRain size={16}/>Cuaca</Link></nav><div className="wx-header-search">      <Dialog open={locationOpen} onOpenChange={setLocationOpen}>
         <DialogTrigger asChild><button type="button" className="wx-location-search" aria-label="Cari lokasi cuaca"><span className="wx-location-symbol"><MapPin size={20}/></span><span><small>CUACA DI SEKITAR</small><strong>{label}</strong></span><Search size={18}/></button></DialogTrigger>
-        <DialogContent ref={searchDialog} className="wx-location-dialog" closeLabel="Tutup pencarian lokasi">
+        <LocationDialog>
           <header className="wx-location-dialog-header"><DialogTitle>Pilih lokasi cuaca</DialogTitle><DialogDescription>Cari lokasi atau pilih kecamatan dan desa.</DialogDescription></header><div className="wx-location-dialog-body">
           <div className="wx-search-field"><Search size={18}/><Input type="search" aria-label="Cari desa atau kecamatan" placeholder="Cari desa atau kecamatan…" maxLength={120} value={query} onChange={event=>setQuery(event.target.value)}/></div>
           <button type="button" className="wx-center-location" onClick={()=>{selectPoint(JOMBANG_CENTER);setLabel('Pusat Jombang');setLocationOpen(false);openForecast();setResetMap(value=>value+1);}}><Compass size={18}/><span>Pusat Jombang<small>Kembali ke pusat kota</small></span></button>
           {query.trim()?<div className="wx-location-results">{searchedVillages.map(item=><button type="button" key={item.code} onClick={()=>{gps.stop();setApproximateLocation(false);setVillage(item.code);setDistrict(item.district);setPendingVillage(item.code);}}><span className="wx-result-icon"><MapPin size={17}/></span><span><strong>{item.name}</strong><small>Kecamatan {districtByCode.get(item.district)?.name}</small></span>{pendingVillage===item.code&&<Check size={16}/>}</button>)}{!searchedVillages.length&&<p className="weather-muted">Desa belum ditemukan. Coba nama kecamatan atau pilih langsung di peta.</p>}</div>:null}
           <details className="wx-village-disclosure" open={!query.trim()}><summary>Pilih kecamatan dan desa</summary><LocationRegionSelector district={district} village={village} onDistrict={value=>{setDistrict(value);setVillage('');setPendingVillage('');}} onVillage={value=>{gps.stop();setApproximateLocation(false);setVillage(value);setPendingVillage(value);}}/></details>
           {pendingVillage&&<WeatherLoading compact label="Mencari lokasi desa"/>}</div><footer className="wx-location-dialog-footer"><MapPin size={16} aria-hidden="true"/><span>Kamu juga bisa memilih titik di peta.</span></footer>
-        </DialogContent>
+        </LocationDialog>
       </Dialog>
 </div><button type="button" className="wx-gps-toggle" role="switch" aria-checked={gps.enabled} aria-label="Lokasiku" title={gps.enabled?'Matikan lokasi saat ini':'Gunakan lokasiku saat ini'} onClick={toggleCurrentLocation}><Crosshair size={20} aria-hidden="true"/><span>Lokasiku</span></button><Popover.Root><Popover.Trigger asChild><button type="button" className="wx-more-button" aria-label="Menu tambahan cuaca"><MoreHorizontal size={22}/></button></Popover.Trigger><Popover.Portal><Popover.Content className="wx-more-menu" align="end" sideOffset={8} aria-label="Menu tambahan cuaca"><button type="button" role="switch" aria-checked={gps.enabled} onClick={toggleCurrentLocation}><Crosshair size={18}/>{gps.enabled?'Matikan Lokasiku':'Aktifkan Lokasiku'}</button><button type="button" onClick={()=>void share()}><Share2 size={18}/>Bagikan lokasi</button><div><span>Tema tampilan</span><ThemeToggle/></div><button type="button" onClick={()=>setInfoOpen(true)}><Info size={18}/>Informasi sumber</button></Popover.Content></Popover.Portal></Popover.Root></header>
     <main className="wx-workspace" aria-label="Cuaca dan peta Jombang">
