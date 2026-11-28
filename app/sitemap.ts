@@ -1,0 +1,2 @@
+import type {MetadataRoute} from 'next';
+export default function sitemap():MetadataRoute.Sitemap{return [{url:'https://pantaujombang.web.id/',changeFrequency:'daily',priority:1},{url:'https://pantaujombang.web.id/pantau',changeFrequency:'daily',priority:.9},{url:'https://pantaujombang.web.id/cuaca',changeFrequency:'hourly',priority:.7},{url:'https://pantaujombang.web.id/privasi',changeFrequency:'monthly',priority:.2}];}
