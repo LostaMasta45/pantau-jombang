@@ -1,7 +1,17 @@
+import type {Metadata} from 'next';
 import Link from 'next/link';
 import {BrandLogo} from '@/components/brand-logo';
 import {RevokeLocationButton} from '@/components/visitor-analytics';
-export const metadata = {title: 'Privasi & lokasi · Pantau Jombang'};
+const title = 'Privasi & lokasi · Pantau Jombang';
+const description = 'Pelajari statistik kunjungan, izin lokasi, dan cara mencabut persetujuan lokasi di Pantau Jombang.';
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: {canonical: '/privasi'},
+  openGraph: {title, description, url: '/privasi', type: 'website', locale: 'id_ID'},
+};
+
 export default function PrivacyPage() {
   return <main className="privacy-page"><Link href="/" className="site-brand-link" aria-label="Pantau Jombang, kembali ke beranda"><BrandLogo/></Link><h1>Privasi & lokasi.</h1>
     <p>Pantau Jombang memakai statistik kunjungan untuk mengetahui penggunaan situs dan gangguan pemutaran CCTV. Kamu tidak perlu membuat akun untuk menjelajah.</p>

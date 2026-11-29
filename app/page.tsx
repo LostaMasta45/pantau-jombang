@@ -15,7 +15,7 @@ import {PublicVisitorStats} from '@/components/public-visitor-stats';
 import {HomeWeatherSummary} from '@/components/weather/home-weather-summary';
 import {cameras,categories} from '@/lib/catalog';
 import './home.css';
-export const metadata:Metadata={title:'Pantau Jombang — Dekat dengan kotamu.',description:'Sebelum berangkat, lihat dulu. Jelajahi CCTV publik Jombang lewat peta, buka kamera pilihanmu, dan simpan sudut kota favorit.',alternates:{canonical:'/'},openGraph:{title:'Pantau Jombang — Dekat dengan kotamu.',description:'Satu tempat untuk melihat jalan, persimpangan, dan ruang publik Jombang.',url:'/',images:[{url:'/artwork/ringin-contong.png',alt:'Ilustrasi Menara Ringin Contong, Jombang',width:1086,height:1448}]}};
+export const metadata:Metadata={title:'Pantau Jombang | Peta CCTV Publik Jombang',description:'Sebelum berangkat, lihat dulu. Jelajahi CCTV publik Jombang lewat peta, buka kamera pilihanmu, dan simpan sudut kota favorit.',alternates:{canonical:'/'},openGraph:{title:'Pantau Jombang — Dekat dengan kotamu.',description:'Satu tempat untuk melihat jalan, persimpangan, dan ruang publik Jombang.',url:'/',images:[{url:'/artwork/ringin-contong.png',alt:'Ilustrasi Menara Ringin Contong, Jombang',width:1086,height:1448}]}};
 const categoryIcons:Record<string,typeof MapPin>={'Perbatasan':Route,'Persimpangan':GitFork,'Jalan Perkotaan':Building2,'Area Publik':MapPin};
 const picks=[134,122,151,123,135,114,145,96,140,141].flatMap(id=>{const camera=cameras.find(item=>item.id===id);return camera?[camera]:[];});
 export default function HomePage(){
