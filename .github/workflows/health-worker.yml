@@ -11,11 +11,11 @@ concurrency:
 
 jobs:
   worker:
-    name: Inspect and configure camera health worker
+    name: Configure and verify Docker camera health worker
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - name: Inspect VPS runtime and worker environment over SSH
+      - name: Configure shared-volume Docker worker over SSH
         shell: bash
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -37,47 +37,136 @@ jobs:
             -o UserKnownHostsFile="$ssh_dir/known_hosts" -o GlobalKnownHostsFile=/dev/null \
             -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
             "$VPS_USER@$VPS_HOST" "bash -se" <<'REMOTE'
-          set -uo pipefail
-          echo "=== USER & TOOLS ==="
-          id
-          echo "PATH=$PATH"
-          echo "node=$(command -v node || echo MISSING)"
-          echo "npm=$(command -v npm || echo MISSING)"
-          echo "docker=$(command -v docker || echo MISSING)"
-          if sudo -n true 2>/dev/null; then echo "sudo=PASSWORDLESS"; else echo "sudo=NO"; fi
-
-          echo "=== REPO DIR ==="
+          set -euo pipefail
           cd /opt/apps/pantau-jombang-src
-          git branch --show-current
-          git status --short
-          git log -n 5 --oneline
-          ls -la
 
-          echo "=== DOCKERFILE ==="
-          if [ -f Dockerfile ]; then
-            sed -E 's/([A-Z0-9_]*(SECRET|KEY|TOKEN|PASSWORD|PASS)[A-Z0-9_]*)=.*/\1=<REDACTED>/gi' Dockerfile
-          else
-            echo "NO Dockerfile"
+          if [ "$(git branch --show-current)" != "main" ]; then
+            echo "Expected branch main on VPS." >&2
+            exit 1
+          fi
+          git diff --quiet
+          git diff --cached --quiet
+
+          if ! sudo -n true 2>/dev/null; then
+            echo "VPS deployment user does not have passwordless sudo." >&2
+            exit 1
           fi
 
-          echo "=== DEPLOY.SH ==="
-          if [ -f deploy.sh ]; then
-            sed -E 's/([A-Z0-9_]*(SECRET|KEY|TOKEN|PASSWORD|PASS)[A-Z0-9_]*)=.*/\1=<REDACTED>/gi' deploy.sh
-          else
-            echo "NO deploy.sh"
-          fi
+          cat <<'DOCKERFILE' > Dockerfile
+          FROM node:22-bookworm-slim AS build
+          WORKDIR /app
+          COPY package*.json ./
+          RUN npm ci
+          COPY . .
+          ENV NEXT_TELEMETRY_DISABLED=1
+          RUN npm run build
 
-          echo "=== DOCKER CONTAINERS ==="
-          docker ps -a --filter "name=pantau" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}' || true
+          FROM node:22-bookworm-slim AS runtime
+          WORKDIR /app
+          ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+          COPY --from=build /app/package*.json ./
+          COPY --from=build /app/node_modules ./node_modules
+          COPY --from=build /app/.next ./.next
+          COPY --from=build /app/public ./public
+          COPY --from=build /app/next.config.mjs ./next.config.mjs
+          COPY --from=build /app/tsconfig.json ./tsconfig.json
+          COPY --from=build /app/data ./data
+          COPY --from=build /app/lib ./lib
+          COPY --from=build /app/scripts ./scripts
+          EXPOSE 3012
+          CMD ["node", "node_modules/next/dist/bin/next", "start", "--hostname", "0.0.0.0", "--port", "3012"]
+          DOCKERFILE
+          chmod 600 Dockerfile
 
-          echo "=== CONTAINER INSPECT (SAFE FIELDS) ==="
-          for c in $(docker ps -aq --filter "name=pantau" || true); do
-            docker inspect "$c" --format 'Name={{.Name}} User={{.Config.User}} WorkDir={{.Config.WorkingDir}} Restart={{.HostConfig.RestartPolicy.Name}} Mounts={{json .Mounts}} Binds={{json .HostConfig.Binds}} EnvFile={{.HostConfig.NetworkMode}}' || true
+          cat <<'DEPLOYSH' > deploy.sh
+          #!/usr/bin/env bash
+          # Redeploy pantau-jombang dari GitHub ke VPS.
+          # Pakai: bash /opt/apps/pantau-jombang-src/deploy.sh
+          set -euo pipefail
+
+          SRC=/opt/apps/pantau-jombang-src
+          ENVFILE=/opt/apps/pantau.env
+          HEALTH_HOST_DIR=/opt/apps/pantau-jombang-data/camera-health
+          HEALTH_CONTAINER_DIR=/app/.local/camera-health
+          PORT=3013
+          IMAGE=pantau-jombang:latest
+          NAME=pantau-jombang
+          WORKER_NAME=pantau-jombang-health-worker
+
+          cd "$SRC"
+
+          echo "==> Menarik kode terbaru"
+          git pull --ff-only || echo "!! pull dilewati (ada perubahan lokal di VPS)"
+
+          echo "==> Menyiapkan direktori monitoring bersama"
+          sudo mkdir -p "$HEALTH_HOST_DIR"
+          sudo chmod 755 /opt/apps/pantau-jombang-data "$HEALTH_HOST_DIR"
+
+          echo "==> Build image"
+          sudo docker build -t "$IMAGE" .
+
+          echo "==> Restart container web"
+          sudo docker rm -f "$NAME" >/dev/null 2>&1 || true
+          sudo docker run -d --name "$NAME" --restart unless-stopped \
+            --memory=1g --cpus=1.5 \
+            --env-file "$ENVFILE" \
+            -e "CAMERA_HEALTH_DIR=${HEALTH_CONTAINER_DIR}" \
+            -v "${HEALTH_HOST_DIR}:${HEALTH_CONTAINER_DIR}" \
+            -p "127.0.0.1:${PORT}:3012" "$IMAGE" >/dev/null
+
+          echo "==> Restart container worker monitoring kamera"
+          sudo docker stop -t 15 "$WORKER_NAME" >/dev/null 2>&1 || true
+          sudo docker rm -f "$WORKER_NAME" >/dev/null 2>&1 || true
+          sudo docker run -d --init --name "$WORKER_NAME" --restart unless-stopped \
+            --memory=384m --cpus=0.5 \
+            --env-file "$ENVFILE" \
+            -e "CAMERA_HEALTH_DIR=${HEALTH_CONTAINER_DIR}" \
+            -v "${HEALTH_HOST_DIR}:${HEALTH_CONTAINER_DIR}" \
+            "$IMAGE" \
+            sh -c 'rm -rf "$CAMERA_HEALTH_DIR/worker.lock" && exec node node_modules/tsx/dist/cli.mjs scripts/camera-health-worker.ts' >/dev/null
+
+          echo "==> Menunggu container web siap"
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/"; then
+              echo "==> OK: http://127.0.0.1:${PORT}/ (publik: https://pantaujombang.web.id)"
+              echo "==> Status worker:"
+              sudo docker ps --filter "name=^/${WORKER_NAME}$" --format 'table {{.Names}}\t{{.Status}}'
+              exit 0
+            fi
+            sleep 2
           done
 
-          echo "=== ENV FILES PRESENT (NAMES ONLY) ==="
-          ls -la /opt/apps/pantau-jombang-src/.env* /opt/apps/pantau-jombang* 2>/dev/null || true
+          echo "==> GAGAL: container web tidak merespons" >&2
+          sudo docker logs --tail 50 "$NAME" >&2
+          exit 1
+          DEPLOYSH
+          chmod 711 deploy.sh
 
-          echo "=== EXISTING SYSTEMD UNITS ==="
-          ls -la /etc/systemd/system/*pantau* 2>/dev/null || echo "NONE"
+          if ! git diff --quiet -- Dockerfile deploy.sh; then
+            git add Dockerfile deploy.sh
+            git -c user.name='GitHub Actions' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Run camera health worker in Docker with shared storage'
+          fi
+
+          bash /opt/apps/pantau-jombang-src/deploy.sh
+
+          echo "==> Verifying worker container and shared snapshot"
+          sleep 12
+          web_running=$(sudo docker inspect -f '{{.State.Running}}' pantau-jombang)
+          worker_running=$(sudo docker inspect -f '{{.State.Running}}' pantau-jombang-health-worker)
+          echo "web_running=$web_running worker_running=$worker_running"
+          sudo docker ps --filter "name=pantau-jombang" --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+          echo "==> Worker logs:"
+          sudo docker logs --tail 30 pantau-jombang-health-worker
+          echo "==> Shared health files:"
+          ls -la /opt/apps/pantau-jombang-data/camera-health
+          echo "==> Local API check:"
+          api_json=$(curl -fsS http://127.0.0.1:3013/api/camera-health)
+          echo "$api_json" | head -c 500
+          echo ""
+          test "$web_running" = "true"
+          test "$worker_running" = "true"
+          echo "$api_json" | grep -q '"workerState":"running"'
+          echo "==> VERIFIED: Production camera health worker is running and connected to web API."
           REMOTE

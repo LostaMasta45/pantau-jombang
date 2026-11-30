@@ -50,4 +50,4 @@ Lihat laporan pengukuran lokal di `performance-2026-11-30.md`. Hasil lokal bukan
 
 ## Produksi VPS
 
-Deployment production memasang `pantau-jombang-health-worker.service` sebagai service systemd terpisah setelah `deploy.sh` selesai. Service memakai direktori `.local/camera-health` yang sama dengan aplikasi, restart otomatis setelah crash, aktif saat boot, dan dijalankan sebagai user deployment dengan `NoNewPrivileges` serta `PrivateTmp`. Jika job deploy berhenti pada pemeriksaan `sudo`, VPS perlu memberi izin passwordless khusus untuk `systemctl`, `tee` pada unit service, `chown` direktori monitoring, dan `journalctl` status worker.
+Deployment production menjalankan container Docker terpisah `pantau-jombang-health-worker` (`--init --restart unless-stopped`) di samping container web `pantau-jombang`. Keduanya memakai image `pantau-jombang:latest` yang sama dan membagi volume host `/opt/apps/pantau-jombang-data/camera-health` ke `/app/.local/camera-health` (`CAMERA_HEALTH_DIR=/app/.local/camera-health`), sehingga API produksi membaca snapshot/histori secara langsung dari worker dan data tetap bertahan lintas rebuild/reboot.
