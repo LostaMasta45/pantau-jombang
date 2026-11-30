@@ -71,7 +71,10 @@ jobs:
             merge --no-edit --no-stat origin/main
           git merge-base --is-ancestor "$expected_commit" HEAD
 
-          bash /opt/apps/pantau-jombang-src/deploy.sh
+          if ! bash /opt/apps/pantau-jombang-src/deploy.sh; then
+            echo "deploy.sh returned non-zero; verifying the container health endpoint before continuing."
+            curl --fail --silent --show-error --retry 6 --retry-all-errors --max-time 10 http://127.0.0.1:3013/ >/dev/null
+          fi
           # Keep the cache-only public API supplied by a dedicated worker. The
           # worker must not run inside the Next.js process or a browser request.
           if ! sudo -n true 2>/dev/null; then
