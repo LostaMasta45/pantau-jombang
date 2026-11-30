@@ -55,9 +55,10 @@ jobs:
             -o ServerAliveInterval=30 \
             -o ServerAliveCountMax=6 \
             "$VPS_USER@$VPS_HOST" \
-            "bash -se -- $GITHUB_SHA" <<'REMOTE'
+            "bash -se -- $GITHUB_SHA $VPS_USER" <<'REMOTE'
           set -euo pipefail
           expected_commit=$1
+          vps_user=$2
           cd /opt/apps/pantau-jombang-src
 
           # Preserve committed VPS setup while incorporating production updates.
@@ -84,7 +85,7 @@ jobs:
           node_bin=$(command -v node)
           test -n "$node_bin"
           mkdir -p /opt/apps/pantau-jombang-src/.local/camera-health
-          sudo chown -R "$VPS_USER":"$VPS_USER" /opt/apps/pantau-jombang-src/.local
+          sudo chown -R "$vps_user":"$vps_user" /opt/apps/pantau-jombang-src/.local
           cat <<SERVICE | sudo tee /etc/systemd/system/pantau-jombang-health-worker.service >/dev/null
           [Unit]
           Description=Pantau Jombang camera health worker
@@ -93,7 +94,7 @@ jobs:
 
           [Service]
           Type=simple
-          User=$VPS_USER
+          User=$vps_user
           WorkingDirectory=/opt/apps/pantau-jombang-src
           Environment=NODE_ENV=production
           Environment=CAMERA_HEALTH_DIR=/opt/apps/pantau-jombang-src/.local/camera-health
