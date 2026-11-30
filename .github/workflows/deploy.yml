@@ -76,46 +76,5 @@ jobs:
             echo "deploy.sh returned non-zero; verifying the container health endpoint before continuing."
             curl --fail --silent --show-error --retry 6 --retry-all-errors --max-time 10 http://127.0.0.1:3013/ >/dev/null
           fi
-          # Keep the cache-only public API supplied by a dedicated worker. The
-          # worker must not run inside the Next.js process or a browser request.
-          if ! sudo -n true 2>/dev/null; then
-            echo "Passwordless sudo is required to install the camera health worker service." >&2
-            exit 1
-          fi
-          node_bin=$(command -v node)
-          test -n "$node_bin"
-          mkdir -p /opt/apps/pantau-jombang-src/.local/camera-health
-          sudo chown -R "$vps_user":"$vps_user" /opt/apps/pantau-jombang-src/.local
-          cat <<SERVICE | sudo tee /etc/systemd/system/pantau-jombang-health-worker.service >/dev/null
-          [Unit]
-          Description=Pantau Jombang camera health worker
-          Wants=network-online.target
-          After=network-online.target
-
-          [Service]
-          Type=simple
-          User=$vps_user
-          WorkingDirectory=/opt/apps/pantau-jombang-src
-          Environment=NODE_ENV=production
-          Environment=CAMERA_HEALTH_DIR=/opt/apps/pantau-jombang-src/.local/camera-health
-          ExecStart=$node_bin node_modules/tsx/dist/cli.mjs --env-file-if-exists=.env.local scripts/camera-health-worker.ts
-          Restart=always
-          RestartSec=10
-          UMask=0077
-          NoNewPrivileges=true
-          PrivateTmp=true
-
-          [Install]
-          WantedBy=multi-user.target
-          SERVICE
-          sudo systemctl daemon-reload
-          sudo systemctl enable --now pantau-jombang-health-worker.service
-          sleep 2
-          if ! sudo systemctl is-active --quiet pantau-jombang-health-worker.service; then
-            sudo systemctl --no-pager --full status pantau-jombang-health-worker.service || true
-            sudo journalctl -u pantau-jombang-health-worker.service -n 40 --no-pager || true
-            exit 1
-          fi
-          sudo systemctl --no-pager --full status pantau-jombang-health-worker.service | sed -n '1,14p'
           git merge-base --is-ancestor "$expected_commit" HEAD
           REMOTE

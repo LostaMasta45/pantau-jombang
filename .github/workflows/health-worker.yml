@@ -1,0 +1,84 @@
+name: Camera health worker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pantau-jombang-health-worker
+  cancel-in-progress: false
+
+jobs:
+  worker:
+    name: Install and verify camera health worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Configure systemd worker over SSH
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$VPS_SSH_KEY"
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/pantau-jombang-worker-ssh.XXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$ssh_dir/deploy_key"
+          unset VPS_SSH_KEY
+          printf '%s\n' 'pantau-jombang-production ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICvE2Op54RgUH1RCTXqi4Q6bSAMpddi1UpNHzD6bJW+t' > "$ssh_dir/known_hosts"
+          ssh -T -p 22 \
+            -i "$ssh_dir/deploy_key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=pantau-jombang-production -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" -o GlobalKnownHostsFile=/dev/null \
+            -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+            "$VPS_USER@$VPS_HOST" "bash -se -- $VPS_USER" <<'REMOTE'
+          set -euo pipefail
+          vps_user=$1
+          cd /opt/apps/pantau-jombang-src
+          test "$(git branch --show-current)" = main
+          git diff --quiet
+          git diff --cached --quiet
+          if ! sudo -n true 2>/dev/null; then
+            echo 'VPS deployment user does not have passwordless sudo.' >&2
+            exit 1
+          fi
+          node_bin=$(command -v node)
+          test -n "$node_bin"
+          test -f node_modules/tsx/dist/cli.mjs
+          mkdir -p /opt/apps/pantau-jombang-src/.local/camera-health
+          sudo chown -R "$vps_user":"$vps_user" /opt/apps/pantau-jombang-src/.local
+          cat <<SERVICE | sudo tee /etc/systemd/system/pantau-jombang-health-worker.service >/dev/null
+          [Unit]
+          Description=Pantau Jombang camera health worker
+          Wants=network-online.target
+          After=network-online.target
+
+          [Service]
+          Type=simple
+          User=$vps_user
+          WorkingDirectory=/opt/apps/pantau-jombang-src
+          Environment=NODE_ENV=production
+          Environment=CAMERA_HEALTH_DIR=/opt/apps/pantau-jombang-src/.local/camera-health
+          ExecStart=$node_bin node_modules/tsx/dist/cli.mjs --env-file-if-exists=.env.local scripts/camera-health-worker.ts
+          Restart=always
+          RestartSec=10
+          UMask=0077
+          NoNewPrivileges=true
+          PrivateTmp=true
+
+          [Install]
+          WantedBy=multi-user.target
+          SERVICE
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now pantau-jombang-health-worker.service
+          sleep 3
+          sudo systemctl is-active --quiet pantau-jombang-health-worker.service
+          sudo systemctl --no-pager --full status pantau-jombang-health-worker.service | sed -n '1,16p'
+          REMOTE
