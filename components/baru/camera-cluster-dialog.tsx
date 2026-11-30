@@ -7,6 +7,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {CameraThumbnail} from '@/components/camera-thumbnail';
 import type {Camera} from '@/lib/catalog';
+import {HealthBadge} from '@/components/camera-health-status';
 import type {CameraHealthMap} from '@/lib/camera-health';
 import './camera-cluster-dialog.css';
 
@@ -53,7 +54,7 @@ export function CameraClusterDialog({open, onOpenChange, cameras, health, onSele
         {results.length ? <ul aria-label="Pilih kamera di sekitar titik ini">{results.map(camera => <li key={camera.id}>
           <button type="button" className="city-angle-camera" onClick={() => {changeOpen(false); onSelect(camera);}}>
             <span className="city-angle-thumbnail"><CameraThumbnail camera={camera} sizes="80px"/></span>
-            <span className="city-angle-camera-copy"><span className="city-angle-camera-meta">{camera.category}<span>CAM {camera.id}</span></span><strong>{camera.name}</strong><span className="city-angle-camera-action" data-unavailable={health[camera.id]?.status === 'unavailable' || undefined}>{health[camera.id]?.status === 'unavailable' ? 'Indikasi tidak tersedia · coba buka' : 'Lihat kamera ini'}<ArrowUpRight size={13} aria-hidden="true"/></span></span>
+            <span className="city-angle-camera-copy"><span className="city-angle-camera-meta">{camera.category}<span>CAM {camera.id}</span></span><strong>{camera.name}</strong><HealthBadge health={health[camera.id]} time/><span className="city-angle-camera-action" data-unavailable={health[camera.id]?.status === 'unavailable' || undefined}>{health[camera.id]?.status === 'unavailable' ? 'Indikasi tidak tersedia · coba buka' : 'Lihat kamera ini'}<ArrowUpRight size={13} aria-hidden="true"/></span></span>
             <span className="city-angle-camera-arrow" aria-hidden="true"><ChevronRight size={19}/></span>
           </button>
         </li>)}</ul> : <div className="city-angle-empty"><Search size={25} aria-hidden="true"/><strong>Lokasinya belum ketemu.</strong><p>Coba nama lain di kelompok ini atau hapus pencarian.</p><Button variant="outline" onClick={() => setQuery('')}>Tampilkan semua lokasi</Button></div>}

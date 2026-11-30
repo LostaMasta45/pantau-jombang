@@ -12,7 +12,7 @@ export function BrandLogo({size = 'header', onDark = false, noTagline = false}: 
   const asset = noTagline ? 'pantau-jombang-no-tagline' : 'pantau-jombang';
   const dimensions = noTagline ? {width: 792, height: 384} : {width: 720, height: 403};
   return <span role="img" aria-label={noTagline ? 'Pantau Jombang' : 'Pantau Jombang — Dari Jombang, untuk Jombang'} className={`${styles.logo} ${styles[size]}${noTagline ? ` ${styles.noTagline}` : ''}${onDark ? ` ${styles.onDark}` : ''}`}>
-    <Image src={`/logo/${asset}-color.webp`} alt="" aria-hidden="true" {...dimensions} loading={size === 'feature' ? 'lazy' : 'eager'} sizes={sizes} className={`${styles.image} ${styles.color}`}/>
-    <Image src={`/logo/${asset}-white.webp`} alt="" aria-hidden="true" {...dimensions} loading={size === 'feature' ? 'lazy' : 'eager'} sizes={sizes} className={`${styles.image} ${styles.white}`}/>
+    <Image src={`/logo/${asset}-color.webp`} alt="" aria-hidden="true" {...dimensions} loading={size === 'feature' ? 'lazy' : 'eager'} fetchPriority={size === 'feature' ? undefined : 'high'} sizes={sizes} className={`${styles.image} ${styles.color}`}/>
+    <Image src={`/logo/${asset}-white.webp`} alt="" aria-hidden="true" {...dimensions} loading={size === 'feature' ? 'lazy' : 'eager'} fetchPriority={size === 'feature' ? undefined : 'high'} sizes={sizes} className={`${styles.image} ${styles.white}`}/>
   </span>;
 }

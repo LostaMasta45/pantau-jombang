@@ -6,8 +6,8 @@ import {HomeLoadingScreen} from '@/components/home-loading-screen';
 import {useClientNavigation} from '@/components/mobile-nav';
 import './home-welcome.css';
 
-const progressStepMs = 60;
-const completionHoldMs = 400;
+const introDurationMs = 2000;
+const progressStepMs = 17;
 const exitDurationMs = 240;
 
 export function HomeWelcome() {
@@ -27,8 +27,8 @@ export function HomeWelcome() {
     let completionTimer: ReturnType<typeof setTimeout> | undefined;
     let exitTimer: ReturnType<typeof setTimeout> | undefined;
     let finished = false;
-    let pageReady = document.readyState === 'complete';
     let currentProgress = 1;
+    const startedAt = performance.now();
 
     function clearTimers() {
       clearInterval(progressTimer);
@@ -45,9 +45,6 @@ export function HomeWelcome() {
       performance.mark('pantau:home-ready');
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({preventScroll: true});
     }
-    const onLoad = () => { pageReady = true; };
-    window.addEventListener('load', onLoad, {once: true});
-
     // Already visible through `open` in the server HTML. Upgrade to a modal
     // synchronously to keep the homepage inert throughout the introduction.
     delete dialog.dataset.leaving;
@@ -57,23 +54,20 @@ export function HomeWelcome() {
     setProgress(1);
     progressTimer = setInterval(() => {
       // Introductory progress, rather than a percentage of network bytes.
-      // Keep every number readable and wait for page load before completing.
-      const limit = pageReady ? 100 : 94;
-      if (currentProgress >= limit) return;
-      currentProgress += 1;
+      // Advance through every number; progress, hold, and exit total two seconds.
+      currentProgress = Math.min(100, 1 + Math.floor((performance.now() - startedAt) / progressStepMs));
       setProgress(currentProgress);
       if (currentProgress === 100) {
         clearInterval(progressTimer);
         completionTimer = setTimeout(() => {
           dialog.dataset.leaving = 'true';
           exitTimer = setTimeout(close, exitDurationMs);
-        }, completionHoldMs);
+        }, Math.max(0, introDurationMs - exitDurationMs - (performance.now() - startedAt)));
       }
     }, progressStepMs);
 
     return () => {
       clearTimers();
-      window.removeEventListener('load', onLoad);
       if (!finished) {
         dialog.close();
         document.documentElement.style.overflow = previousOverflow;

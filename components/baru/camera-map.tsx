@@ -4,7 +4,7 @@ import type * as Leaflet from 'leaflet';
 import {CloudRain,Expand,MapPin,TriangleAlert} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import type {Camera} from '@/lib/catalog';
-import type {CameraHealthMap} from '@/lib/camera-health';
+import {healthProblem,healthLabel,type CameraHealthMap} from '@/lib/camera-health';
 import {MapInitialView} from './map-initial-view';
 import {CameraClusterDialog} from './camera-cluster-dialog';
 import {MAP_TILE_URL} from '@/lib/map-tiles';
@@ -15,7 +15,7 @@ if(typeof window!=='undefined')require('leaflet.markercluster');
 
 const iconSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>';
 const colors:Record<string,string>={'Perbatasan':'border','Persimpangan':'junction','Jalan Perkotaan':'road','Area Publik':'public'};
-const makeIcon=(camera:Camera,active=false,unavailable=false)=>L!.divIcon({className:`camera-marker-wrapper ${unavailable?'has-unavailable':''}`,html:`<span class="map-camera-icon ${colors[camera.category]||'public'} ${active?'selected':''} ${unavailable?'is-unavailable':''}">${iconSvg}<span class="marker-stem"></span>${unavailable?'<span class="marker-unavailable-badge" aria-hidden="true">×</span>':''}</span>`,iconSize:[44,48],iconAnchor:[22,46],tooltipAnchor:[0,-44]});
+const makeIcon=(camera:Camera,active=false,unavailable=false,problem=false)=>L!.divIcon({className:`camera-marker-wrapper ${unavailable?'has-unavailable':''} ${problem?'has-problem':''}`,html:`<span class="map-camera-icon ${colors[camera.category]||'public'} ${active?'selected':''} ${unavailable?'is-unavailable':''}">${iconSvg}<span class="marker-stem"></span>${unavailable?'<span class="marker-unavailable-badge" aria-hidden="true">×</span>':''}</span>`,iconSize:[44,48],iconAnchor:[22,46],tooltipAnchor:[0,-44]});
 
 function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=true,onReady,onViewportChange,onRadarToggle}:{cameras:Camera[];health:CameraHealthMap;selected:Camera|null;onSelect:(camera:Camera)=>void;active?:boolean;sidebarOpen?:boolean;onReady?:()=>void;onViewportChange?:(ids:number[])=>void;onRadarToggle?:()=>void}){
   const container=useRef<HTMLDivElement>(null);const map=useRef<Leaflet.Map|null>(null);const cluster=useRef<Leaflet.MarkerClusterGroup|null>(null);
@@ -49,10 +49,12 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
     const membersOf=(group:Leaflet.MarkerCluster)=>group.getAllChildMarkers().flatMap(marker=>{const camera=markerCameras.current.get(marker);return camera?[camera]:[];}).sort((a,b)=>a.name.localeCompare(b.name,'id'));
     cluster.current=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,zoomToBoundsOnClick:false,spiderfyOnMaxZoom:false,animate:false,iconCreateFunction:group=>{
       const members=membersOf(group);const preview=members.slice(0,4);
-      const label=`${members.length} kamera: ${preview.map(camera=>camera.name).join(', ')}${members.length>4?`, dan ${members.length-4} kamera lainnya`:''}. Pilih sudut kota.`;
+      const problems=members.filter(camera=>healthProblem(healthRef.current[camera.id])).length;
+      const label=`${members.length} kamera, ${problems} indikasi masalah: ${preview.map(camera=>camera.name).join(', ')}${members.length>4?`, dan ${members.length-4} kamera lainnya`:''}. Pilih sudut kota.`;
       const content=document.createElement('span');content.className='cluster-count';
       const number=document.createElement('span');number.textContent=String(members.length);number.setAttribute('aria-hidden','true');content.append(number);
       const unit=document.createElement('small');unit.textContent='kamera';unit.setAttribute('aria-hidden','true');content.append(unit);
+      if(problems){const issue=document.createElement('small');issue.textContent=`! ${problems} masalah`;content.append(issue);}
       const place=document.createElement('span');place.className='cluster-place';place.textContent=members[0]?`${members[0].name}${members.length>1?` +${members.length-1}`:''}`:'Pilih lokasi';place.setAttribute('aria-hidden','true');content.append(place);
       const accessible=document.createElement('span');accessible.className='sr-only';accessible.textContent=label;content.append(accessible);
       const tooltip=document.createElement('div');const heading=document.createElement('strong');heading.textContent=`${members.length} kamera di sekitar titik ini`;tooltip.append(heading);
@@ -61,7 +63,7 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
       const hint=document.createElement('small');hint.textContent='Klik untuk memilih lokasi dan kamera';tooltip.append(hint);
       if(group.getTooltip())group.setTooltipContent(tooltip);else group.bindTooltip(tooltip,{className:'cluster-location-preview',direction:'top',offset:L.point(0,-24),opacity:1});
       group.options.title=label;group.getElement()?.setAttribute('aria-label',label);
-      return L.divIcon({className:`map-cluster map-cluster-detailed ${members.some(camera=>healthRef.current[camera.id]?.status==='unavailable')?'has-unavailable':''}`,html:content,iconSize:[48,48],iconAnchor:[24,24]});
+      return L.divIcon({className:`map-cluster map-cluster-detailed ${members.some(camera=>healthProblem(healthRef.current[camera.id]))?'has-problem':''}`,html:content,iconSize:[48,48],iconAnchor:[24,24]});
     }}).addTo(instance);
     cluster.current.on('clusterclick clusterkeypress',(event:Leaflet.LeafletEvent)=>{
       const {layer,originalEvent}=event as Leaflet.LeafletEvent&{layer:Leaflet.MarkerCluster;originalEvent?:KeyboardEvent};
@@ -79,8 +81,10 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
   },[]);
   useEffect(()=>{
     if(!ready||!cluster.current||!L)return;
-    const layer=cluster.current;layer.clearLayers();
+    const layer=cluster.current;
     const visible=cameras.filter(c=>c.position);
+    const ids=new Set(visible.map(camera=>camera.id));
+    for(const [id,entry] of markers.current)if(!ids.has(id)&&layer.hasLayer(entry.marker))layer.removeLayer(entry.marker);
     const nextMarkers:Leaflet.Marker[]=[];
     for(const camera of visible){
       let entry=markers.current.get(camera.id);
@@ -91,7 +95,7 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
         marker.on('click',()=>onSelectRef.current(camera));entry={marker,camera};markers.current.set(camera.id,entry);
       }
       markerCameras.current.set(entry.marker,camera);
-      nextMarkers.push(entry.marker);
+      if(!layer.hasLayer(entry.marker))nextMarkers.push(entry.marker);
     }
     layer.addLayers(nextMarkers);
   },[cameras,ready]);
@@ -105,12 +109,12 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
     if(!ready)return;
     let changed=false;
     for(const {marker,camera} of markers.current.values()){
-      const result=health[camera.id];const unavailable=result?.status==='unavailable';
-      const state=`${camera.id===selected?.id}:${result?.status??'unknown'}`;
+      const result=health[camera.id];const unavailable=result?.status==='unavailable'&&!result.stale;
+      const state=`${camera.id===selected?.id}:${result?.status??'unknown'}:${result?.freshness}:${result?.stale}`;
       if(markerStates.current.get(camera.id)===state)continue;
       markerStates.current.set(camera.id,state);changed=true;
-      const label=`${camera.name} — ${unavailable?'Indikasi tidak tersedia':result?.status==='connected'?'Gambar berhasil diterima':'Belum diperiksa'}`;
-      marker.setIcon(makeIcon(camera,camera.id===selected?.id,unavailable));
+      const label=`${camera.name} — ${healthLabel(result)}`;
+      marker.setIcon(makeIcon(camera,camera.id===selected?.id,unavailable,healthProblem(result)));
       const tooltip=document.createElement('span');tooltip.textContent=label;marker.setTooltipContent(tooltip);
       marker.options.title=label;marker.options.alt=label;
       const element=marker.getElement();element?.setAttribute('title',label);element?.setAttribute('aria-label',label);
@@ -119,9 +123,9 @@ function CameraMap({cameras,health,selected,onSelect,active=true,sidebarOpen=tru
   },[health,ready,cameras,selected?.id]);
   useEffect(()=>{
     if(!ready||!map.current||!active||!L)return;
-    const previous=markers.current.get(currentSelection.current!);if(previous)previous.marker.setIcon(makeIcon(previous.camera,false,healthRef.current[previous.camera.id]?.status==='unavailable'));
+    const previous=markers.current.get(currentSelection.current!);if(previous)previous.marker.setIcon(makeIcon(previous.camera,false,healthRef.current[previous.camera.id]?.status==='unavailable'&&!healthRef.current[previous.camera.id]?.stale,healthProblem(healthRef.current[previous.camera.id])));
     currentSelection.current=selected?.id??null;
-    const entry=selected?markers.current.get(selected.id):undefined;if(entry)entry.marker.setIcon(makeIcon(entry.camera,true,healthRef.current[entry.camera.id]?.status==='unavailable'));
+    const entry=selected?markers.current.get(selected.id):undefined;if(entry)entry.marker.setIcon(makeIcon(entry.camera,true,healthRef.current[entry.camera.id]?.status==='unavailable'&&!healthRef.current[entry.camera.id]?.stale,healthProblem(healthRef.current[entry.camera.id])));
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const target=selected?.position&&cameras.some(camera=>camera.id===selected.id)?L.latLng(selected.position.lat,selected.position.lng):null;
     const reveal=(animated=false)=>{

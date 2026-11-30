@@ -12,10 +12,12 @@ import {RAIN_MAX_NATIVE_ZOOM} from '@/lib/weather/rain-palette';
 type RainLayer={layer:Leaflet.TileLayer;loaded:boolean;failed:boolean};
 type Props={point:Position;deviceLocation:(LocationFix&{fresh:boolean})|null;alerts:WeatherAlert[];frames:RainFrame[];frame:RainFrame|null;rainEnabled:boolean;preload:boolean;opacity:number;desktop:boolean;reset:number;retry:number;onPoint:(point:Position)=>void;onFrameStatus:(id:string,status:'ready'|'error')=>void;onRainCoverage:(coverage:RainMapCoverage)=>void;onReady:()=>void;onLoadProgress:(value:number)=>void};
 export default function WxMap(props:Props){
+  const gpsFocus=useRef({active:false,accuracy:Infinity,reset:props.reset});
   const container=useRef<HTMLDivElement>(null),map=useRef<Leaflet.Map|null>(null);
   const layers=useRef(new Map<string,RainLayer>()),displayed=useRef(''),outgoing=useRef('');
   const latest=useRef(props);latest.current=props;
   const [ready,setReady]=useState(false),[message,setMessage]=useState('');
+  const [baseLoading,setBaseLoading]=useState(true),[baseFailed,setBaseFailed]=useState(false),[baseAttempt,setBaseAttempt]=useState(0);
   const reportCoverage=useCallback(()=>{
     const {frame,rainEnabled,onRainCoverage}=latest.current;
     if(!frame||!rainEnabled||!container.current)return;
@@ -25,6 +27,8 @@ export default function WxMap(props:Props){
   },[]);
   useEffect(()=>{
     let disposed=false;let instance:Leaflet.Map|null=null;let observer:ResizeObserver|undefined;
+    setBaseLoading(true);setBaseFailed(false);setReady(false);
+    const baseTimeout=setTimeout(()=>{if(!disposed){setBaseLoading(false);setBaseFailed(true);setMessage('Peta belum selesai dimuat. Prakiraan tetap dapat dibuka.');}},19000);
     void import('leaflet').then(L=>{
       if(disposed||!container.current)return;
       instance=L.map(container.current,{center:[JOMBANG_CENTER.lat,JOMBANG_CENTER.lng],zoom:10,zoomControl:false,attributionControl:true,scrollWheelZoom:true,fadeAnimation:false,zoomAnimation:true});map.current=instance;
@@ -42,9 +46,9 @@ export default function WxMap(props:Props){
       const tiles=L.tileLayer(MAP_TILE_URL,{className:'wx-base-tiles',maxZoom:19,keepBuffer:1,updateWhenIdle:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
       let started=0,settled=0,completed=false;
       const tileSettled=()=>{settled++;if(!disposed&&!completed)latest.current.onLoadProgress(20+Math.floor(75*Math.min(1,settled/Math.max(1,started))));};
-      tiles.on('tileloadstart',()=>{started++;});tiles.on('tileload',tileSettled);
-      tiles.once('load',()=>{if(disposed)return;completed=true;latest.current.onLoadProgress(100);latest.current.onReady();});
-      tiles.on('tileerror',()=>{tileSettled();if(!disposed)setMessage('Sebagian peta belum termuat. Informasi cuaca tetap dapat dibuka.');});tiles.addTo(instance);
+      tiles.on('tileloadstart',event=>{started++;const tile=event.tile as HTMLImageElement;tile.decoding='async';tile.fetchPriority='high';});tiles.on('tileload',tileSettled);
+      tiles.once('load',()=>{if(disposed)return;completed=true;clearTimeout(baseTimeout);setBaseLoading(false);latest.current.onLoadProgress(100);latest.current.onReady();});
+      tiles.on('tileerror',()=>{tileSettled();if(!disposed){setBaseFailed(true);setMessage('Sebagian peta belum termuat. Informasi cuaca tetap dapat dibuka.');}});tiles.addTo(instance);
       L.polygon(boundary,{pane:'wxFocus',color:'#1e8864',weight:2,fill:false,smoothFactor:0,interactive:false,className:'wx-region-boundary'}).addTo(instance);
       const zoom=L.control.zoom({position:'topright',zoomInTitle:'Perbesar peta',zoomOutTitle:'Perkecil peta'}).addTo(instance);
       const zoomSlot=container.current.closest('.wx-map-stage')?.querySelector('.wx-map-zoom');
@@ -56,9 +60,9 @@ export default function WxMap(props:Props){
       instance.on('moveend',reportCoverage);
       observer=new ResizeObserver(()=>{instance?.invalidateSize({pan:true,animate:false,debounceMoveend:true});reportCoverage();});observer.observe(container.current);
       setReady(true);
-    }).catch(()=>{if(!disposed){setMessage('Peta belum dapat dimuat. Pilihan lokasi dan prakiraan tetap tersedia.');latest.current.onLoadProgress(100);latest.current.onReady();}});
-    return()=>{disposed=true;observer?.disconnect();instance?.remove();map.current=null;layers.current.clear();displayed.current='';outgoing.current='';};
-  },[reportCoverage]);
+    }).catch(()=>{if(!disposed){clearTimeout(baseTimeout);setBaseFailed(true);setBaseLoading(false);setMessage('Peta belum dapat dimuat. Pilihan lokasi dan prakiraan tetap tersedia.');latest.current.onLoadProgress(100);latest.current.onReady();}});
+    return()=>{disposed=true;clearTimeout(baseTimeout);observer?.disconnect();instance?.remove();map.current=null;layers.current.clear();displayed.current='';outgoing.current='';};
+  },[reportCoverage,baseAttempt]);
   useEffect(()=>{
     if(!ready||!map.current)return;let disposed=false;let group:Leaflet.LayerGroup|undefined;
     void import('leaflet').then(L=>{
@@ -75,16 +79,26 @@ export default function WxMap(props:Props){
     void import('leaflet').then(L=>{
       if(disposed||!map.current)return;
       marker=L.circleMarker([props.point.lat,props.point.lng],{radius:10,color:'#fff',weight:3,fillColor:'#aa4148',fillOpacity:1,interactive:false}).addTo(map.current);
-      const zoom=map.current.getZoom(),projected=map.current.project([props.point.lat,props.point.lng],zoom);
+      const fix=latest.current.deviceLocation;
+      const deviceSelected=!!fix&&fix.fresh&&Math.abs(fix.lat-props.point.lat)<.00002&&Math.abs(fix.lng-props.point.lng)<.00002;
+      const focus=deviceSelected&&(!gpsFocus.current.active||fix.accuracy<gpsFocus.current.accuracy/2||props.reset!==gpsFocus.current.reset);
+      let zoom=map.current.getZoom();
+      if(focus){
+        // Frame the accuracy radius; a coarse position must not look street precise.
+        const radius=Math.max(35,fix.accuracy),pixels=Math.max(120,Math.min(map.current.getSize().x,map.current.getSize().y)*.55);
+        zoom=Math.max(10,Math.min(17,Math.floor(Math.log2(156543.03*Math.cos(fix.lat*Math.PI/180)*pixels/(2*radius)))));
+      }
+      gpsFocus.current={active:deviceSelected,accuracy:deviceSelected?fix.accuracy:Infinity,reset:props.reset};
+      const projected=map.current.project([props.point.lat,props.point.lng],zoom);
       const size=map.current.getSize(),workspace=container.current?.closest('.wx-workspace');
       const mapBounds=container.current?.getBoundingClientRect();
       const sheet=workspace?.querySelector('.wx-sheet')?.getBoundingClientRect();
       const availableHeight=!latest.current.desktop&&mapBounds&&sheet?Math.max(0,Math.min(size.y,sheet.top-mapBounds.top)):size.y;
       const offset=L.point(0,(availableHeight-size.y)/2);
-      map.current.stop();map.current.panTo(map.current.unproject(projected.subtract(offset),zoom),{animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,duration:.25});
+      map.current.stop();map.current.setView(map.current.unproject(projected.subtract(offset),zoom),zoom,{animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,duration:.25});
     });
     return()=>{disposed=true;marker?.remove();};
-  },[ready,props.point,props.reset]);
+  },[ready,props.point,props.reset,props.deviceLocation?.accuracy,!!props.deviceLocation]);
   useEffect(()=>{
     if(!ready||!map.current||!props.deviceLocation)return;
     let disposed=false;let group:Leaflet.LayerGroup|undefined;
@@ -128,5 +142,5 @@ export default function WxMap(props:Props){
   },[ready,props.frame,props.frames,props.rainEnabled,props.preload,props.retry,reportCoverage]);
   useEffect(()=>{for(const [id,entry] of layers.current)entry.layer.setOpacity(props.rainEnabled&&id===displayed.current?props.opacity:0);},[props.opacity,props.rainEnabled]);
   useEffect(()=>{if(!props.retry)return;for(const entry of layers.current.values())entry.layer.redraw();},[props.retry]);
-  return <div className="wx-map-host"><div ref={container} className="wx-map-canvas" role="region" aria-label="Peta cuaca Jombang. Sentuh lokasi di dalam batas wilayah untuk melihat prakiraan, atau gunakan tombol Cari lokasi."/>{message&&<div className="wx-map-message" role="status">{message}<button type="button" aria-label="Tutup pesan peta" onClick={()=>setMessage('')}>×</button></div>}</div>;
+  return <div className="wx-map-host"><div ref={container} className="wx-map-canvas" role="region" aria-label="Peta cuaca Jombang. Sentuh lokasi di dalam batas wilayah untuk melihat prakiraan, atau gunakan tombol Cari lokasi."/>{baseLoading&&!message&&<div className="wx-map-message" role="status">Memuat peta?</div>}{message&&<div className="wx-map-message" role="status">{message}{baseFailed&&<button type="button" onClick={()=>{setMessage('');setBaseAttempt(value=>value+1);}}>Coba lagi</button>}<button type="button" aria-label="Tutup pesan peta" onClick={()=>setMessage('')}>×</button></div>}</div>;
 }

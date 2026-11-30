@@ -8,6 +8,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Dialog,DialogClose,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {CategorySelect,ExplorerTip,ExplorerTooltip} from '@/components/ui/explorer-controls';
+import {MapInitialView} from './map-initial-view';
 import {CameraRow,CameraGalleryCard} from './camera-card';
 import {MobileCameraFilter} from './mobile-camera-filter';
 import {useCameraHealth} from './use-camera-health';
@@ -18,6 +19,8 @@ import {PrivacyButton} from '@/components/visitor-analytics';
 import {MapLoading,useMapEntry} from '@/components/map-loading';
 import {CameraLoader} from '@/components/camera-loader';
 import type {Camera} from '@/lib/catalog';
+import {CameraHealthDetail} from '@/components/camera-health-status';
+import {healthFilters, matchesHealth, type HealthFilter} from '@/lib/camera-health';
 
 const MapView=dynamic(()=>import('./camera-map'),{loading:()=>null});
 const CameraPlayer=dynamic(()=>import('./camera-player').then(module=>module.CameraPlayer),{loading:()=> <CameraLoader name="pilihanmu"/>});
@@ -42,6 +45,8 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const [presentation,setPresentation]=useState<'compact'|'focus'>('compact');
   const [query,setQuery]=useState('');const deferredQuery=useDeferredValue(query);
   const [category,setCategory]=useState('Semua');
+  const [healthFilter,setHealthFilter]=useState<HealthFilter>('Semua');
+  const {health,report:reportHealth,source,workerState,error:healthError,playerFailed}=useCameraHealth(cameras,true);
   const [favorites,setFavorites]=useState<number[]>([]);const [onlyFavorites,setOnlyFavorites]=useState(false);
   const [ready,setReady]=useState(false);const [infoOpen,setInfoOpen]=useState(false);const [dataOpen,setDataOpen]=useState(false);
   const [filterOpen,setFilterOpen]=useState(false);
@@ -60,7 +65,7 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const lastPointer=useRef(false);
   const selected=cameras.find(camera=>camera.id===selectedId)||null;
   const mapped=useMemo(()=>cameras.filter(camera=>camera.position).length,[cameras]);
-  const filtered=useMemo(()=>cameras.filter(camera=>(category==='Semua'||camera.category===category)&&(!onlyFavorites||favorites.includes(camera.id))&&`${camera.name} ${camera.aliases.join(' ')} ${camera.id}`.toLocaleLowerCase('id').includes(deferredQuery.toLocaleLowerCase('id'))),[cameras,category,onlyFavorites,favorites,deferredQuery]);
+  const filtered=useMemo(()=>cameras.filter(camera=>matchesHealth(health[camera.id],healthFilter)&&(category==='Semua'||camera.category===category)&&(!onlyFavorites||favorites.includes(camera.id))&&`${camera.name} ${camera.aliases.join(' ')} ${camera.id}`.toLocaleLowerCase('id').includes(deferredQuery.toLocaleLowerCase('id'))),[cameras,category,onlyFavorites,favorites,deferredQuery,health,healthFilter]);
   const filterCounts=useMemo(()=>{
     const counts:Record<string,number>=Object.fromEntries(CATEGORIES.map(value=>[value,0]));
     const term=deferredQuery.toLocaleLowerCase('id');
@@ -71,9 +76,6 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
     }
     return counts;
   },[cameras,deferredQuery,onlyFavorites,favorites]);
-  // On the map, probe only cameras in view and let the initial tiles load first.
-  const healthCameras=useMemo(()=>view==='map'?filtered.filter(camera=>mapCameraIds.includes(camera.id)):filtered,[filtered,view,mapCameraIds]);
-  const {health,report:reportHealth}=useCameraHealth(healthCameras,ready&&!selected&&(view!=='map'||mapReady));
   const focusDetailHeading=useCallback((heading:HTMLHeadingElement|null)=>{detailHeading.current=heading;heading?.focus({preventScroll:true});},[]);
 
   useEffect(()=>{
@@ -136,7 +138,9 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
     setSidebarOpen(open);
     requestAnimationFrame(()=>{if(open)cameraList.current?.closest('aside')?.querySelector<HTMLInputElement>('input')?.focus();else panelTrigger.current?.focus();});
   }
-  function resetFilters(){setQuery('');setCategory('Semua');}
+  function resetFilters(){setQuery('');setCategory('Semua');setHealthFilter('Semua');}
+  const healthSelect=<label className="health-filter">Status CCTV<select value={healthFilter} onChange={event=>setHealthFilter(event.target.value as HealthFilter)}>{healthFilters.map(value=><option key={value}>{value}</option>)}</select></label>;
+  const sourceNotice=healthError|| (source?.state==='interrupted'?'Sumber CCTV sedang mengalami gangguan bersama. Status kamera menunggu sumber pulih.':workerState==='stopped'?'Worker monitoring terhenti. Hasil terakhir mungkin sudah lama.':workerState==='not-started'?'Monitoring belum dijalankan. Kamera tetap dapat dibuka langsung.':'');
   const empty=<div className="explorer-empty"><span className="empty-symbol">{onlyFavorites&&!favorites.length?<Star size={27}/>:<Search size={27}/>}</span><h3>{onlyFavorites&&!favorites.length?'Kamera pilihanmu, di sini.':'Belum ada kamera yang cocok'}</h3><p>{onlyFavorites&&!favorites.length?'Simpan lokasi dengan tombol bintang agar mudah ditemukan kembali.':'Coba nama lokasi lain atau hapus filter yang sedang digunakan.'}</p><Button variant="outline" onClick={()=>{resetFilters();if(onlyFavorites&&!favorites.length)changeView('map');}}>{onlyFavorites&&!favorites.length?'Jelajahi kamera':'Hapus filter'}<ArrowRight size={15}/></Button></div>;
 
   return <ExplorerTooltip.Provider delayDuration={450} skipDelayDuration={250}>
@@ -158,31 +162,33 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
           <div className="mobile-search-row"><CameraSearch query={query} onChange={setQuery}/>
             <MobileCameraFilter open={filterOpen} onOpenChange={setFilterOpen} category={category} onCategoryChange={setCategory} count={filtered.length} counts={filterCounts} onReset={resetFilters}/>
           </div>
-          <div className="mobile-search-summary"><span role="status" aria-live="polite">{filtered.length} kamera{onlyFavorites?' favorit':''}{category!=='Semua'?` · ${category}`:''}</span>{view==='map'?<button type="button" onClick={()=>changeView('list',onlyFavorites)}>Lihat daftar<ArrowUpRight size={14}/></button>:query||category!=='Semua'?<button type="button" onClick={resetFilters}>Reset filter<X size={13}/></button>:<span className="mobile-archive-note">Sampul adalah arsip</span>}</div>
+          <div className="health-public-filter-mobile">{healthSelect}{sourceNotice&&<p className="health-source-notice" role="status">{sourceNotice}</p>}</div><div className="mobile-search-summary"><span role="status" aria-live="polite">{filtered.length} kamera{onlyFavorites?' favorit':''}{category!=='Semua'?` · ${category}`:''}</span>{view==='map'?<button type="button" onClick={()=>changeView('list',onlyFavorites)}>Lihat daftar<ArrowUpRight size={14}/></button>:query||category!=='Semua'?<button type="button" onClick={resetFilters}>Reset filter<X size={13}/></button>:<span className="mobile-archive-note">Sampul adalah arsip</span>}</div>
         </section>
         <button ref={panelTrigger} type="button" className="floating-panel-trigger" aria-controls="floating-camera-sidebar" aria-expanded={sidebarOpen} onClick={()=>toggleSidebar(true)}><PanelLeftOpen size={18}/><span>Jelajahi lokasi</span><span className="floating-trigger-count">{filtered.length}</span></button>
         <aside id="floating-camera-sidebar" className="explorer-sidebar" aria-label="Daftar lokasi kamera" inert={desktop&&!sidebarOpen} aria-hidden={desktop&&!sidebarOpen}>
           <div className="sidebar-intro"><div className="floating-panel-topline"><p className="eyebrow"><span/>KOTAMU, DALAM PANDANGAN</p><Button variant="ghost" size="icon" className="floating-collapse" aria-label="Ciutkan panel lokasi" aria-controls="floating-camera-sidebar" aria-expanded={sidebarOpen} onClick={()=>toggleSidebar(false)}><PanelLeftClose size={18}/></Button></div><h1>{onlyFavorites?'Sudut favoritmu.':'Cari sudut kota.'}</h1><p>{onlyFavorites?'Lokasi pilihanmu, selalu dekat.':'Jalan yang kamu lewati. Kota yang kamu kenal.'}</p></div>
           <CameraSearch query={query} onChange={setQuery} className="desktop-search-wrap"/>
           <div className="desktop-category-filter"><CategorySelect value={category} onChange={setCategory} options={CATEGORIES}/></div>
-          <div className="list-summary"><span>{filtered.length} lokasi{onlyFavorites?' favorit':''}</span>{query||category!=='Semua'?<button type="button" className="reset-filters" onClick={resetFilters}>Reset filter<X size={12}/></button>:<span><MapPin size={12}/>{filtered.filter(camera=>camera.position).length} di peta</span>}</div>
+          <div className="health-public-filter-desktop">{healthSelect}{sourceNotice&&<p className="health-source-notice" role="status">{sourceNotice}</p>}</div><div className="list-summary"><span>{filtered.length} lokasi{onlyFavorites?' favorit':''}</span>{query||category!=='Semua'?<button type="button" className="reset-filters" onClick={resetFilters}>Reset filter<X size={12}/></button>:<span><MapPin size={12}/>{filtered.filter(camera=>camera.position).length} di peta</span>}</div>
           <div className="camera-list" id="camera-list" ref={cameraList} tabIndex={-1}>
-            {(desktop||view==='list')&&filtered.map(camera=><CameraRow camera={camera} selected={selectedId===camera.id} favorite={favorites.includes(camera.id)} status={health[camera.id]?.status} onSelect={select} onToggleFavorite={toggleFavorite} key={camera.id}/>)}
+            {(desktop||view==='list')&&filtered.map(camera=><CameraRow camera={camera} selected={selectedId===camera.id} favorite={favorites.includes(camera.id)} health={health[camera.id]} onSelect={select} onToggleFavorite={toggleFavorite} key={camera.id}/>)}
             {!filtered.length&&empty}
           </div>
           <div className="sidebar-foot"><span className="floating-location-mark"><MapPin size={17}/></span><span>Jombang, Jawa Timur<small>{mapped} titik peta · {cameras.length} kamera publik</small></span><ArrowUpRight size={15} aria-hidden="true"/></div>
         </aside>
         <section className="explorer-content" aria-label={view==='map'?'Peta kamera Jombang':'Galeri kamera Jombang'}>
-          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}><div className="map-entry-content" inert={mapLoading} aria-hidden={mapLoading||undefined}>{hasViewedMap?<MapView cameras={filtered} health={health} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen} onReady={onMapReady} onViewportChange={onMapViewport} onRadarToggle={openRadar}/>:null}</div></div>
+          <div className="map-view" aria-hidden={view!=='map'} inert={view!=='map'}><div className="map-entry-content" inert={mapLoading} aria-hidden={mapLoading||undefined}>{!mapReady&&view==='map'&&<MapInitialView position={selected?.position}/>}
+            {hasViewedMap?<MapView cameras={filtered} health={health} selected={selected} onSelect={select} active={view==='map'} sidebarOpen={sidebarOpen} onReady={onMapReady} onViewportChange={onMapViewport} onRadarToggle={openRadar}/>:null}</div></div>
           {view==='list'&&<div className="gallery-view">
             <div className="gallery-heading"><div><p className="eyebrow">{onlyFavorites?'TERSIMPAN UNTUKMU':'JELAJAHI RUANG PUBLIK'}</p><h2>{onlyFavorites?'Sudut kota pilihanmu.':'Jombang dalam pandangan.'}</h2><p>Pilih kamera untuk menonton. Sampul berlabel arsip atau foto area, bukan live.</p></div><span className="gallery-result-count">{filtered.length}<small>kamera</small></span></div>
-            <div className="camera-grid">{filtered.map(camera=><CameraGalleryCard camera={camera} selected={selectedId===camera.id} favorite={favorites.includes(camera.id)} status={health[camera.id]?.status} onSelect={select} onToggleFavorite={toggleFavorite} key={camera.id}/>)}</div>{!filtered.length&&empty}
+            <div className="camera-grid">{filtered.map(camera=><CameraGalleryCard camera={camera} selected={selectedId===camera.id} favorite={favorites.includes(camera.id)} health={health[camera.id]} onSelect={select} onToggleFavorite={toggleFavorite} key={camera.id}/>)}</div>{!filtered.length&&empty}
           </div>}
           {!selected&&view==='map'&&(filtered.length?<div className="map-start-hint"><span><CameraIcon size={19}/></span><div><strong>Sudut mana yang ingin kamu lihat?</strong><p>Pilih titik di peta atau cari kamera di daftar.</p></div></div>:<div className="map-empty-state">{empty}</div>)}
           {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} weatherOpen={weatherCameraId===selected.id} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} heading={
             <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.id).padStart(2,'0')}</span></p><h2 ref={focusDetailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
           }>
             <CameraPlayer key={selected.id} camera={selected} onHealthChange={reportHealth} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)}/>
+            <CameraHealthDetail camera={selected} cameras={cameras} health={health} failed={playerFailed===selected.id} onSelect={select}/>
             <CameraWeather key={`weather-${selected.id}`} camera={selected} open={weatherCameraId===selected.id} onOpenChange={open=>setWeatherCameraId(open?selected.id:null)}/>
           </CameraDetailPanel>}
         </section>

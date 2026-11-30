@@ -13,8 +13,10 @@ import './visitor-dashboard.css';
 import type {AdminAccess} from '@/lib/admin/auth';
 import type {AdminSummary, CameraStats, VisitorLocation} from '@/lib/analytics/types';
 
+const CameraMonitoring = dynamic(() => import('./camera-monitoring').then(module => module.CameraMonitoring));
+const SystemMonitoring = dynamic(() => import('./camera-monitoring').then(module => module.SystemMonitoring));
 const VisitorMap = dynamic(() => import('./visitor-map'), {ssr: false, loading: () => <div className="admin-map-loading">Menyiapkan peta…</div>});
-export type AdminTab = 'overview' | 'realtime' | 'cameras' | 'locations' | 'access';
+export type AdminTab = 'overview' | 'realtime' | 'cameras' | 'locations' | 'access' | 'system';
 type CatalogCamera = {id: number; name: string; category: string};
 type Account = AdminAccess & {is_owner: boolean; created_at: string};
 type Audit = {id: number; actor_id: string | null; target_email: string; action: string; created_at: string};
@@ -22,6 +24,7 @@ const tabs = [
   {id: 'overview', label: 'Ringkasan', icon: LayoutDashboard},
   {id: 'realtime', label: 'Aktivitas realtime', icon: Activity},
   {id: 'cameras', label: 'Monitoring CCTV', icon: Camera},
+  {id: 'system', label: 'Kesehatan Sistem', icon: Activity, owner: true},
   {id: 'locations', label: 'Peta pengunjung', icon: MapPin, owner: true},
   {id: 'access', label: 'Pengaturan akses', icon: ShieldCheck, owner: true},
 ] as const;
@@ -45,6 +48,7 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
   const current = tabs.find(item => item.id === tab)!;
 
   useEffect(() => {
+    if (tab === 'cameras' || tab === 'system') {setLoaded(true); setError(''); return;}
     let alive = true; let inflight = false; let last = 0; let scheduled: ReturnType<typeof setTimeout> | undefined;
     const abort = new AbortController(); let unsubscribe = () => {};
     setLoaded(false); setError(''); setRealtime(false);
@@ -106,9 +110,10 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
       <div className="admin-sidebar-foot"><span className="admin-role"><ShieldCheck size={15}/>{access.role === 'superadmin' ? 'Superadmin' : 'Admin'}</span><p>{access.email}</p><Link href="/" target="_blank" rel="noopener noreferrer">Lihat situs utama<ArrowUpRight size={15}/></Link></div>
     </aside>
     <div className="admin-workspace"><header className="admin-topbar"><span><span className={`admin-live-dot ${realtime ? 'is-connected' : ''}`}/>{realtime ? 'Sinyal pembaruan terhubung' : 'Pembaruan setiap 30 detik'}</span><div><ThemeToggle/><button type="button" className="admin-icon-button" aria-label="Keluar dari admin" disabled={signingOut} onClick={() => void logout()}><LogOut size={18}/></button></div></header>
-      <main id="admin-main" className="admin-main"><div className="admin-page-heading"><div><span className="admin-eyebrow">PANTAU JOMBANG / {access.role === 'superadmin' ? 'SUPERADMIN' : 'ADMIN'}</span><h1>{current.label}<span>.</span></h1><p>{tab === 'overview' ? 'Satu tempat untuk mengikuti aktivitas situs dan kamera.' : tab === 'realtime' ? 'Aktivitas browser yang terlihat dalam 90 detik terakhir.' : tab === 'cameras' ? 'Penggunaan dan hasil koneksi yang diamati dari pemutar pengunjung.' : tab === 'locations' ? 'Hanya area perkiraan dari pengunjung yang menyetujui.' : 'Atur akun yang dapat membuka ruang pengelola.'}</p></div>
+      <main id="admin-main" className="admin-main"><div className="admin-page-heading"><div><span className="admin-eyebrow">PANTAU JOMBANG / {access.role === 'superadmin' ? 'SUPERADMIN' : 'ADMIN'}</span><h1>{current.label}<span>.</span></h1><p>{tab === 'overview' ? 'Satu tempat untuk mengikuti aktivitas situs dan kamera.' : tab === 'realtime' ? 'Aktivitas browser yang terlihat dalam 90 detik terakhir.' : tab === 'cameras' ? 'Pemeriksaan terpusat, kesegaran gambar, dan histori sampel lokal.' : tab === 'system' ? 'Kesehatan aplikasi dan worker di lingkungan lokal.' : tab === 'locations' ? 'Hanya area perkiraan dari pengunjung yang menyetujui.' : 'Atur akun yang dapat membuka ruang pengelola.'}</p></div>
         <div className="admin-toolbar"><label className="sr-only" htmlFor="admin-days">Rentang laporan</label><select id="admin-days" value={days} onChange={event => setDays(Number(event.target.value))}><option value={7}>7 hari terakhir</option><option value={30}>30 hari terakhir</option></select><button type="button" className="admin-icon-button" aria-label="Perbarui dashboard" onClick={() => setVersion(value => value+1)}><RefreshCw size={17}/></button></div></div>
         {error && <div className="admin-notice" role="alert">{error}<button type="button" onClick={() => setVersion(value => value+1)}>Coba lagi</button></div>}
+        {tab === 'cameras' ? <CameraMonitoring cameras={cameras} superadmin={access.role === 'superadmin'} version={version}/> : tab === 'system' ? <SystemMonitoring version={version}/> : <>
         <AnalyticsHealth stats={summary?.stats} stale={Boolean(error)}/>
         {!loaded && summary && <p className="visitor-refreshing" role="status">Mengambil laporan {days} hari… Data sebelumnya tetap ditampilkan sampai pembaruan selesai.</p>}
         <div className="admin-metrics">{[
@@ -122,9 +127,9 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
           {tab === 'overview' && <><div className="admin-overview-grid"><VisitorChart daily={summary.daily}/><section className="admin-panel"><div className="admin-panel-heading"><h2>Kamera terpopuler</h2><Camera size={18}/></div>{summary.cameras.length ? <ol className="admin-popular">{summary.cameras.slice(0,5).map((item,index) => <li key={item.cameraId}><span className="admin-rank">0{index+1}</span><div><strong>{cameras.find(camera => camera.id === item.cameraId)?.name ?? `Kamera ${item.cameraId}`}</strong><small>{count(item.opens)} kali dibuka</small></div><Link href={`/pantau?camera=${item.cameraId}`} target="_blank" rel="noopener noreferrer" aria-label={`Buka kamera ${item.cameraId}`}><ArrowUpRight size={17}/></Link></li>)}</ol> : <Empty text="Belum ada kamera yang dibuka pada periode ini."/>}<Link className="admin-inline-link" href="/admin?tab=cameras">Lihat seluruh kamera <ArrowUpRight size={15}/></Link></section></div>
             <div className="admin-overview-grid"><section className="admin-panel"><div className="admin-panel-heading"><h2>Catatan pemantauan</h2><Activity size={18}/></div><p className="admin-panel-copy">{recentFailures.length ? `${recentFailures.length} kamera memiliki pengamatan gagal terhubung dalam 15 menit terakhir.` : 'Belum ada pengamatan gagal terhubung dalam 15 menit terakhir.'}</p><p className="admin-panel-copy">Hasil berasal dari percobaan pemutar, bukan pemeriksaan uptime seluruh kamera. Kamera yang belum diamati tetap berstatus belum diketahui.</p><Link className="admin-inline-link" href="/admin?tab=cameras">Buka monitoring CCTV <ArrowUpRight size={15}/></Link></section><section className="admin-panel"><div className="admin-panel-heading"><h2>Aktivitas saat ini</h2><CircleUserRound size={18}/></div><p className="admin-large-number">{count(summary.stats.online)}<span> browser online</span></p><p className="admin-panel-copy">Beberapa tab pada browser yang sama dihitung satu pengunjung. ID yang ditampilkan bersifat acak.</p><Link className="admin-inline-link" href="/admin?tab=realtime">Lihat aktivitas realtime <ArrowUpRight size={15}/></Link></section></div></>}
           {tab === 'realtime' && <VisitorActivity activity={summary.activity} cameras={cameras} online={summary.stats.online}/>}
-          {tab === 'cameras' && <CameraTable cameras={cameras} stats={summary.cameras} days={dataDays}/>}
           {tab === 'locations' && <section className="admin-panel"><div className="admin-panel-heading"><h2>Persebaran pengunjung</h2><span className="admin-tag">Khusus superadmin</span></div><p className="admin-panel-copy">{count(locations.length)} lokasi berizin dalam 24 jam terakhir, maksimal 1.000 terbaru. Lingkaran menunjukkan area perkiraan; akurasi perangkat dapat lebih rendah dari 1 km.</p><VisitorLocationSummary locations={locations}/><VisitorMap locations={locations}/>{!locations.length && <Empty text="Belum ada lokasi yang dibagikan. Pengunjung yang melewati izin tetap dapat menggunakan situs."/>}{locations.length>0 && <details className="admin-details"><summary>Lihat daftar area & waktu</summary><div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar lokasi berizin"><table><thead><tr><th>Pengunjung</th><th>Area perkiraan</th><th>Radius</th><th>Diambil</th><th>Status</th></tr></thead><tbody>{locations.map(point => <tr key={point.visitor}><td>#{point.visitor}</td><td>{point.lat.toFixed(2)}, {point.lng.toFixed(2)}</td><td>{count(Math.round(point.accuracy))} m</td><td>{dateTime(point.capturedAt)}</td><td>{point.online ? 'Online' : 'Sebelumnya'}</td></tr>)}</tbody></table></div></details>}</section>}
           {tab === 'access' && <AccessManager accounts={accounts} audit={audit} actorId={access.user_id} refresh={() => setVersion(value => value+1)}/>}
+        </>}
         </>}
         <footer className="admin-footer"><span>{summary ? `Diperbarui ${dateTime(summary.stats.updatedAt)}` : 'Menunggu layanan data'} · Estimasi berdasarkan browser</span><Link href="/privasi">Privasi & retensi data</Link></footer>
       </main></div>

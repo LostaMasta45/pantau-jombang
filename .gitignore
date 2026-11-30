@@ -5,5 +5,8 @@ node_modules/
 *.log
 *.tsbuildinfo
 .local/
+.next-baseline/
+.next-health/
+.next-location/
 .vercel/
 /Ayam_Afco_video_no_watermark.mp4

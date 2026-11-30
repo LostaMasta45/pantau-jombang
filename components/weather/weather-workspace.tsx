@@ -49,12 +49,11 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
   const [playbackSpeed,setPlaybackSpeed]=useState(1);
   const [opacity,setOpacity]=useState(.72),[settings,setSettings]=useState(false),[retryTiles,setRetryTiles]=useState(0),[resetMap,setResetMap]=useState(0);
   const gps=useCurrentLocation(visible);
-  const [approximateLocation,setApproximateLocation]=useState(false);
   const gpsInRegion=!!gps.fix&&inJombang(gps.fix);
   const [notice,setNotice]=useState(''),[shareFallback,setShareFallback]=useState(''),[selectedTime,setSelectedTime]=useState<string|null>(null);
   const [rainCoverage,setRainCoverage]=useState<RainMapCoverage>({frameId:'',state:'loading'});
   const autoplayInitialized=useRef(false),restoredFrame=useRef('');
-  const forecast=useWeather<ForecastData>(ready?`/api/weather/forecast?lat=${point.lat.toFixed(3)}&lng=${point.lng.toFixed(3)}`:null,900000,ready);
+  const forecast=useWeather<ForecastData>(ready?`/api/weather/forecast?lat=${point.lat.toFixed(4)}&lng=${point.lng.toFixed(4)}`:null,900000,ready);
   const alerts=useWeather<AlertData>('/api/weather/alerts',60000,ready);
   const rain=useWeather<RadarData>('/api/weather/radar',60000,ready&&rainEnabled);
   const villageForecast=useWeather<ForecastData>(pendingVillage?`/api/weather/forecast?adm4=${pendingVillage}`:null,1800000,ready&&!!pendingVillage);
@@ -80,7 +79,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
   useEffect(()=>{
     const media=window.matchMedia('(min-width:900px)');const resize=()=>setDesktop(media.matches);resize();media.addEventListener('change',resize);
     const read=()=>{
-      gps.stop();setApproximateLocation(false);
+      gps.stop();
       const params=new URLSearchParams(location.search),id=Number(params.get('camera')),camera=cameras.find(item=>item.id===id);
       const lat=params.get('lat'),lng=params.get('lng'),candidate={lat:Number(lat),lng:Number(lng)};
       const code=params.get('adm4')||'',entry=villageByCode.get(code);
@@ -122,15 +121,15 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
 
   useEffect(()=>{
     const fix=gps.fix;
-    if(!gps.enabled||!gps.fresh||!fix||!gpsInRegion||!gps.precise&&!approximateLocation)return;
+    if(!gps.enabled||!gps.fresh||!fix||!gpsInRegion)return;
     setPoint(previous=>Math.abs(previous.lat-fix.lat)<.00001&&Math.abs(previous.lng-fix.lng)<.00001?previous:{lat:fix.lat,lng:fix.lng});
     setLabel(gps.precise?'Lokasiku':'Lokasiku (perkiraan)');setSelectedId(null);setVillage('');setPendingVillage('');
-  },[gps.enabled,gps.fix,gps.fresh,gps.precise,gpsInRegion,approximateLocation]);
-  useEffect(()=>{if(!gps.enabled||!gps.fresh||!gpsInRegion||!gps.precise&&!approximateLocation)setLabel(previous=>previous.startsWith('Lokasiku')?'Titik lokasi terakhir':previous);},[gps.enabled,gps.fresh,gps.precise,gpsInRegion,approximateLocation]);
-  function toggleCurrentLocation(){setApproximateLocation(false);gps.toggle();}
-  function stopCurrentLocation(){setApproximateLocation(false);gps.stop();}
+  },[gps.enabled,gps.fix,gps.fresh,gps.precise,gpsInRegion]);
+  useEffect(()=>{if(!gps.enabled||!gps.fresh||!gpsInRegion)setLabel(previous=>previous.startsWith('Lokasiku')?'Titik lokasi terakhir':previous);},[gps.enabled,gps.fresh,gpsInRegion]);
+  function toggleCurrentLocation(){gps.toggle();}
+  function stopCurrentLocation(){gps.stop();}
 
-  const selectPoint=useCallback((position:Position)=>{gps.stop();setApproximateLocation(false);setPoint(position);setLabel('Titik pilihan di Jombang');setSelectedId(null);setVillage('');setPendingVillage('');setTab('forecast');},[gps.stop]);
+  const selectPoint=useCallback((position:Position)=>{gps.stop();setPoint(position);setLabel('Titik pilihan di Jombang');setSelectedId(null);setVillage('');setPendingVillage('');setTab('forecast');},[gps.stop]);
   const updateRainCoverage=useCallback((next:RainMapCoverage)=>{setRainCoverage(previous=>previous.frameId===next.frameId&&previous.state===next.state?previous:next);},[]);
   const frameStatus=useCallback((id:string,status:'ready'|'error')=>{
     if(status==='ready'){failedFrames.current.delete(id);setDisplayedId(id);setTileError('');return;}
@@ -164,8 +163,8 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
           <header className="wx-location-dialog-header"><DialogTitle>Pilih lokasi cuaca</DialogTitle><DialogDescription>Cari lokasi atau pilih kecamatan dan desa.</DialogDescription></header><div className="wx-location-dialog-body">
           <div className="wx-search-field"><Search size={18}/><Input type="search" aria-label="Cari desa atau kecamatan" placeholder="Cari desa atau kecamatan…" maxLength={120} value={query} onChange={event=>setQuery(event.target.value)}/></div>
           <button type="button" className="wx-center-location" onClick={()=>{selectPoint(JOMBANG_CENTER);setLabel('Pusat Jombang');setLocationOpen(false);openForecast();setResetMap(value=>value+1);}}><Compass size={18}/><span>Pusat Jombang<small>Kembali ke pusat kota</small></span></button>
-          {query.trim()?<div className="wx-location-results">{searchedVillages.map(item=><button type="button" key={item.code} onClick={()=>{gps.stop();setApproximateLocation(false);setVillage(item.code);setDistrict(item.district);setPendingVillage(item.code);}}><span className="wx-result-icon"><MapPin size={17}/></span><span><strong>{item.name}</strong><small>Kecamatan {districtByCode.get(item.district)?.name}</small></span>{pendingVillage===item.code&&<Check size={16}/>}</button>)}{!searchedVillages.length&&<p className="weather-muted">Desa belum ditemukan. Coba nama kecamatan atau pilih langsung di peta.</p>}</div>:null}
-          <details className="wx-village-disclosure" open={!query.trim()}><summary>Pilih kecamatan dan desa</summary><LocationRegionSelector district={district} village={village} onDistrict={value=>{setDistrict(value);setVillage('');setPendingVillage('');}} onVillage={value=>{gps.stop();setApproximateLocation(false);setVillage(value);setPendingVillage(value);}}/></details>
+          {query.trim()?<div className="wx-location-results">{searchedVillages.map(item=><button type="button" key={item.code} onClick={()=>{gps.stop();setVillage(item.code);setDistrict(item.district);setPendingVillage(item.code);}}><span className="wx-result-icon"><MapPin size={17}/></span><span><strong>{item.name}</strong><small>Kecamatan {districtByCode.get(item.district)?.name}</small></span>{pendingVillage===item.code&&<Check size={16}/>}</button>)}{!searchedVillages.length&&<p className="weather-muted">Desa belum ditemukan. Coba nama kecamatan atau pilih langsung di peta.</p>}</div>:null}
+          <details className="wx-village-disclosure" open={!query.trim()}><summary>Pilih kecamatan dan desa</summary><LocationRegionSelector district={district} village={village} onDistrict={value=>{setDistrict(value);setVillage('');setPendingVillage('');}} onVillage={value=>{gps.stop();setVillage(value);setPendingVillage(value);}}/></details>
           {pendingVillage&&<WeatherLoading compact label="Mencari lokasi desa"/>}</div><footer className="wx-location-dialog-footer"><MapPin size={16} aria-hidden="true"/><span>Kamu juga bisa memilih titik di peta.</span></footer>
         </LocationDialog>
       </Dialog>
@@ -184,7 +183,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
 </div></aside>
       <div className="wx-map-stage">
       <WxMap point={point} deviceLocation={gps.enabled&&gps.fix?{...gps.fix,fresh:gps.fresh}:null} alerts={alerts.data?.alerts||EMPTY_ALERTS} frames={frames} frame={frame} rainEnabled={rainEnabled&&!!rain.data?.enabled} preload={playing&&visible} opacity={opacity} desktop={desktop} reset={resetMap} retry={retryTiles} onPoint={selectPoint} onFrameStatus={frameStatus} onRainCoverage={updateRainCoverage} onReady={mapReady} onLoadProgress={mapLoadProgress}/>
-      <CurrentLocationStatus location={gps} inRegion={gpsInRegion} approximate={approximateLocation} onApproximate={()=>setApproximateLocation(true)} onStop={stopCurrentLocation}/>
+      <CurrentLocationStatus location={gps} inRegion={gpsInRegion} onCenter={()=>setResetMap(value=>value+1)} onStop={stopCurrentLocation}/>
       <p className="wx-map-pick-hint"><MapPin size={13}/>Sentuh peta untuk cek cuaca di titik lain</p>
       <div className="wx-map-tools"><div className="wx-map-zoom"/><button type="button" aria-label="Kembali ke lokasi pilihan" title="Kembali ke lokasi pilihan" onClick={()=>setResetMap(value=>value+1)}><Compass size={19}/></button><Popover.Root open={settings} onOpenChange={setSettings}><Popover.Trigger asChild><button type="button" aria-label="Pengaturan lapisan hujan"><SlidersHorizontal size={19}/></button></Popover.Trigger><Popover.Portal><Popover.Content className="wx-layer-settings" side="left" align="start" sideOffset={10} aria-label="Pengaturan lapisan hujan"><strong>Lapisan estimasi hujan</strong><label>Transparansi<input type="range" min={.25} max={1} step={.05} value={opacity} onChange={event=>setOpacity(Number(event.target.value))}/></label><p>Biru dan hijau ringan, kuning dan jingga sedang, merah dan ungu lebih kuat. Arti warna tersedia di tab Hujan.</p></Popover.Content></Popover.Portal></Popover.Root></div>
       <button type="button" className="wx-alert-pill" data-warning={activeAlerts.length>0} aria-label={alertLabel} title={alertLabel} onClick={()=>chooseTab('alerts')}><TriangleAlert size={16}/><span className="wx-alert-label">{alertLabel}</span></button>
@@ -195,6 +194,6 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
       </div>
     </main>
     </div>
-    {entry.visible&&<WeatherEntryLoading progress={entry.progress} status={entry.status} leaving={entry.leaving} onSkip={entry.dismiss}/>}
+    {entry.visible&&<WeatherEntryLoading status={entry.status} leaving={entry.leaving} onSkip={entry.dismiss}/>}
   </div></MotionConfig></LazyMotion>;
 }

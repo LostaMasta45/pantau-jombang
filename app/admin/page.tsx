@@ -15,7 +15,7 @@ export default async function AdminPage({searchParams}: {searchParams: Promise<{
     return <main className="admin-auth-card"><h1>Dashboard belum tersedia.</h1><p>Koneksi atau konfigurasi database perlu diselesaikan. Data pengunjung tidak ditampilkan sampai layanan siap.</p><Link href="/admin/login">Buka halaman masuk</Link></main>;
   }
   const {tab: query} = await searchParams;
-  let tab: AdminTab = ['overview','realtime','cameras','locations','access'].includes(query ?? '') ? query as AdminTab : 'overview';
-  if (access.role !== 'superadmin' && ['locations','access'].includes(tab)) tab = 'overview';
+  let tab: AdminTab = ['overview','realtime','cameras','locations','access','system'].includes(query ?? '') ? query as AdminTab : 'overview';
+  if (access.role !== 'superadmin' && ['locations','access','system'].includes(tab)) tab = 'overview';
   return <AdminDashboard access={access} tab={tab} cameras={cameras.map(({id, name, category}) => ({id, name, category}))}/>;
 }

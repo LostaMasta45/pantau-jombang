@@ -7,11 +7,14 @@
 .map-entry-art { display: flex; justify-content: center; width: 100%; padding-block: 24px 30px; }
 .map-entry-card .map-idea-route-traveler { --map-idea-animation: map-idea-follow-route 3.2s linear infinite; }
 .map-entry-card[data-reduced] .map-idea-route-traveler { --map-idea-animation: map-entry-route-gentle 8s linear infinite; }
-.map-entry-card[data-reduced] .map-idea-progress { --map-idea-animation: map-idea-soft-pulse 4.8s linear infinite; transform: translateX(110%); }
 .map-entry-copy { text-align: center; }
 .map-entry-copy h2 { margin: 0 0 8px; color: var(--primary); font-size: clamp(18px, 2vw, 24px); font-weight: 650; line-height: 1.3; letter-spacing: -.8px; }
 .map-entry-copy p { margin: 0; font-size: 11px; line-height: 1.7; color: var(--muted-foreground); }
-.map-entry-track { width: min(100%, 220px); margin-top: 22px; }
+.map-entry-progress { width: min(100%, 220px); margin-top: 22px; }
+.map-entry-progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 10px; color: var(--muted-foreground); }
+.map-entry-progress-top strong { min-width: 4ch; color: var(--primary); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.map-entry-track { width: 100%; margin-top: 10px; }
+.map-entry-card[data-reduced] .home-loader-progress-fill { transition: none; }
 .map-entry-skip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-top: 8px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--primary); cursor: pointer; font: inherit; font-size: 10px; }
 .map-entry-skip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @keyframes map-entry-arrive { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }

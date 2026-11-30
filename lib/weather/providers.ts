@@ -43,7 +43,7 @@ function slot(time:string,data:Json,index?:number):ForecastSlot{
 export function unavailablePointForecast():ForecastData{return {meta:{source:'Open-Meteo',sourceUrl:'https://open-meteo.com/',retrievedAt:new Date().toISOString(),sourceUpdatedAt:null,status:'unavailable',message:'Prakiraan sekitar lokasi belum dapat dimuat. Coba lagi sebentar.'},location:null,slots:[],intervalMinutes:60};}
 export async function getPointForecast(point:Position):Promise<ForecastData>{
   if(!inJombang(point))throw new Error('Point outside Jombang');
-  const latitude=point.lat.toFixed(3),longitude=point.lng.toFixed(3);
+  const latitude=point.lat.toFixed(4),longitude=point.lng.toFixed(4);
   const variables='temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m';
   const url=new URL(OPEN_METEO);url.search=new URLSearchParams({latitude,longitude,timezone:'UTC',forecast_days:'3',past_hours:'1',current:variables,hourly:variables+',precipitation_probability'}).toString();
   const body=await json(url.href,900),hourly=object(body.hourly),current=object(body.current);
