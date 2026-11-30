@@ -12,13 +12,16 @@ import type {CameraHealth} from '@/lib/camera-health';
 
 type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string;framesOnly?:boolean};
 type Presentation='compact'|'focus';
-export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange}:{
-  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;
+type WebkitDocument=Document&{webkitFullscreenElement?:Element|null;webkitExitFullscreen?:()=>Promise<void>|void};
+type WebkitElement=HTMLDivElement&{webkitRequestFullscreen?:()=>Promise<void>|void};
+
+export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange,onFullscreenChange}:{
+  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;onFullscreenChange?:(fullscreen:boolean)=>void;
 }){
   const recoveryAttempts=useRef(0);
   const [descriptor,setDescriptor]=useState<Descriptor|null>(null);const [phase,setPhase]=useState<'connecting'|'connected'|'unavailable'|'paused'>('connecting');
   const [reason,setReason]=useState('');const [retry,setRetry]=useState(0);const [paused,setPaused]=useState(false);const [visible,setVisible]=useState(true);
-  const [infoOpen,setInfoOpen]=useState(false);const [copied,setCopied]=useState(false);const [shareFallback,setShareFallback]=useState('');const [feedback,setFeedback]=useState('');const [menuOpen,setMenuOpen]=useState(false);const [menuKeyboard,setMenuKeyboard]=useState(false);const [nativeFull,setNativeFull]=useState(false);const [zoom,setZoom]=useState(1);const [fps,setFps]=useState(10);
+  const [infoOpen,setInfoOpen]=useState(false);const [copied,setCopied]=useState(false);const [shareFallback,setShareFallback]=useState('');const [feedback,setFeedback]=useState('');const [menuOpen,setMenuOpen]=useState(false);const [menuKeyboard,setMenuKeyboard]=useState(false);const [nativeFull,setNativeFull]=useState(false);const [immersiveFull,setImmersiveFull]=useState(false);const [zoom,setZoom]=useState(1);const [fps,setFps]=useState(10);
   const [mediaReady,setMediaReady]=useState(false);const [saving,setSaving]=useState(false);const [saveError,setSaveError]=useState('');
   const [loadingVisible,setLoadingVisible]=useState(true);
   useEffect(()=>{
@@ -30,7 +33,13 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const stage=useRef<HTMLDivElement>(null);const playerRoot=useRef<HTMLDivElement>(null);const moreTrigger=useRef<HTMLButtonElement>(null);const shareInput=useRef<HTMLInputElement>(null);const downloadAbort=useRef<AbortController|null>(null);const downloadTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);const downloadUrl=useRef<string|null>(null);const live=useRef<HTMLImageElement>(null);const zoomed=useRef<HTMLDivElement>(null);const fullTrigger=useRef<HTMLButtonElement>(null);
   const pan=useRef({x:0,y:0});const pointer=useRef<{x:number;y:number;left:number;top:number}|null>(null);
   const telemetryCamera=useRef(camera.id);
-  const full=presentation==='focus'||nativeFull;
+  const isFullscreen=nativeFull||immersiveFull;
+  const full=presentation==='focus'||isFullscreen;
+  useEffect(()=>{
+    onFullscreenChange?.(isFullscreen);
+    return()=>{onFullscreenChange?.(false);};
+  },[isFullscreen,onFullscreenChange]);
+  useEffect(()=>{setImmersiveFull(false);},[camera.id]);
   useEffect(()=>{
     if(telemetryCamera.current!==camera.id){telemetryCamera.current=camera.id;recordCamera(camera.id,paused||!visible?'paused':'connecting');return;}
     recordCamera(camera.id,phase);
@@ -40,9 +49,20 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     if(phase==='connected'||phase==='unavailable')onHealthChange?.(camera.id,phase);
   },[camera.id,phase,onHealthChange]);
   useEffect(()=>{
+    const doc=document as WebkitDocument;
     const visibility=()=>setVisible(!document.hidden);visibility();document.addEventListener('visibilitychange',visibility);
-    const fullscreen=()=>setNativeFull(document.fullscreenElement===playerRoot.current);document.addEventListener('fullscreenchange',fullscreen);
-    return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('fullscreenchange',fullscreen);};
+    const onFsChange=()=>{
+      const active=(doc.fullscreenElement??doc.webkitFullscreenElement)===playerRoot.current;
+      setNativeFull(active);
+      if(active)setImmersiveFull(false);
+    };
+    document.addEventListener('fullscreenchange',onFsChange);
+    document.addEventListener('webkitfullscreenchange',onFsChange);
+    return()=>{
+      document.removeEventListener('visibilitychange',visibility);
+      document.removeEventListener('fullscreenchange',onFsChange);
+      document.removeEventListener('webkitfullscreenchange',onFsChange);
+    };
   },[]);
   useEffect(()=>{recoveryAttempts.current=0;},[camera.id]);
   useEffect(()=>{
@@ -109,10 +129,32 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   useEffect(()=>{if(!feedback&&!copied)return;const timer=setTimeout(()=>{setFeedback('');setCopied(false);},2600);return()=>clearTimeout(timer);},[feedback,copied]);
   useEffect(()=>{if(shareFallback)shareInput.current?.focus();},[shareFallback]);
   const fullscreen=useCallback(async()=>{
-    if(document.fullscreenElement===playerRoot.current){await document.exitFullscreen().catch(()=>{});return;}
-    try{if(!playerRoot.current?.requestFullscreen)throw new Error();await playerRoot.current.requestFullscreen();}
-    catch{onPresentationChange('focus');setFeedback('Layar penuh tidak tersedia. Kamera dibuka dalam mode fokus.');}
-  },[onPresentationChange]);
+    const doc=document as WebkitDocument;
+    const root=playerRoot.current as WebkitElement|null;
+    if((doc.fullscreenElement??doc.webkitFullscreenElement)===root){
+      if(doc.exitFullscreen)await doc.exitFullscreen().catch(()=>{});
+      else if(doc.webkitExitFullscreen)await Promise.resolve(doc.webkitExitFullscreen()).catch(()=>{});
+      setNativeFull(false);
+      return;
+    }
+    if(immersiveFull){
+      setImmersiveFull(false);
+      return;
+    }
+    try{
+      if(root?.requestFullscreen){
+        await root.requestFullscreen();
+        return;
+      }
+      if(root?.webkitRequestFullscreen){
+        await Promise.resolve(root.webkitRequestFullscreen());
+        return;
+      }
+      throw new Error('Fullscreen API unavailable');
+    }catch{
+      setImmersiveFull(true);
+    }
+  },[immersiveFull]);
   useEffect(()=>{
     const handle=(event:KeyboardEvent)=>{
       const target=event.target;
@@ -120,12 +162,13 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
       if(menuOpen)return;
       if(event.key.toLowerCase()==='f'){event.preventDefault();void fullscreen();}
       if(event.key==='Escape'&&!document.fullscreenElement){
-        if(infoOpen){event.preventDefault();setInfoOpen(false);moreTrigger.current?.focus();}
+        if(immersiveFull){event.preventDefault();setImmersiveFull(false);fullTrigger.current?.focus();}
+        else if(infoOpen){event.preventDefault();setInfoOpen(false);moreTrigger.current?.focus();}
         else if(presentation==='focus'){event.preventDefault();onPresentationChange('compact');fullTrigger.current?.focus();}
       }
     };
     document.addEventListener('keydown',handle);return()=>document.removeEventListener('keydown',handle);
-  },[fullscreen,presentation,onPresentationChange,infoOpen,menuOpen]);
+  },[fullscreen,immersiveFull,presentation,onPresentationChange,infoOpen,menuOpen]);
   const adjust=(value:number)=>{pan.current={x:0,y:0};setZoom(Math.min(3,Math.max(1,value)));};
   useEffect(()=>{if(!full){pan.current={x:0,y:0};setZoom(1);}},[full]);
   const reconnect=()=>{recoveryAttempts.current=0;setPaused(false);setRetry(value=>value+1);};
@@ -155,9 +198,12 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const status=phase==='connected'&&mediaReady?(relayFrames?'Live foto berkala':'Terhubung'):phase==='connecting'?'Menghubungkan':phase==='paused'?'Dijeda':'Tidak tersedia';
   const isConnected=phase==='connected'&&mediaReady;
   const showLoading=phase==='connecting'||isConnected&&loadingVisible;
-  return <div className="camera-player" ref={playerRoot} data-presentation={presentation} data-phase={phase} role="region" aria-label={`Tayangan ${camera.name}`}>
-    <div className="fullscreen-camera-name">{camera.name}</div>
-    <div className={`viewer-stage ${nativeFull?'is-full':''}`} ref={stage} data-phase={phase}>
+  return <div className="camera-player" ref={playerRoot} data-presentation={presentation} data-phase={phase} data-immersive-full={immersiveFull?'true':undefined} role="region" aria-label={`Tayangan ${camera.name}`}>
+    <div className="fullscreen-camera-name">
+      <span>{camera.name}</span>
+      <Button variant="ghost" className="fullscreen-exit-action" aria-label="Keluar layar penuh" onClick={()=>void fullscreen()}><Minimize size={16}/><span>Keluar</span></Button>
+    </div>
+    <div className={`viewer-stage ${isFullscreen?'is-full':''}`} ref={stage} data-phase={phase}>
       <div className={`video-viewport ${zoom>1?'zoomed':''}`} onDoubleClick={()=>{if(!full)onPresentationChange('focus');}}
         onPointerDown={event=>{if(zoom<=1||pointer.current)return;pointer.current={x:event.clientX,y:event.clientY,left:pan.current.x,top:pan.current.y};event.currentTarget.setPointerCapture(event.pointerId);}}
         onPointerMove={event=>{if(!pointer.current||!zoomed.current)return;const rect=event.currentTarget.getBoundingClientRect();pan.current={x:Math.max(-rect.width*(zoom-1)/2,Math.min(rect.width*(zoom-1)/2,pointer.current.left+event.clientX-pointer.current.x)),y:Math.max(-rect.height*(zoom-1)/2,Math.min(rect.height*(zoom-1)/2,pointer.current.top+event.clientY-pointer.current.y))};zoomed.current.style.transform=`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`;}}
@@ -175,13 +221,14 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
           </>}
         </div>
         <span className="video-live-badge" data-connected={isConnected}>{isConnected?<><span/>{relayFrames?'FOTO BERKALA':'LIVE'}</>:<><CameraIcon size={11}/>CCTV PUBLIK</>}</span>
+        <button type="button" className="stage-fullscreen-action" aria-label={isFullscreen?'Keluar layar penuh':'Buka layar penuh'} onClick={event=>{event.stopPropagation();void fullscreen();}}>{isFullscreen?<Minimize size={16}/>:<Maximize size={16}/>}</button>
         {zoom>1&&<span className="zoom-hint">{Math.round(zoom*100)}% · geser gambar</span>}
       </div>
     </div>
     <div className="camera-status-line"><span className="connection-status" data-phase={phase} role="status" aria-live="polite">{phase==='connecting'?<LoaderCircle size={12} className="spin"/>:<span/>}{status}</span><span className="connection-description">{isConnected?(relayFrames?`Pembaruan ${fps===5?'4':'2'} dtk · ${lastFrame}`:'Gambar dari kamera'):phase==='paused'?'Koneksi dihentikan sementara':'Koneksi mengikuti kamera'}</span></div>
     <div className="camera-main-actions">
       <Button variant="ghost" className="play-action" disabled={phase==='connecting'||phase==='unavailable'} onClick={()=>setPaused(value=>!value)}>{paused||phase==='paused'?<Play size={16}/>:<Pause size={16}/>}<span>{paused||phase==='paused'?'Putar':'Jeda'}</span></Button>
-      <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={presentation==='focus'} onClick={()=>{if(nativeFull)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{nativeFull?'Keluar':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
+      <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={presentation==='focus'} onClick={()=>{if(isFullscreen)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{isFullscreen?'Keluar':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
       <Button variant="ghost" size="icon" className={`player-favorite ${favorite?'is-favorite':''}`} aria-label={favorite?'Hapus kamera dari favorit':'Simpan kamera ke favorit'} aria-pressed={favorite} title={favorite?'Hapus dari favorit':'Simpan ke favorit'} onClick={onToggleFavorite}><Star size={17} fill={favorite?'currentColor':'none'}/></Button>
       <DropdownMenu.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
         <DropdownMenu.Trigger asChild><Button ref={moreTrigger} variant="ghost" className="camera-more-trigger" aria-label="Detail dan opsi kamera" onPointerDown={()=>setMenuKeyboard(false)} onKeyDown={()=>setMenuKeyboard(true)}><span>Detail</span><ChevronDown className="camera-more-chevron" size={14}/></Button></DropdownMenu.Trigger>
@@ -198,7 +245,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     <div className="camera-secondary-content" tabIndex={full||infoOpen?0:-1} role="region" aria-label="Pengaturan dan informasi kamera">
     <div className="focus-tools" hidden={!full}>
       <div><span>Zoom gambar</span><Button variant="ghost" size="icon" aria-label="Perkecil gambar" disabled={zoom<=1} onClick={()=>adjust(zoom-.25)}><ZoomOut size={16}/></Button><Button variant="ghost" className="zoom-value" aria-label="Reset zoom gambar ke 100 persen" onClick={()=>adjust(1)}>{Math.round(zoom*100)}%</Button><Button variant="ghost" size="icon" aria-label="Perbesar gambar" disabled={zoom>=3||!isConnected} onClick={()=>adjust(zoom+.25)}><ZoomIn size={16}/></Button></div>
-      <Button variant="ghost" className="native-fullscreen-action" onClick={()=>void fullscreen()}>{nativeFull?<Minimize size={16}/>:<Maximize size={16}/>}<span>{nativeFull?'Keluar layar penuh':'Layar penuh'}</span><kbd>F</kbd></Button>
+      <Button variant="ghost" className="native-fullscreen-action" onClick={()=>void fullscreen()}>{isFullscreen?<Minimize size={16}/>:<Maximize size={16}/>}<span>{isFullscreen?'Keluar layar penuh':'Layar penuh'}</span><kbd>F</kbd></Button>
     </div>
     {phase==='unavailable'&&reason&&<p className="camera-error-reason">{reason}</p>}
     <Collapsible.Root open={infoOpen} onOpenChange={setInfoOpen}>

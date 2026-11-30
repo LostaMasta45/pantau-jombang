@@ -7,8 +7,8 @@ type Presentation='compact'|'focus';
 type Drag={id:number;start:number;distance:number;top:number};
 
 // Presentation changes resize this host; they never reparent or remount its player.
-export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,heading,children,weatherOpen=false}:{
-  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;heading:ReactNode;children:ReactNode;weatherOpen?:boolean;
+export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,heading,children,weatherOpen=false,fullscreen=false}: {
+  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;heading:ReactNode;children:ReactNode;weatherOpen?:boolean;fullscreen?:boolean;
 }){
   const panel=useRef<HTMLElement>(null);
   const animation=useRef<{stop:()=>void}|null>(null);
@@ -50,30 +50,43 @@ export function CameraDetailPanel({cameraId,label,presentation,onPresentationCha
 
   useLayoutEffect(()=>{
     const element=panel.current;if(!element)return;
+    if(fullscreen){
+      drag.current=null;animation.current?.stop();element.style.transform='';element.style.opacity='1';
+    }
+  },[fullscreen]);
+
+  useLayoutEffect(()=>{
+    const element=panel.current;if(!element)return;
     animation.current?.stop();
     element.style.opacity='1';
     const top=element.offsetTop;
     const offset=previousTop.current===null?0:previousTop.current-top;
     previousTop.current=top;
-    if(window.matchMedia('(max-width:899px)').matches&&offset&&!reduced){
+    if(window.matchMedia('(max-width:899px)').matches&&offset&&!reduced&&!fullscreen){
       // FLIP translation only: the final CSS size changes once, with no video scaling.
-      animation.current=animate(element,{transform:[`translateY(${offset}px)`,'translateY(0px)']},{type:'spring',duration:.5,bounce:.2});
+      const controls=animate(element,{transform:[`translateY(${offset}px)`,'translateY(0px)']},{type:'spring',duration:.42,bounce:.15});
+      animation.current=controls;
+      void controls.then(()=>{if(animation.current===controls&&panel.current)panel.current.style.transform='';});
     }else element.style.transform='';
-  },[presentation,reduced]);
+  },[presentation,reduced,fullscreen]);
 
   useLayoutEffect(()=>{
     const element=panel.current;if(!element||!entrance)return;
     animation.current?.stop();
-    animation.current=animate(element,reduced?{opacity:[0,1]}:{opacity:[0,1],transform:['translateY(12px)','translateY(0px)']},{duration:reduced ? .12 : window.matchMedia('(max-width:899px)').matches ? .24 : .18,ease:[.23,1,.32,1]});
+    const controls=animate(element,reduced?{opacity:[0,1]}:{opacity:[0,1],transform:['translateY(12px)','translateY(0px)']},{duration:reduced ? .12 : window.matchMedia('(max-width:899px)').matches ? .24 : .18,ease:[.23,1,.32,1]});
+    animation.current=controls;
+    void controls.then(()=>{if(animation.current===controls&&panel.current)panel.current.style.transform='';});
   },[cameraId,entrance,reduced]);
 
   const settle=(distance:number)=>{
     const element=panel.current;if(!element)return;
     if(reduced){element.style.transform='';return;}
-    animation.current=animate(element,{transform:[`translateY(${distance}px)`,'translateY(0px)']},{type:'spring',duration:.5,bounce:.2});
+    const controls=animate(element,{transform:[`translateY(${distance}px)`,'translateY(0px)']},{type:'spring',duration:.42,bounce:.15});
+    animation.current=controls;
+    void controls.then(()=>{if(animation.current===controls&&panel.current)panel.current.style.transform='';});
   };
   const start=(event:PointerEvent<HTMLButtonElement>)=>{
-    if(drag.current||event.button!==0||document.fullscreenElement)return;
+    if(drag.current||event.button!==0||document.fullscreenElement||fullscreen)return;
     const element=panel.current;if(!element)return;
     animation.current?.stop();element.style.transform='';element.style.opacity='1';
     drag.current={id:event.pointerId,start:event.clientY,distance:0,top:element.offsetTop};dragged.current=false;
@@ -99,7 +112,7 @@ export function CameraDetailPanel({cameraId,label,presentation,onPresentationCha
     }else settle(current.distance);
   };
 
-  return <section ref={panel} className="camera-detail" data-presentation={presentation} data-weather-open={weatherOpen||undefined} aria-label={label}>
+  return <section ref={panel} className="camera-detail" data-presentation={presentation} data-weather-open={weatherOpen||undefined} data-fullscreen={fullscreen||undefined} aria-label={label}>
     <button type="button" className="detail-sheet-grip" aria-label={presentation==='focus'?'Kecilkan panel kamera':'Perbesar panel kamera'} aria-expanded={presentation==='focus'}
       onPointerDown={start} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}
       onKeyDown={()=>{dragged.current=false;}} onClick={()=>{if(dragged.current){dragged.current=false;return;}onPresentationChange(presentation==='focus'?'compact':'focus');}}>
