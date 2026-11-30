@@ -47,3 +47,7 @@ Intro peta dan cuaca berbagi jam antar fallback route/halaman, selesai sekitar d
 Font Plus Jakarta Sans yang sama tersedia sebagai WOFF2 (60.452 byte, sebelumnya TTF 176.288 byte). Peta, pemutar, radar, dan monitoring admin tetap dipisahkan dari route yang tidak menggunakannya. Thumbnail memakai ukuran responsif dan lazy loading yang sudah tersedia. Status marker diperbarui pada objek Leaflet yang sama; filter menambah/menghapus marker tanpa membangun ulang peta. Preview tile awal ditemukan dari HTML pada peta mobile. Tidak ada perubahan mekanisme model 3D.
 
 Lihat laporan pengukuran lokal di `performance-2026-11-30.md`. Hasil lokal bukan skor PageSpeed produksi. Tidak ada push atau deploy dalam tahap ini.
+
+## Produksi VPS
+
+Deployment production memasang `pantau-jombang-health-worker.service` sebagai service systemd terpisah setelah `deploy.sh` selesai. Service memakai direktori `.local/camera-health` yang sama dengan aplikasi, restart otomatis setelah crash, aktif saat boot, dan dijalankan sebagai user deployment dengan `NoNewPrivileges` serta `PrivateTmp`. Jika job deploy berhenti pada pemeriksaan `sudo`, VPS perlu memberi izin passwordless khusus untuk `systemctl`, `tee` pada unit service, `chown` direktori monitoring, dan `journalctl` status worker.
