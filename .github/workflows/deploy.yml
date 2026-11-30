@@ -1,0 +1,58 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: pantau-jombang-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Run existing deploy script over SSH
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$VPS_HOST" || -z "$VPS_USER" || -z "$VPS_SSH_KEY" ]]; then
+            echo "Configure VPS_HOST, VPS_USER, and VPS_SSH_KEY in repository secrets." >&2
+            exit 1
+          fi
+
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/pantau-jombang-ssh.XXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$ssh_dir/deploy_key"
+          unset VPS_SSH_KEY
+
+          # Public host key already trusted in the owner's local known_hosts.
+          # Update this pin after verifying the host key if the VPS is replaced.
+          printf '%s\n' 'pantau-jombang-production ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICvE2Op54RgUH1RCTXqi4Q6bSAMpddi1UpNHzD6bJW+t' > "$ssh_dir/known_hosts"
+
+          ssh -T -p 22 \
+            -i "$ssh_dir/deploy_key" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=pantau-jombang-production \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o GlobalKnownHostsFile=/dev/null \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=6 \
+            "$VPS_USER@$VPS_HOST" \
+            'bash /opt/apps/pantau-jombang-src/deploy.sh'
