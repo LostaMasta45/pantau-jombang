@@ -1,0 +1,574 @@
+import {promises as fs} from 'node:fs';
+import path from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {gunzipSync, gzipSync} from 'node:zlib';
+import sharp from 'sharp';
+import {healthDirectory} from '../health/store';
+import type {Position} from '../catalog';
+import type {SatelliteRain, SatelliteRainLevel} from './types';
+
+export const BMKG_RAIN_IMAGE_URL = 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_RP_Jatim.png';
+export const BMKG_WOFI_URL = 'https://stamet-juanda.bmkg.go.id/radar/';
+export const BMKG_RAIN_ATTRIBUTION = 'BMKG Inderaja · Satelit Himawari-9 Potensi Hujan Jatim';
+
+// Verified equirectangular mapping of H08_RP_Jatim.png (1543x1372):
+// 112.5E -> x=685.5, 114.5E -> x=1369.5, -7.5S -> y=685.5 => 342.0 px/deg.
+const REF_LNG = 112.5;
+const REF_LAT = -7.5;
+const REF_X = 685.5;
+const REF_Y = 685.5;
+const PX_PER_DEG = 342.0;
+
+// Generous crop around Kabupaten Jombang (lng ~110.8..113.8, lat ~-8.8..-6.2),
+// staying completely inside the map area and avoiding BMKG's top banner & right legend.
+const CROP_X = 104;
+const CROP_Y = 240;
+const CROP_W = 1028;
+const CROP_H = 892;
+
+const MAX_ARCHIVE_FRAMES = 12;
+const MAX_ARCHIVE_AGE_SEC = 3 * 3600;
+const REFRESH_TTL_MS = 60_000;
+const PNG_MAGIC = '89504e470d0a1a0a';
+const TRANSPARENT_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAarVyFEAAAAASUVORK5CYII=',
+  'base64',
+);
+
+const rainDirectory = path.join(healthDirectory, 'bmkg-rain');
+
+type CachedGrid = {
+  stamp: number;
+  time: string;
+  grid: Uint8Array;
+};
+
+const gridCache = new Map<number, CachedGrid>();
+let lastRefreshAt = 0;
+let lastModifiedHeader: string | null = null;
+let lastEtagHeader: string | null = null;
+let refreshPending: Promise<number | null> | null = null;
+
+function lngToCropX(lng: number) {
+  return REF_X + (lng - REF_LNG) * PX_PER_DEG - CROP_X;
+}
+
+function latToCropY(lat: number) {
+  return REF_Y + (REF_LAT - lat) * PX_PER_DEG - CROP_Y;
+}
+
+function classifyRgb(r: number, g: number, b: number): number {
+  // Exact BMKG H08_RP_Jatim.png rain classes:
+  // 1 Slight:     (127, 255, 255)
+  // 2 Moderate:   ( 85, 255,  85)
+  // 3 Heavy:      (255, 255,  85)
+  // 4 Very Heavy: (255,  42,  85)
+  if (Math.abs(r - 127) <= 24 && g >= 230 && b >= 230) return 1;
+  if (Math.abs(r - 85) <= 24 && g >= 230 && Math.abs(b - 85) <= 24) return 2;
+  if (r >= 230 && g >= 230 && Math.abs(b - 85) <= 24) return 3;
+  if (r >= 230 && Math.abs(g - 42) <= 26 && Math.abs(b - 85) <= 26) return 4;
+  return 0;
+}
+
+function isDryBackground(r: number, g: number, b: number): boolean {
+  // Pure white sea (255, 255, 255) or tan land (255, 226, 171)
+  if (r >= 242 && g >= 242 && b >= 242) return true;
+  if (r >= 240 && Math.abs(g - 226) <= 18 && Math.abs(b - 171) <= 20) return true;
+  return false;
+}
+
+function buildClassGrid(rgb: Buffer): Uint8Array {
+  const total = CROP_W * CROP_H;
+  const grid = new Uint8Array(total);
+  const lineMask = new Uint8Array(total);
+
+  for (let i = 0, p = 0; i < total; i++, p += 3) {
+    const r = rgb[p];
+    const g = rgb[p + 1];
+    const b = rgb[p + 2];
+    const cls = classifyRgb(r, g, b);
+    if (cls > 0) {
+      grid[i] = cls;
+    } else if (!isDryBackground(r, g, b)) {
+      // Any non-rain, non-background pixel is a BMKG border, gridline, tick, or text overlay.
+      lineMask[i] = 1;
+    }
+  }
+
+  // Iteratively heal BMKG overlay lines/dashes/borders sitting inside rain cells.
+  // Lines on dry land stay 0 because they lack rain neighbors.
+  const next = new Uint8Array(total);
+  for (let pass = 0; pass < 5; pass++) {
+    next.set(grid);
+    let changed = false;
+    for (let y = 1; y < CROP_H - 1; y++) {
+      const row = y * CROP_W;
+      for (let x = 1; x < CROP_W - 1; x++) {
+        const idx = row + x;
+        if (!lineMask[idx] || grid[idx] > 0) continue;
+        let sum = 0;
+        let rainCount = 0;
+        let dryCount = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const nRow = (y + dy) * CROP_W;
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nIdx = nRow + x + dx;
+            const v = grid[nIdx];
+            if (v > 0) {
+              sum += v;
+              rainCount++;
+            } else if (!lineMask[nIdx]) {
+              dryCount++;
+            }
+          }
+        }
+        if (rainCount >= 3 && rainCount >= dryCount) {
+          next[idx] = Math.max(1, Math.min(4, Math.round(sum / rainCount)));
+          changed = true;
+        }
+      }
+    }
+    grid.set(next);
+    if (!changed) break;
+  }
+
+  return grid;
+}
+
+function rememberGrid(stamp: number, grid: Uint8Array) {
+  gridCache.set(stamp, {stamp, time: new Date(stamp * 1000).toISOString(), grid});
+  if (gridCache.size > MAX_ARCHIVE_FRAMES + 4) {
+    const sorted = [...gridCache.keys()].sort((a, b) => a - b);
+    while (sorted.length > MAX_ARCHIVE_FRAMES) {
+      const oldest = sorted.shift()!;
+      gridCache.delete(oldest);
+    }
+  }
+}
+
+async function persistGrid(stamp: number, grid: Uint8Array) {
+  try {
+    await fs.mkdir(rainDirectory, {recursive: true});
+    const target = path.join(rainDirectory, `${stamp}.bin.gz`);
+    const exists = await fs.access(target).then(() => true, () => false);
+    if (!exists) {
+      const compressed = gzipSync(grid, {level: 6});
+      const temp = `${target}.${process.pid}.${randomUUID()}.tmp`;
+      try {
+        await fs.writeFile(temp, compressed, {flag: 'wx'});
+        await fs.rename(temp, target);
+      } finally {
+        await fs.unlink(temp).catch(() => {});
+      }
+    }
+
+    // Prune stale frames beyond retention count or age
+    const nowSec = Math.floor(Date.now() / 1000);
+    const entries = await fs.readdir(rainDirectory).catch(() => []);
+    const stamps = entries
+      .map(name => /^(\d{10})\.bin\.gz$/.exec(name))
+      .filter((match): match is RegExpExecArray => !!match)
+      .map(match => Number(match[1]))
+      .sort((a, b) => a - b);
+
+    const cutoff = nowSec - MAX_ARCHIVE_AGE_SEC;
+    const toRemove = new Set<number>();
+    for (const s of stamps) {
+      if (s < cutoff) toRemove.add(s);
+    }
+    const kept = stamps.filter(s => !toRemove.has(s));
+    while (kept.length > MAX_ARCHIVE_FRAMES) {
+      toRemove.add(kept.shift()!);
+    }
+    await Promise.all(
+      [...toRemove].map(s => fs.unlink(path.join(rainDirectory, `${s}.bin.gz`)).catch(() => {})),
+    );
+  } catch {
+    // Disk archive is best-effort; in-memory cache still serves tiles cleanly.
+  }
+}
+
+async function listDiskStamps(): Promise<number[]> {
+  try {
+    const entries = await fs.readdir(rainDirectory);
+    const nowSec = Math.floor(Date.now() / 1000);
+    return entries
+      .map(name => /^(\d{10})\.bin\.gz$/.exec(name))
+      .filter((match): match is RegExpExecArray => !!match)
+      .map(match => Number(match[1]))
+      .filter(s => s >= nowSec - MAX_ARCHIVE_AGE_SEC && s <= nowSec + 300)
+      .sort((a, b) => a - b)
+      .slice(-MAX_ARCHIVE_FRAMES);
+  } catch {
+    return [];
+  }
+}
+
+async function loadGrid(stamp: number): Promise<CachedGrid | null> {
+  const cached = gridCache.get(stamp);
+  if (cached) return cached;
+  try {
+    const raw = await fs.readFile(path.join(rainDirectory, `${stamp}.bin.gz`));
+    const unpacked = gunzipSync(raw);
+    if (unpacked.byteLength !== CROP_W * CROP_H) return null;
+    const grid = new Uint8Array(unpacked.buffer, unpacked.byteOffset, unpacked.byteLength);
+    rememberGrid(stamp, grid);
+    return gridCache.get(stamp) || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function refreshBmkgRainFrame(force = false): Promise<number | null> {
+  const now = Date.now();
+  if (!force && now - lastRefreshAt < REFRESH_TTL_MS && gridCache.size > 0) {
+    return Math.max(...gridCache.keys());
+  }
+  if (refreshPending) return refreshPending;
+
+  refreshPending = (async () => {
+    const headers: Record<string, string> = {Accept: 'image/png'};
+    if (!force && lastModifiedHeader && gridCache.size > 0) {
+      headers['If-Modified-Since'] = lastModifiedHeader;
+    }
+    if (!force && lastEtagHeader && gridCache.size > 0) {
+      headers['If-None-Match'] = lastEtagHeader;
+    }
+
+    const response = await fetch(BMKG_RAIN_IMAGE_URL, {
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000),
+      headers,
+    });
+
+    if (response.status === 304 && gridCache.size > 0) {
+      lastRefreshAt = Date.now();
+      return Math.max(...gridCache.keys());
+    }
+
+    if (!response.ok) {
+      throw new Error(`BMKG Himawari HTTP ${response.status}`);
+    }
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('image/png')) {
+      throw new Error('Unexpected BMKG Himawari format');
+    }
+    const contentLength = Number(response.headers.get('content-length') || 0);
+    if (contentLength > 5_000_000 || !response.body) {
+      throw new Error('Invalid BMKG Himawari size');
+    }
+
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 5_000_000) throw new Error('BMKG Himawari exceeds size limit');
+        chunks.push(value);
+      }
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+
+    const png = Buffer.concat(chunks);
+    if (png.length < 8 || png.subarray(0, 8).toString('hex') !== PNG_MAGIC) {
+      throw new Error('Invalid BMKG Himawari PNG');
+    }
+
+    const meta = await sharp(png).metadata();
+    if (!meta.width || !meta.height || meta.width < CROP_X + CROP_W || meta.height < CROP_Y + CROP_H) {
+      throw new Error('Unexpected BMKG Himawari dimensions');
+    }
+
+    const lastMod = response.headers.get('last-modified');
+    const parsedMod = lastMod ? Date.parse(lastMod) : NaN;
+    const rawStamp = Number.isFinite(parsedMod) ? Math.floor(parsedMod / 1000) : Math.floor(Date.now() / 1000);
+    // Align to 10-minute Himawari-9 observation slot for clean, consistent timeline stamps
+    const stamp = Math.floor(rawStamp / 600) * 600;
+
+    const rgb = await sharp(png)
+      .extract({left: CROP_X, top: CROP_Y, width: CROP_W, height: CROP_H})
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+
+    const grid = buildClassGrid(rgb);
+    rememberGrid(stamp, grid);
+    await persistGrid(stamp, grid);
+
+    lastRefreshAt = Date.now();
+    lastModifiedHeader = lastMod;
+    lastEtagHeader = response.headers.get('etag');
+    return stamp;
+  })().finally(() => {
+    refreshPending = null;
+  });
+
+  return refreshPending;
+}
+
+export async function getBmkgRainHistory(): Promise<{
+  frames: Array<{id: string; stamp: number; time: string}>;
+  latestStamp: number | null;
+}> {
+  try {
+    await refreshBmkgRainFrame(false);
+  } catch {
+    // Fall back to any recent frames already archived in memory or disk
+  }
+
+  const diskStamps = await listDiskStamps();
+  const merged = new Set<number>([...gridCache.keys(), ...diskStamps]);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const stamps = [...merged]
+    .filter(s => s >= nowSec - MAX_ARCHIVE_AGE_SEC && s <= nowSec + 300)
+    .sort((a, b) => a - b)
+    .slice(-MAX_ARCHIVE_FRAMES);
+
+  const frames = stamps.map(stamp => ({
+    id: `bmkg-${stamp}`,
+    stamp,
+    time: new Date(stamp * 1000).toISOString(),
+  }));
+
+  return {
+    frames,
+    latestStamp: stamps.length ? stamps[stamps.length - 1] : null,
+  };
+}
+
+function lerp(a: number, b: number, t: number) {
+  return Math.round(a + (b - a) * t);
+}
+
+// Vivid BMKG/WOFI-aligned rain color ramp:
+// 0..1 Slight (Green) -> 1..2 Moderate (Yellow) -> 2..3 Heavy (Orange) -> 3..4 Very Heavy (Red-Magenta)
+function colorForIntensity(v: number): [number, number, number, number] {
+  if (v < 0.16) return [0, 0, 0, 0];
+  if (v <= 1.0) {
+    const t = Math.min(1, (v - 0.16) / 0.84);
+    return [lerp(36, 26, t), lerp(218, 187, t), lerp(121, 90, t), Math.round(60 + 150 * t)];
+  }
+  if (v <= 2.0) {
+    const t = v - 1.0;
+    return [lerp(34, 250, t), lerp(197, 204, t), lerp(94, 21, t), lerp(210, 228, t)];
+  }
+  if (v <= 3.0) {
+    const t = v - 2.0;
+    return [lerp(250, 249, t), lerp(204, 115, t), lerp(21, 22, t), lerp(228, 240, t)];
+  }
+  const t = Math.min(1, v - 3.0);
+  if (t < 0.65) {
+    const u = t / 0.65;
+    return [lerp(249, 239, u), lerp(115, 42, u), lerp(22, 42, u), lerp(240, 248, u)];
+  }
+  const u = (t - 0.65) / 0.35;
+  return [lerp(239, 192, u), lerp(42, 38, u), lerp(42, 211, u), 250];
+}
+
+export async function renderBmkgRainTile(
+  frameId: string,
+  z: number,
+  x: number,
+  y: number,
+): Promise<Buffer | null> {
+  const match = /^bmkg-(\d{10})$/.exec(frameId);
+  if (!match) return null;
+  const stamp = Number(match[1]);
+  const entry = await loadGrid(stamp);
+  if (!entry) return null;
+
+  const {grid} = entry;
+  const size = 256;
+  const n = 2 ** z;
+
+  // Compute crop coordinates for all 256 columns and 256 rows once
+  const cxArr = new Float64Array(size);
+  const cyArr = new Float64Array(size);
+
+  let minCx = Infinity;
+  let maxCx = -Infinity;
+  for (let px = 0; px < size; px++) {
+    const lng = ((x + (px + 0.5) / size) / n) * 360 - 180;
+    const cx = lngToCropX(lng);
+    cxArr[px] = cx;
+    if (cx < minCx) minCx = cx;
+    if (cx > maxCx) maxCx = cx;
+  }
+
+  let minCy = Infinity;
+  let maxCy = -Infinity;
+  for (let py = 0; py < size; py++) {
+    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + (py + 0.5) / size)) / n))) * 180) / Math.PI;
+    const cy = latToCropY(lat);
+    cyArr[py] = cy;
+    if (cy < minCy) minCy = cy;
+    if (cy > maxCy) maxCy = cy;
+  }
+
+  if (maxCx < 0 || minCx >= CROP_W - 1 || maxCy < 0 || minCy >= CROP_H - 1) {
+    return TRANSPARENT_PNG;
+  }
+
+  const rgba = Buffer.allocUnsafe(size * size * 4);
+  let hasPaint = false;
+
+  for (let py = 0; py < size; py++) {
+    const cy = cyArr[py];
+    const rowOut = py * size * 4;
+    if (cy < 0 || cy >= CROP_H - 1) {
+      rgba.fill(0, rowOut, rowOut + size * 4);
+      continue;
+    }
+    const y0 = Math.floor(cy);
+    const fy = cy - y0;
+    const fy1 = 1 - fy;
+    const r0 = y0 * CROP_W;
+    const r1 = (y0 + 1) * CROP_W;
+
+    for (let px = 0; px < size; px++) {
+      const cx = cxArr[px];
+      const out = rowOut + px * 4;
+      if (cx < 0 || cx >= CROP_W - 1) {
+        rgba[out] = 0;
+        rgba[out + 1] = 0;
+        rgba[out + 2] = 0;
+        rgba[out + 3] = 0;
+        continue;
+      }
+      const x0 = Math.floor(cx);
+      const fx = cx - x0;
+      const fx1 = 1 - fx;
+
+      const v00 = grid[r0 + x0];
+      const v10 = grid[r0 + x0 + 1];
+      const v01 = grid[r1 + x0];
+      const v11 = grid[r1 + x0 + 1];
+
+      if (v00 === 0 && v10 === 0 && v01 === 0 && v11 === 0) {
+        rgba[out] = 0;
+        rgba[out + 1] = 0;
+        rgba[out + 2] = 0;
+        rgba[out + 3] = 0;
+        continue;
+      }
+
+      const v = v00 * fx1 * fy1 + v10 * fx * fy1 + v01 * fx1 * fy + v11 * fx * fy;
+      const [r, g, b, a] = colorForIntensity(v);
+      rgba[out] = r;
+      rgba[out + 1] = g;
+      rgba[out + 2] = b;
+      rgba[out + 3] = a;
+      if (a > 0) hasPaint = true;
+    }
+  }
+
+  if (!hasPaint) return TRANSPARENT_PNG;
+
+  return sharp(rgba, {raw: {width: size, height: size, channels: 4}})
+    .png({compressionLevel: 6})
+    .toBuffer();
+}
+
+const LEVEL_MAP: SatelliteRainLevel[] = ['none', 'light', 'moderate', 'heavy', 'very-heavy'];
+const LEVEL_LABEL: Record<SatelliteRainLevel, string> = {
+  none: 'Tidak tampak hujan',
+  light: 'Potensi hujan ringan',
+  moderate: 'Potensi hujan sedang',
+  heavy: 'Potensi hujan lebat',
+  'very-heavy': 'Potensi hujan sangat lebat',
+};
+const SHORT_LEVEL_LABEL: Record<SatelliteRainLevel, string> = {
+  none: 'cerah/berawan',
+  light: 'ringan',
+  moderate: 'sedang',
+  heavy: 'lebat',
+  'very-heavy': 'sangat lebat',
+};
+
+export async function sampleBmkgRainAt(point: Position): Promise<SatelliteRain | null> {
+  const history = await getBmkgRainHistory();
+  if (!history.latestStamp) return null;
+  const entry = await loadGrid(history.latestStamp);
+  if (!entry) return null;
+
+  // Require the frame to be within the last 45 minutes to report as live satellite status
+  if (Date.now() - entry.stamp * 1000 > 45 * 60_000) return null;
+
+  const cx = Math.round(lngToCropX(point.lng));
+  const cy = Math.round(latToCropY(point.lat));
+  if (cx < 0 || cx >= CROP_W || cy < 0 || cy >= CROP_H) return null;
+
+  const {grid} = entry;
+  // Exact point (plus immediate 1px neighbor check so single-pixel boundaries stay steady)
+  let atPoint = grid[cy * CROP_W + cx];
+  if (atPoint === 0) {
+    let hitCount = 0;
+    let maxImmediate = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      const ny = cy + dy;
+      if (ny < 0 || ny >= CROP_H) continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx;
+        if (nx < 0 || nx >= CROP_W) continue;
+        const v = grid[ny * CROP_W + nx];
+        if (v > 0) {
+          hitCount++;
+          if (v > maxImmediate) maxImmediate = v;
+        }
+      }
+    }
+    if (hitCount >= 3) atPoint = maxImmediate;
+  }
+
+  // Max intensity within ~3 km radius (9 px at 342 px/deg ≈ 2.9 km)
+  let nearbyMax = atPoint;
+  const radius = 9;
+  const r2 = radius * radius;
+  for (let dy = -radius; dy <= radius; dy++) {
+    const ny = cy + dy;
+    if (ny < 0 || ny >= CROP_H) continue;
+    for (let dx = -radius; dx <= radius; dx++) {
+      if (dx * dx + dy * dy > r2) continue;
+      const nx = cx + dx;
+      if (nx < 0 || nx >= CROP_W) continue;
+      const v = grid[ny * CROP_W + nx];
+      if (v > nearbyMax) nearbyMax = v;
+    }
+  }
+
+  const level = LEVEL_MAP[atPoint] ?? 'none';
+  const nearbyLevel = LEVEL_MAP[nearbyMax] ?? 'none';
+
+  let label: string;
+  let detail: string;
+  if (atPoint > 0) {
+    label = LEVEL_LABEL[level];
+    detail =
+      nearbyMax > atPoint
+        ? `Terdeteksi di titik ini (hingga ${SHORT_LEVEL_LABEL[nearbyLevel]} dalam radius 3 km).`
+        : 'Terdeteksi langsung pada citra potensi hujan satelit BMKG Himawari-9.';
+  } else if (nearbyMax > 0) {
+    label = `Hujan ${SHORT_LEVEL_LABEL[nearbyLevel]} di sekitar`;
+    detail = `Terdeteksi dalam radius ~3 km dari titik ini pada satelit BMKG Himawari-9.`;
+  } else {
+    label = 'Belum tampak awan hujan di satelit';
+    detail = 'Citra potensi hujan BMKG Himawari-9 belum mendeteksi hujan dalam radius 3 km.';
+  }
+
+  return {
+    level,
+    nearbyLevel,
+    label,
+    detail,
+    observedAt: entry.time,
+    source: 'BMKG Himawari-9',
+    sourceUrl: BMKG_RAIN_IMAGE_URL,
+  };
+}

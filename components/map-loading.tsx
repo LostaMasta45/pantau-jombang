@@ -1,6 +1,6 @@
 'use client';
 
-import {memo, useLayoutEffect, useRef, useState} from 'react';
+import {memo, useLayoutEffect, useRef} from 'react';
 import {ArrowUpRight} from 'lucide-react';
 import {useLoadingReducedMotion} from '@/components/camera-loading-art';
 import {MapRouteLoadingArt} from '@/components/map-loading-concepts';
@@ -9,13 +9,13 @@ import {useIntroGate} from '@/components/intro-clock';
 import {useIntroProgress} from '@/components/use-intro-progress';
 import './map-loading.css';
 
-export function useMapEntry(active: boolean, _ready: boolean) {
-  const entry = useIntroGate('map',active,180);
-  return {loading:entry.visible,leaving:entry.leaving,dismiss:entry.dismiss};
+export function useMapEntry(active: boolean, ready: boolean) {
+  const entry = useIntroGate('map', active, 180, ready);
+  return {loading: entry.visible, leaving: entry.leaving, dismiss: entry.dismiss};
 }
 
 export const MapLoading=memo(function MapLoading({progress, leaving, onSkip}: {progress?: number; leaving?: boolean; onSkip?: () => void}) {
-  const entry = useIntroProgress(true,180,'map');
+  const entry = useIntroProgress(true, 180, 'map');
   leaving = leaving ?? entry.leaving;
   onSkip = onSkip ?? entry.dismiss;
   const reduced = useLoadingReducedMotion();

@@ -23,8 +23,8 @@ export function HomeWeatherSummary(){
   return <LazyMotion features={features} strict><section ref={host} className="home-weather-feature home-section" id="cuaca" aria-labelledby="home-weather-title">
     <div className="home-weather-card">
       <div className="home-weather-copy"><span className="home-weather-badge"><CloudSun size={15} aria-hidden="true"/>ADA YANG BARU DI KOTAMU<span>CUACA</span></span><h2 id="home-weather-title">Sebelum berangkat,<br/><span>lihat juga langitnya.</span></h2><p>Jalanan sudah kamu lihat.<br className="home-weather-desktop-break"/> Sekarang, kenali cuaca di sekitarnya.</p>
-        <ul className="home-weather-capabilities"><li><CloudSun size={16} aria-hidden="true"/><span>Prakiraan per jam</span></li><li><CloudRain size={16} aria-hidden="true"/><span>Peta estimasi hujan</span></li><li><ShieldCheck size={16} aria-hidden="true"/><span>Peringatan BMKG</span></li></ul>
-        <Link href="/cuaca" className="home-weather-cta" prefetch={false}>Lihat cuaca Jombang<span><ArrowUpRight size={19} aria-hidden="true"/></span></Link>
+        <ul className="home-weather-capabilities"><li><CloudSun size={16} aria-hidden="true"/><span>Prakiraan per jam</span></li><li><CloudRain size={16} aria-hidden="true"/><span>Peta potensi hujan BMKG</span></li><li><ShieldCheck size={16} aria-hidden="true"/><span>Peringatan BMKG</span></li></ul>
+        <Link href="/cuaca" className="home-weather-cta">Lihat cuaca Jombang<span><ArrowUpRight size={19} aria-hidden="true"/></span></Link>
         <span className="home-weather-small-note">Cuaca, peta, dan CCTV. Dalam satu pandangan.</span>
       </div>
       <div className="home-weather-visual" aria-hidden="true"><div className="home-weather-visual-grid"/><div className="home-weather-location"><MapPin size={12}/>JOMBANG, JAWA TIMUR</div><div className="home-weather-art" data-sky-active={inView}><WeatherSkyArt still/></div><div className="home-weather-visual-label"><span>LANGIT BOLEH BERUBAH.</span><strong>Kita tetap terhubung<span>.</span></strong></div></div>

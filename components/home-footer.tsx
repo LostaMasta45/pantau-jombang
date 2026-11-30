@@ -11,13 +11,14 @@ export function HomeFooter() {
         <p>Dari Jombang, untuk Jombang.<br/>Satu tempat untuk merasa lebih dekat dengan kotamu.</p>
         <span className={styles.location}><MapPin size={14} aria-hidden="true"/>Jombang, Jawa Timur</span>
       </div>
-      <div className={styles.invitation}><span>KOTA KITA. DALAM SATU PANDANGAN.</span><h2>Kotamu,<br/><em>selalu dekat.</em></h2><Link href="/pantau" prefetch={false}>Jelajahi kamera<ArrowUpRight size={18} aria-hidden="true"/></Link></div>
+      <div className={styles.invitation}><span>KOTA KITA. DALAM SATU PANDANGAN.</span><h2>Kotamu,<br/><em>selalu dekat.</em></h2><Link href="/pantau">Jelajahi kamera<ArrowUpRight size={18} aria-hidden="true"/></Link></div>
       <nav className={styles.links} aria-label="Navigasi footer">
         <span>JELAJAHI</span>
-        <Link href="/pantau" prefetch={false}>Peta kamera<ArrowUpRight size={15} aria-hidden="true"/></Link>
-        <Link href="/pantau?view=list&favorites=1" prefetch={false}>Kamera favorit<ArrowUpRight size={15} aria-hidden="true"/></Link>
+        <Link href="/pantau">Peta kamera<ArrowUpRight size={15} aria-hidden="true"/></Link>
+        <Link href="/cuaca">Cuaca Jombang<ArrowUpRight size={15} aria-hidden="true"/></Link>
+        <Link href="/pantau?view=list&favorites=1">Kamera favorit<ArrowUpRight size={15} aria-hidden="true"/></Link>
         <Link href="/privasi">Privasi & lokasi<ArrowUpRight size={15} aria-hidden="true"/></Link>
-        <Link href="/admin">Ruang pengelola<ArrowUpRight size={15} aria-hidden="true"/></Link>
+        <Link href="/admin" prefetch={false}>Ruang pengelola<ArrowUpRight size={15} aria-hidden="true"/></Link>
       </nav>
     </div>
     <div className={styles.bottom}><span>© 2026 Pantau Jombang · Penampil independen.</span><a href="https://cctv.jombangkab.go.id/v2/" target="_blank" rel="noreferrer">Sumber CCTV: Diskominfo Jombang<ArrowUpRight size={13} aria-hidden="true"/></a></div>

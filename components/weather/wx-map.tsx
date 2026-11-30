@@ -129,7 +129,8 @@ export default function WxMap(props:Props){
       };
       for(const frame of wanted){
         const existing=layers.current.get(frame.id);if(existing){if(existing.loaded)activate(frame,existing);continue;}
-        const layer=L.tileLayer(frame.tileUrl,{pane:'wxRain',className:'wx-rain-tiles',tileSize:256,minNativeZoom:5,maxNativeZoom:RAIN_MAX_NATIVE_ZOOM,maxZoom:19,opacity:0,keepBuffer:0,updateWhenIdle:true,updateWhenZooming:false,attribution:'<a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> / NOAA / Open-Meteo'});
+        const attribution=frame.source==='librewxr'?'<a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> / NOAA / Open-Meteo':'<a href="https://inderaja.bmkg.go.id/" target="_blank" rel="noopener">BMKG Inderaja</a> · Himawari-9';
+        const layer=L.tileLayer(frame.tileUrl,{pane:'wxRain',className:'wx-rain-tiles',tileSize:256,minNativeZoom:5,maxNativeZoom:RAIN_MAX_NATIVE_ZOOM,maxZoom:19,opacity:0,keepBuffer:0,updateWhenIdle:true,updateWhenZooming:false,attribution});
         const entry:RainLayer={layer,loaded:false,failed:false};layers.current.set(frame.id,entry);
         layer.on('loading',()=>{entry.failed=false;entry.loaded=false;if(latest.current.frame?.id===frame.id)reportCoverage();});layer.on('tileerror',()=>{entry.failed=true;});
         layer.on('load',()=>{entry.loaded=true;activate(frame,entry);});layer.addTo(map.current);
@@ -142,5 +143,5 @@ export default function WxMap(props:Props){
   },[ready,props.frame,props.frames,props.rainEnabled,props.preload,props.retry,reportCoverage]);
   useEffect(()=>{for(const [id,entry] of layers.current)entry.layer.setOpacity(props.rainEnabled&&id===displayed.current?props.opacity:0);},[props.opacity,props.rainEnabled]);
   useEffect(()=>{if(!props.retry)return;for(const entry of layers.current.values())entry.layer.redraw();},[props.retry]);
-  return <div className="wx-map-host"><div ref={container} className="wx-map-canvas" role="region" aria-label="Peta cuaca Jombang. Sentuh lokasi di dalam batas wilayah untuk melihat prakiraan, atau gunakan tombol Cari lokasi."/>{baseLoading&&!message&&<div className="wx-map-message" role="status">Memuat peta?</div>}{message&&<div className="wx-map-message" role="status">{message}{baseFailed&&<button type="button" onClick={()=>{setMessage('');setBaseAttempt(value=>value+1);}}>Coba lagi</button>}<button type="button" aria-label="Tutup pesan peta" onClick={()=>setMessage('')}>×</button></div>}</div>;
+  return <div className="wx-map-host"><div ref={container} className="wx-map-canvas" role="region" aria-label="Peta cuaca Jombang. Sentuh lokasi di dalam batas wilayah untuk melihat prakiraan, atau gunakan tombol Cari lokasi."/>{baseLoading&&!message&&<div className="wx-map-message" role="status">Memuat peta…</div>}{message&&<div className="wx-map-message" role="status">{message}{baseFailed&&<button type="button" onClick={()=>{setMessage('');setBaseAttempt(value=>value+1);}}>Coba lagi</button>}<button type="button" aria-label="Tutup pesan peta" onClick={()=>setMessage('')}>×</button></div>}</div>;
 }

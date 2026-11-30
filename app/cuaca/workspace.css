@@ -133,3 +133,20 @@ html[data-theme=dark] .wx-app{--wx-shadow:0 10px 34px #0003}html[data-theme=dark
   .wx-location-dialog-header p { font-size:.875rem; margin-top:6px; }
   .wx-location-dialog-footer { padding-block:10px; }
 }
+
+/* Live BMKG Himawari-9 satellite rain status badge in point forecast */
+.wx-satellite-rain { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; margin:0 0 18px; border:1px solid var(--border); border-radius:14px; background:var(--background); }
+.wx-satellite-rain[data-active=true] { border-color:var(--theme-green-border); background:var(--theme-green-surface); }
+.wx-satellite-rain[data-level=moderate] { border-color:#ca8a0455; background:#facc151a; }
+.wx-satellite-rain[data-level=heavy] { border-color:#ea580c66; background:#f973161c; }
+.wx-satellite-rain[data-level=very-heavy] { border-color:#dc262666; background:#ef44441e; }
+.wx-satellite-dot { flex:none; width:10px; height:10px; margin-top:5px; border-radius:50%; background:var(--muted-foreground); opacity:.5; }
+.wx-satellite-rain[data-level=light] .wx-satellite-dot { background:#1abb5a; opacity:1; box-shadow:0 0 0 3px #1abb5a33; }
+.wx-satellite-rain[data-level=moderate] .wx-satellite-dot { background:#eab308; opacity:1; box-shadow:0 0 0 3px #facc1538; }
+.wx-satellite-rain[data-level=heavy] .wx-satellite-dot { background:#f97316; opacity:1; box-shadow:0 0 0 3px #f9731638; }
+.wx-satellite-rain[data-level=very-heavy] .wx-satellite-dot { background:#ef4444; opacity:1; box-shadow:0 0 0 3px #ef444438; }
+.wx-satellite-copy { min-width:0; flex:1; }
+.wx-satellite-kicker { display:flex; align-items:center; gap:5px; font-size:.6875rem; font-weight:650; letter-spacing:.07em; color:var(--muted-foreground); }
+.wx-satellite-kicker svg { flex:none; color:var(--primary); }
+.wx-satellite-copy strong { display:block; margin-top:4px; font-size:.9375rem; font-weight:600; line-height:1.4; color:var(--foreground); }
+.wx-satellite-copy p { margin:3px 0 0; font-size:.8125rem; line-height:1.55; color:var(--muted-foreground); }

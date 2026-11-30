@@ -50,7 +50,7 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   const destinationContext=useMemo(()=>({destination,setDestination}),[destination]);
   useEffect(()=>{const cancel=()=>setDestination(null);window.addEventListener('popstate',cancel);return()=>window.removeEventListener('popstate',cancel);},[]);
   const [visit,setVisit]=useState({pathname,internal:false});
-  // Update before children commit, so returning Home cannot open its entry modal.
+  // Update before children commit, so returning Home or switching tabs skips entry modals.
   if(visit.pathname!==pathname)setVisit({pathname,internal:true});
   const navigation=state?.pathname===pathname?state:null;
   const explorer=pathname==='/pantau'||pathname==='/baru';
@@ -60,7 +60,7 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   const routeTab=params.get('favorites')==='1'?'favorites':params.get('view')==='list'?'list':'map';
   return <NavigationContext.Provider value={setNavigation}><ClientNavigationContext.Provider value={visit.internal}><DestinationContext.Provider value={destinationContext}>
     {children}
-    {publicPage&&<MobileNav active={explorer?navigation?.active??routeTab:pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&(navigation?.loading??routeTab==='map')}/>}
+    {publicPage&&<MobileNav active={explorer?navigation?.active??routeTab:pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&(navigation?.loading??(!visit.internal&&routeTab==='map'))}/>}
   </DestinationContext.Provider></ClientNavigationContext.Provider></NavigationContext.Provider>;
 }
 

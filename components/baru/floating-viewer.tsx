@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import {startTransition,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
+import {startTransition,useCallback,useDeferredValue,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {Collapsible} from 'radix-ui';
 import {Camera as CameraIcon,Search,Star,MapPin,Map,LayoutGrid,ChevronDown,X,Info,Compass,ArrowRight,Check,ArrowUpRight,PanelLeftClose,PanelLeftOpen,CloudRain} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -80,12 +80,9 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
   const focusDetailHeading=useCallback((heading:HTMLHeadingElement|null)=>{detailHeading.current=heading;heading?.focus({preventScroll:true});},[]);
 
   useEffect(()=>{
-    if(view!=='map'||hasViewedMap)return;
-    // Paint the lightweight loader before Leaflet and marker initialization start.
-    let secondFrame=0;
-    const firstFrame=requestAnimationFrame(()=>{secondFrame=requestAnimationFrame(()=>startTransition(()=>setHasViewedMap(true)));});
-    return()=>{cancelAnimationFrame(firstFrame);cancelAnimationFrame(secondFrame);};
-  },[view,hasViewedMap]);
+    if(!ready||view!=='map'||hasViewedMap)return;
+    setHasViewedMap(true);
+  },[ready,view,hasViewedMap]);
 
   useEffect(()=>{
     const mobile=window.matchMedia('(max-width:899px)');const viewport=window.visualViewport;
@@ -100,7 +97,7 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
     update();viewport?.addEventListener('resize',update);window.addEventListener('resize',update);mobile.addEventListener('change',update);
     return()=>{viewport?.removeEventListener('resize',update);window.removeEventListener('resize',update);mobile.removeEventListener('change',update);};
   },[]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     function readLocation(){
       const params=new URLSearchParams(window.location.search);const id=Number(params.get('camera'));
       setSelectedId(cameras.some(camera=>camera.id===id)?id:null);
@@ -156,7 +153,7 @@ export function FloatingViewer({cameras,initialView='map',initialCameraId=null}:
           <Button variant="ghost" aria-pressed={view==='list'&&!onlyFavorites} className={view==='list'&&!onlyFavorites?'active':''} onClick={()=>changeView('list')}><LayoutGrid size={17}/>Daftar</Button>
           <Button variant="ghost" aria-pressed={onlyFavorites} className={onlyFavorites?'active':''} onClick={()=>changeView('list',true)}><Star size={17}/>Favorit<span className="favorite-count">{favorites.length}</span></Button>
         </nav>
-        <div className="header-actions"><Link href="/cuaca" className="explorer-weather-link" prefetch={false} aria-label="Cuaca Jombang"><CloudRain size={17}/><span>Cuaca</span></Link><ThemeToggle/><ExplorerTip label="Tentang kamera dan peta"><Button variant="ghost" size="icon" aria-label="Tentang kamera dan peta" onClick={()=>setInfoOpen(true)}><Info size={18}/></Button></ExplorerTip></div>
+        <div className="header-actions"><Link href="/cuaca" className="explorer-weather-link" aria-label="Cuaca Jombang"><CloudRain size={17}/><span>Cuaca</span></Link><ThemeToggle/><ExplorerTip label="Tentang kamera dan peta"><Button variant="ghost" size="icon" aria-label="Tentang kamera dan peta" onClick={()=>setInfoOpen(true)}><Info size={18}/></Button></ExplorerTip></div>
       </header>
       <main className="explorer-workspace">
         <section className="mobile-discovery" aria-label="Pencarian dan filter kamera">

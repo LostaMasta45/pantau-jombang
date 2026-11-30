@@ -18,9 +18,10 @@ function subscribeReduced(notify:()=>void){const query=window.matchMedia(reduced
 
 type EntryState={hydrated:boolean;mapProgress:number;forecastSettled:boolean;alertsSettled:boolean;rainSettled:boolean};
 export function useWeatherEntry({hydrated,mapProgress,forecastSettled,alertsSettled,rainSettled}:EntryState){
-  const entry=useIntroGate('weather',true,160);
-  const settled=hydrated&&mapProgress>=100&&forecastSettled&&alertsSettled&&rainSettled;
-  const status=!entry.visible&&!settled?'Membuka cuaca; sebagian data masih menyusul.':!hydrated?'Menyiapkan cuaca Jombang':mapProgress<100?'Membuka peta dan sudut kotamu':!forecastSettled?'Mengambil prakiraan sekitar lokasi':!alertsSettled?'Memeriksa peringatan BMKG':!rainSettled?'Menyiapkan lapisan estimasi hujan':'Halaman cuaca siap dibuka';
+  const mapLoaded=hydrated&&mapProgress>=100;
+  const entry=useIntroGate('weather',true,160,mapLoaded);
+  const settled=mapLoaded&&forecastSettled&&alertsSettled&&rainSettled;
+  const status=!entry.visible&&!settled?'Membuka cuaca; sebagian data masih menyusul.':!hydrated?'Menyiapkan cuaca Jombang':mapProgress<100?'Membuka peta dan sudut kotamu':!forecastSettled?'Mengambil prakiraan sekitar lokasi':!alertsSettled?'Memeriksa peringatan BMKG':!rainSettled?'Menyiapkan lapisan potensi hujan':'Halaman cuaca siap dibuka';
   return {...entry,status};
 }
 
@@ -48,7 +49,7 @@ export function WeatherEntryLoading({progress,status='Menyiapkan cuaca Jombang',
         <div className="weather-entry-track"><i style={{transform:`scaleX(${value/100})`}}/></div>
       </div>
       <span className="sr-only" role="status" aria-live="polite">{status}</span>
-      {onSkip&&<button className="weather-entry-skip" type="button" onClick={onSkip}>Buka cuaca sekarang<ArrowUpRight size={14} aria-hidden="true"/></button>}
+      {onSkip&&<button type="button" className="weather-entry-skip" onClick={onSkip}>Buka cuaca sekarang<ArrowUpRight size={14} aria-hidden="true"/></button>}
     </div>
     <span className="weather-entry-footer">DARI JOMBANG, UNTUK JOMBANG.</span>
   </div></MotionConfig></LazyMotion></ViewportLoading>;

@@ -18,7 +18,7 @@ export function HomeCameraPicks({candidates}: {candidates: Camera[]}) {
   }, [picks.length]);
 
   return <>
-    <div className="home-camera-grid">{picks.map((camera, index) => <Link href={`/pantau?camera=${camera.id}`} prefetch={false} className="home-camera-card" key={camera.id}>
+    <div className="home-camera-grid">{picks.map((camera, index) => <Link href={`/pantau?camera=${camera.id}`} className="home-camera-card" key={camera.id}>
       <div className="home-camera-photo"><HomeCameraPreview cameraId={camera.id} name={camera.name} snapshot={camera.snapshot} onUnavailable={reject}/><span className="home-card-open"><ArrowUpRight size={22} aria-hidden="true"/></span></div>
       <div className="home-camera-caption"><span>0{index + 1} / {camera.category}</span><h3>{camera.name}</h3><span className="home-camera-action">Buka kamera<ArrowRight size={16} aria-hidden="true"/></span></div>
     </Link>)}</div>

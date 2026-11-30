@@ -6,6 +6,7 @@ import {sourceAgent} from '../lib/source-tls';
 import type {HealthEvent, HealthReason, HealthSnapshot} from '../lib/camera-health';
 import {fingerprint, validSample, probeFailure, sharedSourceFailure, type Evidence} from '../lib/health/analysis';
 import {acquireLock, atomicJson, consumeRequests, readHistory, readSnapshot, retentionMs, historyLimit, storageSize} from '../lib/health/store';
+import {refreshBmkgRainFrame} from '../lib/weather/bmkg-rain';
 
 const once = process.argv.includes('--once');
 const now = Date.now();
@@ -20,7 +21,7 @@ const evidence = new Map<number, Evidence>();
 const nextDue = new Map(cameras.map(camera => [camera.id, now]));
 const inFlight = new Set<number>();
 let sourcePending: Promise<boolean> | null = null;
-let sourceCheckedAt = 0, checkpointAt = 0;
+let sourceCheckedAt = 0, checkpointAt = 0, rainCheckedAt = 0;
 let cpuAt = performance.now(), cpu = process.cpuUsage();
 let persistChain = Promise.resolve();
 // Historical samples remain; new process must rebuild evidence before a new suspicion.
@@ -76,6 +77,12 @@ async function probe(id: number) {
     }
   } finally {inFlight.delete(id);}
 }
+function pollBmkgRain() {
+  if (stopping || Date.now() - rainCheckedAt < 300_000) return;
+  rainCheckedAt = Date.now();
+  // Best-effort archive refresh of BMKG Himawari-9 rain frames; never interrupts camera probing.
+  void refreshBmkgRainFrame(true).catch(() => {});
+}
 function persist(force = false) {
   persistChain = persistChain.then(async () => {
     const stamp = Date.now();
@@ -105,6 +112,7 @@ function persist(force = false) {
 let heartbeat: ReturnType<typeof setInterval> | undefined;
 try {
   await persist(true);
+  pollBmkgRain();
   heartbeat = setInterval(() => {void persist().catch(() => stop());}, 10_000);
   console.log(`Monitoring lokal: ${cameras.length} kamera; maksimal 2 probe; ${once ? 'satu putaran' : 'terjadwal'}.`);
   if (once) {
@@ -112,6 +120,7 @@ try {
     await Promise.all(Array.from({length: 2}, async () => {while (!stopping && index < cameras.length) {const camera = cameras[index++]; await probe(camera.id); if (snapshot.source.state === 'interrupted') break;}}));
   } else {
     while (!stopping) {
+      pollBmkgRain();
       for (const id of await consumeRequests()) {
         // Manual requests cannot bypass the offline confirmation interval.
         const health = snapshot.cameras[id];
@@ -125,6 +134,5 @@ try {
   }
 } finally {
   clearInterval(heartbeat); stopped = true;
-  try {await persist(true);} finally {sourceAgent.destroy(); await release();}
-  console.log('Worker selesai; histori dipertahankan.');
-}
+  try {await persist(true);} finally {sourceAgent.destroy(); await release();}}
+console.log('Worker selesai; histori dipertahankan.');
