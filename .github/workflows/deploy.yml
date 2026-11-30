@@ -55,4 +55,22 @@ jobs:
             -o ServerAliveInterval=30 \
             -o ServerAliveCountMax=6 \
             "$VPS_USER@$VPS_HOST" \
-            'bash /opt/apps/pantau-jombang-src/deploy.sh'
+            "bash -se -- $GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          expected_commit=$1
+          cd /opt/apps/pantau-jombang-src
+
+          # Preserve committed VPS setup while incorporating production updates.
+          # Stop before deployment if the branch, working tree, or merge is unsafe.
+          test "$(git branch --show-current)" = main
+          git diff --quiet
+          git diff --cached --quiet
+          git fetch origin main
+          git -c user.name='GitHub Actions' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            merge --no-edit --no-stat origin/main
+          git merge-base --is-ancestor "$expected_commit" HEAD
+
+          bash /opt/apps/pantau-jombang-src/deploy.sh
+          git merge-base --is-ancestor "$expected_commit" HEAD
+          REMOTE
