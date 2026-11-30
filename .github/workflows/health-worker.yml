@@ -1,8 +1,6 @@
 name: Camera health worker
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions: {}
@@ -13,11 +11,11 @@ concurrency:
 
 jobs:
   worker:
-    name: Install and verify camera health worker
+    name: Inspect and configure camera health worker
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Configure systemd worker over SSH
+      - name: Inspect VPS runtime and worker environment over SSH
         shell: bash
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -38,47 +36,48 @@ jobs:
             -o HostKeyAlias=pantau-jombang-production -o HostKeyAlgorithms=ssh-ed25519 \
             -o UserKnownHostsFile="$ssh_dir/known_hosts" -o GlobalKnownHostsFile=/dev/null \
             -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
-            "$VPS_USER@$VPS_HOST" "bash -se -- $VPS_USER" <<'REMOTE'
-          set -euo pipefail
-          vps_user=$1
+            "$VPS_USER@$VPS_HOST" "bash -se" <<'REMOTE'
+          set -uo pipefail
+          echo "=== USER & TOOLS ==="
+          id
+          echo "PATH=$PATH"
+          echo "node=$(command -v node || echo MISSING)"
+          echo "npm=$(command -v npm || echo MISSING)"
+          echo "docker=$(command -v docker || echo MISSING)"
+          if sudo -n true 2>/dev/null; then echo "sudo=PASSWORDLESS"; else echo "sudo=NO"; fi
+
+          echo "=== REPO DIR ==="
           cd /opt/apps/pantau-jombang-src
-          test "$(git branch --show-current)" = main
-          git diff --quiet
-          git diff --cached --quiet
-          if ! sudo -n true 2>/dev/null; then
-            echo 'VPS deployment user does not have passwordless sudo.' >&2
-            exit 1
+          git branch --show-current
+          git status --short
+          git log -n 5 --oneline
+          ls -la
+
+          echo "=== DOCKERFILE ==="
+          if [ -f Dockerfile ]; then
+            sed -E 's/([A-Z0-9_]*(SECRET|KEY|TOKEN|PASSWORD|PASS)[A-Z0-9_]*)=.*/\1=<REDACTED>/gi' Dockerfile
+          else
+            echo "NO Dockerfile"
           fi
-          node_bin=$(command -v node)
-          test -n "$node_bin"
-          test -f node_modules/tsx/dist/cli.mjs
-          mkdir -p /opt/apps/pantau-jombang-src/.local/camera-health
-          sudo chown -R "$vps_user":"$vps_user" /opt/apps/pantau-jombang-src/.local
-          cat <<SERVICE | sudo tee /etc/systemd/system/pantau-jombang-health-worker.service >/dev/null
-          [Unit]
-          Description=Pantau Jombang camera health worker
-          Wants=network-online.target
-          After=network-online.target
 
-          [Service]
-          Type=simple
-          User=$vps_user
-          WorkingDirectory=/opt/apps/pantau-jombang-src
-          Environment=NODE_ENV=production
-          Environment=CAMERA_HEALTH_DIR=/opt/apps/pantau-jombang-src/.local/camera-health
-          ExecStart=$node_bin node_modules/tsx/dist/cli.mjs --env-file-if-exists=.env.local scripts/camera-health-worker.ts
-          Restart=always
-          RestartSec=10
-          UMask=0077
-          NoNewPrivileges=true
-          PrivateTmp=true
+          echo "=== DEPLOY.SH ==="
+          if [ -f deploy.sh ]; then
+            sed -E 's/([A-Z0-9_]*(SECRET|KEY|TOKEN|PASSWORD|PASS)[A-Z0-9_]*)=.*/\1=<REDACTED>/gi' deploy.sh
+          else
+            echo "NO deploy.sh"
+          fi
 
-          [Install]
-          WantedBy=multi-user.target
-          SERVICE
-          sudo systemctl daemon-reload
-          sudo systemctl enable --now pantau-jombang-health-worker.service
-          sleep 3
-          sudo systemctl is-active --quiet pantau-jombang-health-worker.service
-          sudo systemctl --no-pager --full status pantau-jombang-health-worker.service | sed -n '1,16p'
+          echo "=== DOCKER CONTAINERS ==="
+          docker ps -a --filter "name=pantau" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}' || true
+
+          echo "=== CONTAINER INSPECT (SAFE FIELDS) ==="
+          for c in $(docker ps -aq --filter "name=pantau" || true); do
+            docker inspect "$c" --format 'Name={{.Name}} User={{.Config.User}} WorkDir={{.Config.WorkingDir}} Restart={{.HostConfig.RestartPolicy.Name}} Mounts={{json .Mounts}} Binds={{json .HostConfig.Binds}} EnvFile={{.HostConfig.NetworkMode}}' || true
+          done
+
+          echo "=== ENV FILES PRESENT (NAMES ONLY) ==="
+          ls -la /opt/apps/pantau-jombang-src/.env* /opt/apps/pantau-jombang* 2>/dev/null || true
+
+          echo "=== EXISTING SYSTEMD UNITS ==="
+          ls -la /etc/systemd/system/*pantau* 2>/dev/null || echo "NONE"
           REMOTE
