@@ -9,7 +9,7 @@ import type {SatelliteRain, SatelliteRainLevel} from './types';
 
 export const BMKG_RAIN_IMAGE_URL = 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_RP_Jatim.png';
 export const BMKG_WOFI_URL = 'https://stamet-juanda.bmkg.go.id/radar/';
-export const BMKG_RAIN_ATTRIBUTION = 'BMKG Inderaja Â· Satelit Himawari-9 Potensi Hujan Jatim';
+export const BMKG_RAIN_ATTRIBUTION = 'BMKG Inderaja · Satelit Himawari-9 Potensi Hujan Jatim';
 
 // Verified equirectangular mapping of H08_RP_Jatim.png (1543x1372):
 // 112.5E -> x=685.5, 114.5E -> x=1369.5, -7.5S -> y=685.5 => 342.0 px/deg.
@@ -59,10 +59,10 @@ function latToCropY(lat: number) {
 
 function classifyRgb(r: number, g: number, b: number): number {
   // Exact BMKG H08_RP_Jatim.png rain classes:
-  // 1 Slight:     (127, 255, 255) â€” cold cloud / anvil canopy (kept clear on map)
-  // 2 Moderate:   ( 85, 255,  85) â€” active light-moderate rain core
-  // 3 Heavy:      (255, 255,  85) â€” active heavy rain core
-  // 4 Very Heavy: (255,  42,  85) â€” intense storm core
+  // 1 Slight:     (127, 255, 255) — cold cloud / anvil canopy (kept clear on map)
+  // 2 Moderate:   ( 85, 255,  85) — active light-moderate rain core
+  // 3 Heavy:      (255, 255,  85) — active heavy rain core
+  // 4 Very Heavy: (255,  42,  85) — intense storm core
   if (Math.abs(r - 127) <= 24 && g >= 230 && b >= 230) return 1;
   if (Math.abs(r - 85) <= 24 && g >= 230 && Math.abs(b - 85) <= 24) return 2;
   if (r >= 230 && g >= 230 && Math.abs(b - 85) <= 24) return 3;
@@ -349,28 +349,30 @@ function lerp(a: number, b: number, t: number) {
 
 // Active-core rain color ramp (BMKG Slight=1 is suppressed to transparent so
 // non-raining cold cloud canopies stay clean/white on the map):
-// 0..1 BMKG Moderate (Green) -> 1..2 BMKG Heavy (Yellow -> Orange) -> 2..3 BMKG Very Heavy (Red -> Magenta)
+// 0..1 BMKG Moderate (Green #22c55e -> #16a34a)
+// 1..2 BMKG Heavy (Yellow transition edge #facc15 -> Orange #f97316)
+// 2..3 BMKG Very Heavy (Red #ef4444 -> Deep Red #b91c1c, aligned with BMKG legend)
 function colorForActiveIntensity(s: number): [number, number, number, number] {
   if (s < 0.16) return [0, 0, 0, 0];
   if (s <= 1.0) {
     const t = Math.min(1, (s - 0.16) / 0.84);
-    return [lerp(36, 26, t), lerp(218, 187, t), lerp(121, 90, t), Math.round(55 + 150 * t)];
+    return [lerp(34, 22, t), lerp(197, 163, t), lerp(94, 74, t), Math.round(60 + 140 * t)];
   }
-  if (s <= 1.5) {
-    const t = (s - 1.0) / 0.5;
-    return [lerp(26, 250, t), lerp(187, 204, t), lerp(90, 21, t), lerp(205, 226, t)];
+  if (s <= 1.45) {
+    const t = (s - 1.0) / 0.45;
+    return [lerp(22, 250, t), lerp(163, 204, t), lerp(74, 21, t), lerp(200, 222, t)];
   }
   if (s <= 2.0) {
-    const t = (s - 1.5) / 0.5;
-    return [lerp(250, 249, t), lerp(204, 115, t), lerp(21, 22, t), lerp(226, 238, t)];
+    const t = (s - 1.45) / 0.55;
+    return [lerp(250, 249, t), lerp(204, 115, t), lerp(21, 22, t), lerp(222, 236, t)];
   }
   const t = Math.min(1, s - 2.0);
-  if (t < 0.65) {
-    const u = t / 0.65;
-    return [lerp(249, 239, u), lerp(115, 42, u), lerp(22, 42, u), lerp(238, 246, u)];
+  if (t < 0.55) {
+    const u = t / 0.55;
+    return [lerp(249, 239, u), lerp(115, 68, u), lerp(22, 68, u), lerp(236, 244, u)];
   }
-  const u = (t - 0.65) / 0.35;
-  return [lerp(239, 192, u), lerp(42, 38, u), lerp(42, 211, u), 250];
+  const u = (t - 0.55) / 0.45;
+  return [lerp(239, 185, u), lerp(68, 28, u), lerp(68, 28, u), lerp(244, 248, u)];
 }
 
 export async function renderBmkgRainTile(
@@ -486,7 +488,7 @@ export async function renderBmkgRainTile(
 // raw 0 (Dry) / 1 (Slight cold cloud) -> 'none'
 // raw 2 (BMKG Moderate) -> 'light' (Green on map)
 // raw 3 (BMKG Heavy) -> 'heavy' (Orange on map)
-// raw 4 (BMKG Very Heavy) -> 'very-heavy' (Red-Magenta on map)
+// raw 4 (BMKG Very Heavy) -> 'very-heavy' (Red on map)
 function activeLevelForClass(cls: number): SatelliteRainLevel {
   if (cls >= 4) return 'very-heavy';
   if (cls === 3) return 'heavy';
@@ -496,17 +498,17 @@ function activeLevelForClass(cls: number): SatelliteRainLevel {
 
 const ACTIVE_LEVEL_LABEL: Record<SatelliteRainLevel, string> = {
   none: 'Tidak tampak inti hujan',
-  light: 'Inti hujan ringanâ€“sedang',
+  light: 'Inti hujan ringan–sedang',
   moderate: 'Inti hujan sedang',
-  heavy: 'Inti hujan lebat',
-  'very-heavy': 'Inti hujan sangat lebat',
+  heavy: 'Hujan lebat / deras',
+  'very-heavy': 'Hujan sangat lebat / badai',
 };
 
 const SHORT_LEVEL_LABEL: Record<SatelliteRainLevel, string> = {
   none: 'cerah/berawan',
-  light: 'ringanâ€“sedang',
+  light: 'ringan–sedang',
   moderate: 'sedang',
-  heavy: 'lebat',
+  heavy: 'lebat / deras',
   'very-heavy': 'sangat lebat',
 };
 
@@ -545,7 +547,7 @@ export async function sampleBmkgRainAt(point: Position): Promise<SatelliteRain |
     if (hitCount >= 3) atPoint = maxImmediate;
   }
 
-  // Max intensity within ~3 km radius (9 px at 342 px/deg â‰ˆ 2.9 km)
+  // Max intensity within ~3 km radius (9 px at 342 px/deg ≈ 2.9 km)
   let nearbyMax = atPoint;
   const radius = 9;
   const r2 = radius * radius;

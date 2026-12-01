@@ -2,7 +2,7 @@
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, LazyMotion, m} from 'motion/react';
-import {ArrowUpRight, Coffee, X} from 'lucide-react';
+import {ArrowUpRight, Check, Coffee, Sparkles, X} from 'lucide-react';
 import type {PublicSaweriaSummary} from '@/lib/saweria/store';
 import './saweria-support.css';
 
@@ -13,6 +13,11 @@ const SNOOZE_AUTO_PEEK_MS = 24 * 60 * 60 * 1000; // 24 hours after auto-peek (ne
 const SNOOZE_DISMISS_MS = 7 * 24 * 60 * 60 * 1000; // 7 days after explicit dismiss
 const SNOOZE_SUPPORT_MS = 30 * 24 * 60 * 60 * 1000; // 30 days after clicking Saweria
 const SUPPORTERS_REFRESH_MS = 45_000;
+const OPENING_CONFIRM_MS = 3_200;
+const THANK_YOU_FOLD_MS = 7_500;
+const RETURN_CHECK_WINDOW_MS = 15 * 60 * 1000;
+const RECENT_DONATION_WINDOW_MS = 48 * 60 * 60 * 1000;
+const FRESH_RETURN_DONATION_MS = 20 * 60 * 1000;
 const MOBILE_QUERY = '(max-width: 899px)';
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -21,12 +26,17 @@ const loadMotionFeatures = () =>
 
 const COPY = {
   kicker: 'PANTAU JOMBANG · INDEPENDEN',
+  thankYouKicker: 'DUKUNGAN TERCATAT · SAWERIA',
   headline: 'Jaga CCTV & pantau hujan Jombang tetap nyala 24 jam.',
   body: 'Gratis tanpa iklan untuk warga. Traktir kopi seikhlasnya lewat QRIS, GoPay, OVO, atau DANA — tanpa perlu akun.',
   cta: 'Traktir di Saweria',
+  openingNote: 'Tab Saweria dibuka — terima kasih!',
   pillText: 'Traktir Kopi',
   dismiss: 'Nanti',
+  done: 'Selesai',
 } as const;
+
+type CardMode = 'invite' | 'opening' | 'thank-you';
 
 export type SaweriaSupportStatus = {
   open: boolean;
@@ -34,7 +44,13 @@ export type SaweriaSupportStatus = {
   snoozeUntil: number | null;
   isMobile: boolean;
   autoOpened: boolean;
-  lastAction?: 'dismissed' | 'supported' | 'auto-opened' | 'auto-folded' | 'manual-opened';
+  lastAction?:
+    | 'dismissed'
+    | 'supported'
+    | 'auto-opened'
+    | 'auto-folded'
+    | 'manual-opened'
+    | 'thank-you';
 };
 
 export type SaweriaSupportProps = {
@@ -46,13 +62,19 @@ export type SaweriaSupportProps = {
   autoFoldDelayMs?: number;
   /** External hide flag (e.g. camera detail open, fullscreen, or weather sheet expanded) */
   suppressed?: boolean;
+  /** Route context so the widget clears page-specific bottom toolbars (e.g. /cuaca weather sheet) */
+  pageContext?: 'default' | 'weather';
   /** Storage key override (useful for isolated simulation) */
   storageKey?: string;
-  /** Optional summary override for live simulation (/cobasaweria) */
+  /** Optional summary override for testing/preview */
   mockSummary?: PublicSaweriaSummary | null;
-  /** Optional callback for simulation/debug feedback */
+  /** Optional callback for debug feedback */
   onStatusChange?: (status: SaweriaSupportStatus) => void;
 };
+
+function formatRupiah(amount: number): string {
+  return `Rp${Math.max(0, Math.round(amount)).toLocaleString('id-ID')}`;
+}
 
 function readSnoozeUntil(key: string): number | null {
   try {
@@ -113,11 +135,19 @@ function formatRecentSupporterLine(summary: PublicSaweriaSummary | null): string
     : `Terima kasih ${names[0]} & ${names[1]}`;
 }
 
+function hasRecentCommunitySupport(summary: PublicSaweriaSummary | null): boolean {
+  if (!summary?.lastDonationAt) return false;
+  const ts = Date.parse(summary.lastDonationAt);
+  if (!Number.isFinite(ts)) return false;
+  return Date.now() - ts <= RECENT_DONATION_WINDOW_MS;
+}
+
 export function SaweriaSupport({
   pillDelayMs = 8_000,
   autoOpenDelayMs = 35_000,
   autoFoldDelayMs = 14_000,
   suppressed = false,
+  pageContext = 'default',
   storageKey = SAWERIA_STORAGE_KEY,
   mockSummary,
   onStatusChange,
@@ -127,6 +157,8 @@ export function SaweriaSupport({
   const [pillVisible, setPillVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [autoOpened, setAutoOpened] = useState(false);
+  const [cardMode, setCardMode] = useState<CardMode>('invite');
+  const [celebratedName, setCelebratedName] = useState<string | null>(null);
   const [cardHovered, setCardHovered] = useState(false);
   const [domSuppressed, setDomSuppressed] = useState(false);
   const [snoozeUntil, setSnoozeUntil] = useState<number | null>(null);
@@ -134,11 +166,19 @@ export function SaweriaSupport({
   const [lastAction, setLastAction] = useState<SaweriaSupportStatus['lastAction']>(undefined);
   const lastFetchAtRef = useRef(0);
   const autoShownThisMountRef = useRef(false);
+  const pendingSupportAtRef = useRef<number | null>(null);
+  const baselineDonationIdRef = useRef<string | null>(null);
 
   const hidden = suppressed || domSuppressed;
   const summary = mockSummary !== undefined ? mockSummary : liveSummary;
   const pageUrl = summary?.pageUrl || SAWERIA_URL;
   const supporterLine = formatRecentSupporterLine(summary);
+  const showProgress = Boolean(summary && summary.monthlyTotal > 0 && summary.monthlyGoal > 0);
+  const progressRatio = showProgress && summary
+    ? Math.min(1, summary.monthlyTotal / summary.monthlyGoal)
+    : 0;
+  const goalReached = Boolean(summary && summary.monthlyTotal >= summary.monthlyGoal);
+  const hasFreshSupport = hasRecentCommunitySupport(summary);
 
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_QUERY);
@@ -196,6 +236,7 @@ export function SaweriaSupport({
       const softUntil = writeSnoozeUntil(storageKey, SNOOZE_AUTO_PEEK_MS);
       setSnoozeUntil(softUntil);
       setPillVisible(true);
+      setCardMode('invite');
       setOpen(true);
       setAutoOpened(true);
       setLastAction('auto-opened');
@@ -204,17 +245,28 @@ export function SaweriaSupport({
     return () => window.clearTimeout(timer);
   }, [autoOpenDelayMs, open, snoozeUntil, storageKey, suppressed]);
 
+  const activeFoldMs =
+    cardMode === 'opening'
+      ? OPENING_CONFIRM_MS
+      : cardMode === 'thank-you'
+        ? THANK_YOU_FOLD_MS
+        : autoOpened
+          ? autoFoldDelayMs
+          : 0;
+
   useEffect(() => {
-    if (!open || !autoOpened || cardHovered || autoFoldDelayMs <= 0) return;
+    if (!open || activeFoldMs <= 0) return;
+    if (cardHovered && cardMode !== 'opening') return;
 
     const timer = window.setTimeout(() => {
       setOpen(false);
       setAutoOpened(false);
+      setCardMode('invite');
       setLastAction('auto-folded');
-    }, autoFoldDelayMs);
+    }, activeFoldMs);
 
     return () => window.clearTimeout(timer);
-  }, [open, autoOpened, cardHovered, autoFoldDelayMs]);
+  }, [open, activeFoldMs, cardHovered, cardMode]);
 
   useEffect(() => {
     if (mockSummary !== undefined) return;
@@ -243,6 +295,66 @@ export function SaweriaSupport({
     return () => controller.abort();
   }, [mockSummary, open, pillVisible]);
 
+  // Lightweight one-shot check when a visitor returns from the Saweria tab after clicking CTA.
+  useEffect(() => {
+    if (mockSummary !== undefined) return;
+    let delayTimer: number | undefined;
+    let activeController: AbortController | null = null;
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return;
+      const clickedAt = pendingSupportAtRef.current;
+      if (!clickedAt) return;
+      if (Date.now() - clickedAt > RETURN_CHECK_WINDOW_MS) {
+        pendingSupportAtRef.current = null;
+        return;
+      }
+
+      window.clearTimeout(delayTimer);
+      delayTimer = window.setTimeout(() => {
+        activeController?.abort();
+        const controller = new AbortController();
+        activeController = controller;
+        lastFetchAtRef.current = Date.now();
+
+        fetch('/api/saweria/supporters', {
+          cache: 'no-store',
+          signal: controller.signal,
+          headers: {Accept: 'application/json'},
+        })
+          .then(res => (res.ok ? (res.json() as Promise<PublicSaweriaSummary>) : null))
+          .then(data => {
+            if (!data || !Array.isArray(data.recentSupporters)) return;
+            setLiveSummary(data);
+            const newest = data.recentSupporters[0];
+            if (!newest) return;
+            const newestTs = Date.parse(newest.createdAt);
+            const isFresh = Number.isFinite(newestTs) && Date.now() - newestTs <= FRESH_RETURN_DONATION_MS;
+            if (newest.id !== baselineDonationIdRef.current && isFresh) {
+              pendingSupportAtRef.current = null;
+              baselineDonationIdRef.current = newest.id;
+              setCelebratedName(newest.name);
+              setCardMode('thank-you');
+              setAutoOpened(false);
+              setPillVisible(true);
+              setOpen(true);
+              setLastAction('thank-you');
+            }
+          })
+          .catch(() => {
+            // Silent fallback
+          });
+      }, 650);
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearTimeout(delayTimer);
+      activeController?.abort();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [mockSummary]);
+
   useEffect(() => {
     onStatusChange?.({open, pillVisible, snoozeUntil, isMobile, autoOpened, lastAction});
   }, [open, pillVisible, snoozeUntil, isMobile, autoOpened, lastAction, onStatusChange]);
@@ -250,6 +362,7 @@ export function SaweriaSupport({
   const handleDismiss = useCallback(() => {
     setOpen(false);
     setAutoOpened(false);
+    setCardMode('invite');
     const until = writeSnoozeUntil(storageKey, SNOOZE_DISMISS_MS);
     setSnoozeUntil(until);
     setLastAction('dismissed');
@@ -258,15 +371,18 @@ export function SaweriaSupport({
   const handleSupportClick = useCallback(() => {
     const until = writeSnoozeUntil(storageKey, SNOOZE_SUPPORT_MS);
     setSnoozeUntil(until);
-    setOpen(false);
+    pendingSupportAtRef.current = Date.now();
+    baselineDonationIdRef.current = summary?.recentSupporters[0]?.id ?? null;
     setAutoOpened(false);
+    setCardMode('opening');
     setLastAction('supported');
-  }, [storageKey]);
+  }, [storageKey, summary]);
 
   const handleTogglePill = useCallback(() => {
     setOpen(prev => {
       const next = !prev;
       setAutoOpened(false);
+      setCardMode('invite');
       if (next) setLastAction('manual-opened');
       return next;
     });
@@ -296,6 +412,7 @@ export function SaweriaSupport({
           <m.div
             key="saweria-dock"
             className="sw-anchor"
+            data-page={pageContext}
             data-mobile={isMobile || undefined}
             initial={reducedMotion ? {opacity: 0} : {opacity: 0, y: 18, scale: 0.94}}
             animate={{opacity: 1, y: 0, scale: 1}}
@@ -305,8 +422,9 @@ export function SaweriaSupport({
             <AnimatePresence>
               {open && (
                 <m.section
-                  key="saweria-card"
+                  key={`saweria-card-${cardMode === 'thank-you' ? 'thanks' : 'invite'}`}
                   className="sw-card"
+                  data-mode={cardMode}
                   role="dialog"
                   aria-modal="false"
                   aria-labelledby="sw-card-title"
@@ -327,12 +445,13 @@ export function SaweriaSupport({
                   onFocusCapture={() => setCardHovered(true)}
                   onBlurCapture={() => setCardHovered(false)}
                 >
-                  {autoOpened && autoFoldDelayMs > 0 && (
+                  {activeFoldMs > 0 && (
                     <div className="sw-timer-track" aria-hidden="true">
                       <span
+                        key={`${cardMode}-${activeFoldMs}`}
                         className="sw-timer-fill"
-                        data-paused={cardHovered || undefined}
-                        style={{animationDuration: `${autoFoldDelayMs}ms`}}
+                        data-paused={(cardHovered && cardMode !== 'opening') || undefined}
+                        style={{animationDuration: `${activeFoldMs}ms`}}
                       />
                     </div>
                   )}
@@ -343,7 +462,7 @@ export function SaweriaSupport({
                         <i />
                         <i />
                       </span>
-                      {COPY.kicker}
+                      {cardMode === 'thank-you' ? COPY.thankYouKicker : COPY.kicker}
                     </span>
                     <button
                       type="button"
@@ -355,26 +474,88 @@ export function SaweriaSupport({
                     </button>
                   </div>
 
-                  <m.h2
-                    id="sw-card-title"
-                    className="sw-title"
-                    initial={reducedMotion ? false : {opacity: 0, y: 6}}
-                    animate={{opacity: 1, y: 0}}
-                    transition={{duration: 0.22, delay: 0.04}}
-                  >
-                    {COPY.headline}
-                  </m.h2>
+                  {cardMode === 'thank-you' ? (
+                    <>
+                      <m.h2
+                        id="sw-card-title"
+                        className="sw-title sw-title-thanks"
+                        initial={reducedMotion ? false : {opacity: 0, y: 6}}
+                        animate={{opacity: 1, y: 0}}
+                        transition={{duration: 0.22, delay: 0.04}}
+                      >
+                        <Sparkles size={16} strokeWidth={2.2} className="sw-thanks-icon" aria-hidden="true" />
+                        <span>Terima kasih, {celebratedName || 'Warga Jombang'}!</span>
+                      </m.h2>
+                      <m.p
+                        className="sw-desc"
+                        initial={reducedMotion ? false : {opacity: 0, y: 6}}
+                        animate={{opacity: 1, y: 0}}
+                        transition={{duration: 0.22, delay: 0.08}}
+                      >
+                        Dukunganmu sudah tercatat untuk menjaga CCTV dan pantau hujan Jombang tetap nyala 24 jam.
+                      </m.p>
+                    </>
+                  ) : (
+                    <>
+                      <m.h2
+                        id="sw-card-title"
+                        className="sw-title"
+                        initial={reducedMotion ? false : {opacity: 0, y: 6}}
+                        animate={{opacity: 1, y: 0}}
+                        transition={{duration: 0.22, delay: 0.04}}
+                      >
+                        {COPY.headline}
+                      </m.h2>
 
-                  <m.p
-                    className="sw-desc"
-                    initial={reducedMotion ? false : {opacity: 0, y: 6}}
-                    animate={{opacity: 1, y: 0}}
-                    transition={{duration: 0.22, delay: 0.08}}
-                  >
-                    {COPY.body}
-                  </m.p>
+                      <m.p
+                        className="sw-desc"
+                        initial={reducedMotion ? false : {opacity: 0, y: 6}}
+                        animate={{opacity: 1, y: 0}}
+                        transition={{duration: 0.22, delay: 0.08}}
+                      >
+                        {COPY.body}
+                      </m.p>
+                    </>
+                  )}
 
-                  {supporterLine && (
+                  {showProgress && summary && (
+                    <m.div
+                      className="sw-goal"
+                      initial={reducedMotion ? false : {opacity: 0, y: 5}}
+                      animate={{opacity: 1, y: 0}}
+                      transition={{duration: 0.22, delay: 0.1}}
+                    >
+                      <div className="sw-goal-head">
+                        <span>{goalReached ? 'Target bulan ini tercapai' : 'Operasional bulan ini'}</span>
+                        <strong>
+                          {goalReached
+                            ? formatRupiah(summary.monthlyTotal)
+                            : `${formatRupiah(summary.monthlyTotal)} / ${formatRupiah(summary.monthlyGoal)}`}
+                        </strong>
+                      </div>
+                      <div
+                        className="sw-goal-track"
+                        role="progressbar"
+                        aria-label="Progres dukungan operasional bulan ini"
+                        aria-valuenow={Math.min(summary.monthlyTotal, summary.monthlyGoal)}
+                        aria-valuemin={0}
+                        aria-valuemax={summary.monthlyGoal}
+                      >
+                        <m.span
+                          className="sw-goal-fill"
+                          initial={reducedMotion ? false : {scaleX: 0}}
+                          animate={{scaleX: progressRatio}}
+                          transition={
+                            reducedMotion
+                              ? {duration: 0}
+                              : {duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1]}
+                          }
+                        />
+                      </div>
+                    </m.div>
+                  )}
+
+                  {cardMode !== 'thank-you' && supporterLine && (
                     <m.p
                       className="sw-supporter-note"
                       initial={reducedMotion ? false : {opacity: 0, y: 4}}
@@ -392,22 +573,36 @@ export function SaweriaSupport({
                     animate={{opacity: 1, y: 0}}
                     transition={{duration: 0.22, delay: 0.12}}
                   >
-                    <m.a
-                      href={pageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="sw-cta"
-                      whileHover={reducedMotion ? undefined : {y: -1}}
-                      whileTap={reducedMotion ? undefined : {scale: 0.98}}
-                      onClick={handleSupportClick}
-                    >
-                      <Coffee size={15} strokeWidth={2.2} aria-hidden="true" />
-                      <span>{COPY.cta}</span>
-                      <ArrowUpRight size={15} strokeWidth={2.1} aria-hidden="true" />
-                    </m.a>
-                    <button type="button" className="sw-later" onClick={handleDismiss}>
-                      {COPY.dismiss}
-                    </button>
+                    {cardMode === 'opening' ? (
+                      <div className="sw-opening-badge" role="status">
+                        <Check size={15} strokeWidth={2.5} aria-hidden="true" />
+                        <span>{COPY.openingNote}</span>
+                      </div>
+                    ) : cardMode === 'thank-you' ? (
+                      <button type="button" className="sw-cta" onClick={handleDismiss}>
+                        <Check size={15} strokeWidth={2.4} aria-hidden="true" />
+                        <span>{COPY.done}</span>
+                      </button>
+                    ) : (
+                      <>
+                        <m.a
+                          href={pageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="sw-cta"
+                          whileHover={reducedMotion ? undefined : {y: -1}}
+                          whileTap={reducedMotion ? undefined : {scale: 0.98}}
+                          onClick={handleSupportClick}
+                        >
+                          <Coffee size={15} strokeWidth={2.2} aria-hidden="true" />
+                          <span>{COPY.cta}</span>
+                          <ArrowUpRight size={15} strokeWidth={2.1} aria-hidden="true" />
+                        </m.a>
+                        <button type="button" className="sw-later" onClick={handleDismiss}>
+                          {COPY.dismiss}
+                        </button>
+                      </>
+                    )}
                   </m.div>
                 </m.section>
               )}
@@ -450,6 +645,7 @@ export function SaweriaSupport({
                     </m.span>
                   )}
                 </AnimatePresence>
+                {!open && hasFreshSupport && <span className="sw-pill-fresh" />}
               </span>
               <span className="sw-pill-label">{open ? 'Tutup' : COPY.pillText}</span>
             </m.button>

@@ -4,6 +4,7 @@ import path from 'node:path';
 import {healthDirectory} from '../health/store';
 
 export const SAWERIA_PAGE_URL = 'https://saweria.co/pantaujombang';
+export const SAWERIA_TEST_DONATION_ID = '00000000-0000-0000-0000-000000000000';
 const DEFAULT_MONTHLY_GOAL = 150_000;
 const MAX_STORED_RECORDS = 250;
 const MAX_PUBLIC_SUPPORTERS = 6;
@@ -43,12 +44,15 @@ export type PublicSaweriaSummary = {
   monthlyTotal: number;
   monthlyCount: number;
   totalCount: number;
+  lastDonationAt: string | null;
+  lastTestAt: string | null;
   recentSupporters: PublicSupporter[];
 };
 
 type StoreFile = {
   version: 1;
   updatedAt: string;
+  lastTestAt?: string | null;
   donations: StoredDonation[];
 };
 
@@ -101,6 +105,23 @@ export function verifySaweriaSignature(
   return timingSafeEqual(a, b);
 }
 
+/**
+ * Identifies Saweria's synthetic dashboard test webhook ("Munculkan Notifikasi"),
+ * which uses the zero UUID and `someguy@example.com`.
+ */
+export function isSaweriaTestPayload(
+  payload: Pick<SaweriaWebhookPayload, 'id' | 'donator_email'>,
+): boolean {
+  const id = payload.id.trim().toLowerCase();
+  if (id === SAWERIA_TEST_DONATION_ID) return true;
+  if (payload.donator_email.trim().toLowerCase() === 'someguy@example.com') return true;
+  return false;
+}
+
+function isStoredTestDonation(item: Pick<StoredDonation, 'id'>): boolean {
+  return item.id.trim().toLowerCase() === SAWERIA_TEST_DONATION_ID;
+}
+
 export function sanitizeSupporterName(raw: string): string {
   const cleaned = raw
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
@@ -149,6 +170,7 @@ async function readStore(): Promise<StoreFile> {
       return {
         version: 1,
         updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date(0).toISOString(),
+        lastTestAt: typeof parsed.lastTestAt === 'string' ? parsed.lastTestAt : null,
         donations: parsed.donations,
       };
     }
@@ -157,7 +179,7 @@ async function readStore(): Promise<StoreFile> {
       // Corrupt or unreadable file falls back safely without crashing public API.
     }
   }
-  return {version: 1, updatedAt: new Date(0).toISOString(), donations: []};
+  return {version: 1, updatedAt: new Date(0).toISOString(), lastTestAt: null, donations: []};
 }
 
 async function writeStore(data: StoreFile): Promise<void> {
@@ -173,11 +195,27 @@ async function writeStore(data: StoreFile): Promise<void> {
   }
 }
 
+export async function recordSaweriaTestPing(now = new Date()): Promise<{testedAt: string}> {
+  const store = await readStore();
+  const testedAt = now.toISOString();
+  const realDonations = store.donations.filter(item => !isStoredTestDonation(item));
+
+  await writeStore({
+    version: 1,
+    updatedAt: testedAt,
+    lastTestAt: testedAt,
+    donations: realDonations,
+  });
+
+  return {testedAt};
+}
+
 export async function recordSaweriaDonation(
   payload: SaweriaWebhookPayload,
 ): Promise<{duplicate: boolean; donation: StoredDonation}> {
   const store = await readStore();
-  const existing = store.donations.find(item => item.id === payload.id);
+  const cleanDonations = store.donations.filter(item => !isStoredTestDonation(item));
+  const existing = cleanDonations.find(item => item.id === payload.id);
   if (existing) {
     return {duplicate: true, donation: existing};
   }
@@ -196,13 +234,14 @@ export async function recordSaweriaDonation(
     name: sanitizeSupporterName(payload.donator_name),
   };
 
-  const nextDonations = [donation, ...store.donations]
+  const nextDonations = [donation, ...cleanDonations]
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .slice(0, MAX_STORED_RECORDS);
 
   await writeStore({
     version: 1,
     updatedAt: new Date().toISOString(),
+    lastTestAt: store.lastTestAt ?? null,
     donations: nextDonations,
   });
 
@@ -222,12 +261,13 @@ function jakartaMonthKey(date: Date): string {
 
 export async function getPublicSaweriaSummary(now = new Date()): Promise<PublicSaweriaSummary> {
   const store = await readStore();
+  const realDonations = store.donations.filter(item => !isStoredTestDonation(item));
   const currentMonth = jakartaMonthKey(now);
 
   let monthlyTotal = 0;
   let monthlyCount = 0;
 
-  for (const item of store.donations) {
+  for (const item of realDonations) {
     const parsed = Date.parse(item.createdAt);
     if (!Number.isFinite(parsed)) continue;
     if (jakartaMonthKey(new Date(parsed)) === currentMonth) {
@@ -236,7 +276,7 @@ export async function getPublicSaweriaSummary(now = new Date()): Promise<PublicS
     }
   }
 
-  const recentSupporters: PublicSupporter[] = store.donations
+  const recentSupporters: PublicSupporter[] = realDonations
     .slice(0, MAX_PUBLIC_SUPPORTERS)
     .map(item => ({
       id: item.id,
@@ -251,7 +291,9 @@ export async function getPublicSaweriaSummary(now = new Date()): Promise<PublicS
     monthlyGoal: getSaweriaMonthlyGoal(),
     monthlyTotal,
     monthlyCount,
-    totalCount: store.donations.length,
+    totalCount: realDonations.length,
+    lastDonationAt: realDonations[0]?.createdAt ?? null,
+    lastTestAt: store.lastTestAt ?? null,
     recentSupporters,
   };
 }

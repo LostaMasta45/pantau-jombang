@@ -1,8 +1,10 @@
 import {NextRequest, NextResponse} from 'next/server';
 import {
   getSaweriaStreamKey,
+  isSaweriaTestPayload,
   parseSaweriaPayload,
   recordSaweriaDonation,
+  recordSaweriaTestPing,
   verifySaweriaSignature,
 } from '@/lib/saweria/store';
 
@@ -51,6 +53,14 @@ export async function POST(request: NextRequest) {
   const signature = request.headers.get('saweria-callback-signature');
   if (!verifySaweriaSignature(payload, signature, streamKey)) {
     return NextResponse.json({ok: false, error: 'Signature tidak valid.'}, {status: 401});
+  }
+
+  if (isSaweriaTestPayload(payload)) {
+    const ping = await recordSaweriaTestPing();
+    return NextResponse.json(
+      {ok: true, test: true, id: payload.id, testedAt: ping.testedAt},
+      {status: 200, headers: {'Cache-Control': 'no-store'}},
+    );
   }
 
   const result = await recordSaweriaDonation(payload);

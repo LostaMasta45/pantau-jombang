@@ -4,10 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {
+  SAWERIA_TEST_DONATION_ID,
   computeSaweriaSignature,
   getPublicSaweriaSummary,
+  isSaweriaTestPayload,
   parseSaweriaPayload,
   recordSaweriaDonation,
+  recordSaweriaTestPing,
   sanitizeSupporterName,
   verifySaweriaSignature,
 } from '../lib/saweria/store';
@@ -16,7 +19,7 @@ test('Saweria HMAC-SHA256 signature verification matches official field order', 
   const streamKey = 'test-stream-key-987654321';
   const payload = {
     version: '2022.01',
-    id: '00000000-0000-0000-0000-000000000000',
+    id: SAWERIA_TEST_DONATION_ID,
     amount_raw: 69420,
     donator_name: 'Someguy',
     donator_email: 'someguy@example.com',
@@ -39,6 +42,30 @@ test('Saweria HMAC-SHA256 signature verification matches official field order', 
   assert.equal(verifySaweriaSignature(payload, validSig, 'wrong-key'), false);
   assert.equal(verifySaweriaSignature(payload, 'not-a-hex-sig', streamKey), false);
   assert.equal(verifySaweriaSignature(payload, null, streamKey), false);
+});
+
+test('isSaweriaTestPayload identifies Saweria synthetic dashboard test events only', () => {
+  assert.equal(
+    isSaweriaTestPayload({
+      id: SAWERIA_TEST_DONATION_ID,
+      donator_email: 'any@example.com',
+    }),
+    true,
+  );
+  assert.equal(
+    isSaweriaTestPayload({
+      id: 'some-other-id',
+      donator_email: 'Someguy@Example.com',
+    }),
+    true,
+  );
+  assert.equal(
+    isSaweriaTestPayload({
+      id: '8a42c5ab-7288-4f4c-b9ef-19d7023c42ef',
+      donator_email: 'warga@jombang.id',
+    }),
+    false,
+  );
 });
 
 test('sanitizeSupporterName strips URLs, control chars, HTML brackets and handles blanks', () => {
@@ -140,6 +167,8 @@ test('recordSaweriaDonation deduplicates by id, excludes email from disk/public 
     assert.equal(summary.monthlyTotal, 25000);
     assert.equal(summary.monthlyCount, 1);
     assert.equal(summary.totalCount, 2);
+    assert.equal(summary.lastDonationAt, '2026-12-01T02:15:00.000Z');
+    assert.equal(summary.lastTestAt, null);
     assert.equal(summary.recentSupporters.length, 2);
     assert.equal(summary.recentSupporters[0].name, 'Budi Santoso');
     assert.equal(summary.recentSupporters[1].name, 'Ahmad Fauzi');
@@ -148,6 +177,55 @@ test('recordSaweriaDonation deduplicates by id, excludes email from disk/public 
     else process.env.SAWERIA_DATA_DIR = prevDir;
     if (prevGoal === undefined) delete process.env.SAWERIA_MONTHLY_GOAL;
     else process.env.SAWERIA_MONTHLY_GOAL = prevGoal;
+    await fs.rm(tempDir, {recursive: true, force: true});
+  }
+});
+
+test('Saweria test pings record lastTestAt and filter/purge legacy Someguy test donations', async () => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pantau-saweria-ping-'));
+  const prevDir = process.env.SAWERIA_DATA_DIR;
+  process.env.SAWERIA_DATA_DIR = tempDir;
+
+  try {
+    // Seed a legacy zero-UUID test record on disk (simulating pre-fix production data)
+    await fs.writeFile(
+      path.join(tempDir, 'donations.json'),
+      JSON.stringify({
+        version: 1,
+        updatedAt: '2026-12-01T06:00:00.000Z',
+        donations: [
+          {
+            id: SAWERIA_TEST_DONATION_ID,
+            createdAt: '2021-01-01T12:00:00.000Z',
+            amountRaw: 69420,
+            cut: 3471,
+            name: 'Someguy',
+          },
+        ],
+      }),
+    );
+
+    // Public summary hides legacy test record immediately even before any new write
+    const beforePing = await getPublicSaweriaSummary(new Date('2026-12-01T12:00:00+07:00'));
+    assert.equal(beforePing.totalCount, 0);
+    assert.equal(beforePing.recentSupporters.length, 0);
+    assert.equal(beforePing.lastDonationAt, null);
+
+    // Receiving a new test ping stores lastTestAt and purges the legacy zero-UUID entry from disk
+    const ping = await recordSaweriaTestPing(new Date('2026-12-01T06:30:00.000Z'));
+    assert.equal(ping.testedAt, '2026-12-01T06:30:00.000Z');
+
+    const afterPing = await getPublicSaweriaSummary(new Date('2026-12-01T12:00:00+07:00'));
+    assert.equal(afterPing.totalCount, 0);
+    assert.equal(afterPing.recentSupporters.length, 0);
+    assert.equal(afterPing.lastTestAt, '2026-12-01T06:30:00.000Z');
+
+    const diskContent = await fs.readFile(path.join(tempDir, 'donations.json'), 'utf8');
+    assert.equal(diskContent.includes('Someguy'), false);
+    assert.equal(diskContent.includes(SAWERIA_TEST_DONATION_ID), false);
+  } finally {
+    if (prevDir === undefined) delete process.env.SAWERIA_DATA_DIR;
+    else process.env.SAWERIA_DATA_DIR = prevDir;
     await fs.rm(tempDir, {recursive: true, force: true});
   }
 });

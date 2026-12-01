@@ -141,10 +141,10 @@ html[data-theme=dark] .wx-app{--wx-shadow:0 10px 34px #0003}html[data-theme=dark
 .wx-satellite-rain[data-level=heavy] { border-color:#ea580c66; background:#f973161c; }
 .wx-satellite-rain[data-level=very-heavy] { border-color:#dc262666; background:#ef44441e; }
 .wx-satellite-dot { flex:none; width:10px; height:10px; margin-top:5px; border-radius:50%; background:var(--muted-foreground); opacity:.5; }
-.wx-satellite-rain[data-level=light] .wx-satellite-dot { background:#1abb5a; opacity:1; box-shadow:0 0 0 3px #1abb5a33; }
+.wx-satellite-rain[data-level=light] .wx-satellite-dot { background:#16a34a; opacity:1; box-shadow:0 0 0 3px #16a34a33; }
 .wx-satellite-rain[data-level=moderate] .wx-satellite-dot { background:#eab308; opacity:1; box-shadow:0 0 0 3px #facc1538; }
 .wx-satellite-rain[data-level=heavy] .wx-satellite-dot { background:#f97316; opacity:1; box-shadow:0 0 0 3px #f9731638; }
-.wx-satellite-rain[data-level=very-heavy] .wx-satellite-dot { background:#ef4444; opacity:1; box-shadow:0 0 0 3px #ef444438; }
+.wx-satellite-rain[data-level=very-heavy] .wx-satellite-dot { background:#dc2626; opacity:1; box-shadow:0 0 0 3px #dc262638; }
 .wx-satellite-copy { min-width:0; flex:1; }
 .wx-satellite-kicker { display:flex; align-items:center; gap:5px; font-size:.6875rem; font-weight:650; letter-spacing:.07em; color:var(--muted-foreground); }
 .wx-satellite-kicker svg { flex:none; color:var(--primary); }

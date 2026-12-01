@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import {ArrowUpRight, MapPin} from 'lucide-react';
 import {BrandLogo} from '@/components/brand-logo';
 import styles from './home-footer.module.css';
@@ -18,6 +18,7 @@ export function HomeFooter() {
         <Link href="/cuaca">Cuaca Jombang<ArrowUpRight size={15} aria-hidden="true"/></Link>
         <Link href="/pantau?view=list&favorites=1">Kamera favorit<ArrowUpRight size={15} aria-hidden="true"/></Link>
         <Link href="/privasi">Privasi & lokasi<ArrowUpRight size={15} aria-hidden="true"/></Link>
+        <a href="https://saweria.co/pantaujombang" target="_blank" rel="noopener noreferrer">Dukung di Saweria<ArrowUpRight size={15} aria-hidden="true"/></a>
         <Link href="/admin" prefetch={false}>Ruang pengelola<ArrowUpRight size={15} aria-hidden="true"/></Link>
       </nav>
     </div>

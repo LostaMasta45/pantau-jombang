@@ -19,6 +19,12 @@
   pointer-events: auto;
 }
 
+/* Clear the desktop /cuaca rain timeline player (.wx-rain-player at bottom 28..92px) */
+.sw-anchor[data-page='weather'] {
+  right: 16px;
+  bottom: 102px;
+}
+
 /* ==================== NON-BLOCKING FLOATING EDITORIAL CARD ==================== */
 
 .sw-card {
@@ -36,6 +42,10 @@
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--foreground) 6%, transparent),
     0 18px 42px -8px color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+.sw-card[data-mode='thank-you'] {
+  border-color: var(--theme-green-border);
 }
 
 /* Hairline countdown progress bar for gentle auto-peek (pauses on hover/focus) */
@@ -141,11 +151,62 @@
   text-wrap: balance;
 }
 
+.sw-title-thanks {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sw-thanks-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
 .sw-desc {
   margin: 0;
   font-size: 0.8rem;
   line-height: 1.56;
   color: var(--muted-foreground);
+}
+
+/* Smart monthly transparency hairline (only shown once monthlyTotal > 0) */
+.sw-goal {
+  margin-top: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sw-goal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+.sw-goal-head strong {
+  font-weight: 680;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sw-goal-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--theme-muted-surface);
+  overflow: hidden;
+}
+
+.sw-goal-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--theme-secondary) 100%);
 }
 
 .sw-supporter-note {
@@ -187,6 +248,7 @@
   gap: 7px;
   min-height: 40px;
   padding: 0 14px;
+  border: 0;
   border-radius: 11px;
   background: var(--primary);
   color: var(--primary-foreground);
@@ -200,6 +262,22 @@
 .sw-cta:hover {
   background: var(--theme-primary-hover);
   box-shadow: 0 10px 22px -4px color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+.sw-opening-badge {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--theme-green-surface);
+  border: 1px solid var(--theme-green-border);
+  color: var(--theme-green-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.79rem;
+  font-weight: 650;
 }
 
 .sw-later {
@@ -281,6 +359,7 @@
 }
 
 .sw-pill-icon {
+  position: relative;
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -289,6 +368,17 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+.sw-pill-fresh {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--theme-secondary);
+  border: 1.5px solid var(--surface);
 }
 
 .sw-icon-slot {
@@ -304,6 +394,12 @@
     right: 12px;
     bottom: calc(104px + env(safe-area-inset-bottom));
     gap: 8px;
+  }
+
+  /* On /cuaca mobile, lift above the collapsed weather sheet (104px nav + 128px peek + 12px gap)
+   * so Terkini button and timeline scrubber are 100% unobstructed. */
+  .sw-anchor[data-page='weather'] {
+    bottom: calc(244px + env(safe-area-inset-bottom));
   }
 
   .sw-card {
@@ -329,6 +425,12 @@
   .sw-pill-icon {
     width: 28px;
     height: 28px;
+  }
+}
+
+@media (max-height: 599px) and (max-width: 899px) {
+  .sw-anchor[data-page='weather'] {
+    bottom: calc(212px + env(safe-area-inset-bottom));
   }
 }
 
