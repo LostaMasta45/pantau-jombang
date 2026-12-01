@@ -1,0 +1,340 @@
+/* Modern Non-Blocking Saweria Support Widget — 100% Pantau Jombang Heritage Palette
+ * Zero full-screen backdrop: never blocks map, CCTV, or page reading.
+ * Spring-animated corner capsule + compact editorial floating card.
+ */
+
+.sw-anchor {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.sw-anchor > * {
+  pointer-events: auto;
+}
+
+/* ==================== NON-BLOCKING FLOATING EDITORIAL CARD ==================== */
+
+.sw-card {
+  position: relative;
+  width: min(352px, calc(100vw - 24px));
+  padding: 16px 17px 15px;
+  overflow: hidden;
+  transform-origin: bottom right;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  color: var(--foreground);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 18px 42px -8px color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+/* Hairline countdown progress bar for gentle auto-peek (pauses on hover/focus) */
+.sw-timer-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--border) 55%, transparent);
+  overflow: hidden;
+}
+
+.sw-timer-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--theme-secondary) 100%);
+  animation-name: sw-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.sw-timer-fill[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+@keyframes sw-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.sw-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--muted-foreground);
+}
+
+/* Pantau Jombang's signature Ijo Abang twin mark */
+.sw-ijo-abang {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sw-ijo-abang i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.sw-ijo-abang i:first-child {
+  background: var(--primary);
+}
+
+.sw-ijo-abang i:last-child {
+  background: var(--theme-secondary);
+}
+
+.sw-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -5px -4px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sw-close:hover {
+  background: var(--theme-muted-surface);
+  color: var(--foreground);
+}
+
+.sw-title {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  font-weight: 680;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+
+.sw-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.56;
+  color: var(--muted-foreground);
+}
+
+.sw-supporter-note {
+  margin: 10px 0 0;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--theme-green-surface);
+  border: 1px solid var(--theme-green-border);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--theme-green-ink);
+  line-height: 1.35;
+}
+
+.sw-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.sw-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sw-cta {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.82rem;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--primary) 42%, transparent);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sw-cta:hover {
+  background: var(--theme-primary-hover);
+  box-shadow: 0 10px 22px -4px color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+.sw-later {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.sw-later:hover {
+  background: var(--theme-muted-surface);
+  color: var(--foreground);
+}
+
+/* ==================== SLEEK GLASS-HERITAGE CORNER PILL ==================== */
+
+.sw-pill {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 14px 4px 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 660;
+  letter-spacing: -0.01em;
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--foreground) 7%, transparent),
+    0 10px 24px -6px color-mix(in srgb, var(--foreground) 16%, transparent);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+/* Subtle one-shot light sweep on initial pill reveal */
+.sw-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    color-mix(in srgb, var(--primary) 16%, transparent) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  animation: sw-sheen 1.1s var(--ease-out) 0.45s 1;
+  pointer-events: none;
+}
+
+@keyframes sw-sheen {
+  to {
+    transform: translateX(130%);
+  }
+}
+
+.sw-pill:hover {
+  border-color: var(--primary);
+  box-shadow:
+    0 4px 10px color-mix(in srgb, var(--primary) 14%, transparent),
+    0 12px 26px -6px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+
+.sw-pill[data-open='true'] {
+  border-color: var(--theme-green-border);
+  background: var(--theme-green-surface);
+  color: var(--theme-green-ink);
+}
+
+.sw-pill-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sw-icon-slot {
+  display: grid;
+  place-items: center;
+}
+
+/* ==================== MOBILE (< 900px) SAFE POSITION ABOVE FLOATING DOCK ==================== */
+
+@media (max-width: 899px) {
+  .sw-anchor {
+    left: 12px;
+    right: 12px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .sw-card {
+    width: min(344px, 100%);
+    padding: 14px 15px;
+    border-radius: 17px;
+  }
+
+  .sw-title {
+    font-size: 0.93rem;
+  }
+
+  .sw-desc {
+    font-size: 0.78rem;
+  }
+
+  .sw-pill {
+    min-height: 38px;
+    padding: 3px 12px 3px 4px;
+    font-size: 0.77rem;
+  }
+
+  .sw-pill-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-pill::after,
+  .sw-timer-fill {
+    animation: none;
+  }
+}
