@@ -107,9 +107,16 @@
   .activitySummary { gap: 7px; }
   .activitySummary > div { padding: 12px 10px; gap: 7px; }
   .activitySummary strong { font-size: 19px; }
-  .activitySummary span { font-size: 8px; line-height: 1.6; }
-  .activityList li { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
+  .activitySummary span { font-size: 10px; line-height: 1.45; }
+  .activityList { display: grid; gap: 8px; }
+  .activityList li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 9px;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+  }
   .avatar { width: 34px; height: 34px; border-radius: 11px; }
-  .activityState { grid-column: 2; grid-row: 2; justify-self: start; font-size: 8px; }
-  .activityList time { grid-column: 3; grid-row: 1; font-size: 8px; }
+  .activityState { grid-column: 2 / -1; grid-row: 2; justify-self: start; font-size: 10px; }
+  .activityList time { grid-column: 3; grid-row: 1; font-size: 9px; }
 }

@@ -4,10 +4,12 @@ import {motion} from 'motion/react';
 import type {REALTIME_SUBSCRIBE_STATES} from '@supabase/supabase-js';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import {Activity, ArrowUpRight, Camera, ChartNoAxesCombined, CircleUserRound, LayoutDashboard, LogOut, MapPin, Radio, RefreshCw, ShieldCheck, Users} from 'lucide-react';
+import {Activity, ArrowUpRight, Camera, ChartNoAxesCombined, CircleUserRound, Ellipsis, LayoutDashboard, LogOut, MapPin, Radio, RefreshCw, ShieldCheck, Users} from 'lucide-react';
 import {ThemeToggle} from '@/components/theme-toggle';
 import {BrandLogo} from '@/components/brand-logo';
 import {StatValue} from '@/components/analytics/stat-value';
+import {Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
+import {VisitorReport} from './visitor-report';
 import {AnalyticsHealth, VisitorActivity, VisitorChart, VisitorLocationSummary} from './visitor-insights';
 import './visitor-dashboard.css';
 import type {AdminAccess} from '@/lib/admin/auth';
@@ -28,6 +30,12 @@ const tabs = [
   {id: 'locations', label: 'Peta pengunjung', icon: MapPin, owner: true},
   {id: 'access', label: 'Pengaturan akses', icon: ShieldCheck, owner: true},
 ] as const;
+const mobileTabs = [
+  {id: 'overview', label: 'Ringkasan', icon: LayoutDashboard},
+  {id: 'realtime', label: 'Aktivitas', icon: Activity},
+  {id: 'cameras', label: 'CCTV', icon: Camera},
+] as const;
+const reportPeriods = [{days: 7, label: '7 hari'}, {days: 30, label: '30 hari'}] as const;
 const count = (value?: number) => value === undefined ? '—' : value.toLocaleString('id-ID');
 const dateTime = (value: string | null) => value ? new Date(value).toLocaleString('id-ID', {timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + ' WIB' : 'Belum diamati';
 const phaseLabels: Record<string, string> = {connecting: 'Menghubungkan', connected: 'Terhubung', unavailable: 'Gagal terhubung', paused: 'Dijeda'};
@@ -42,10 +50,13 @@ async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
 export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab: AdminTab; cameras: CatalogCamera[]}) {
   const [days, setDays] = useState(7); const [summary, setSummary] = useState<AdminSummary | null>(null);
   const [dataDays, setDataDays] = useState(7);
+  const [hourly, setHourly] = useState<{days: number; hours: number[] | null} | null>(null);
   const [locations, setLocations] = useState<VisitorLocation[]>([]); const [accounts, setAccounts] = useState<Account[]>([]);
   const [audit, setAudit] = useState<Audit[]>([]); const [error, setError] = useState(''); const [loaded, setLoaded] = useState(false);
   const [realtime, setRealtime] = useState(false); const [version, setVersion] = useState(0); const [signingOut, setSigningOut] = useState(false);
   const current = tabs.find(item => item.id === tab)!;
+  const allowedTabs = tabs.filter(item => !('owner' in item) || access.role === 'superadmin');
+  const isMoreTab = !mobileTabs.some(item => item.id === tab);
 
   useEffect(() => {
     if (tab === 'cameras' || tab === 'system') {setLoaded(true); setError(''); return;}
@@ -58,7 +69,7 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
       try {
         const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(12000)]);
         const [overview, geo, users] = await Promise.all([
-          getJson<AdminSummary>('/api/admin/summary?days=' + days, signal),
+          getJson<AdminSummary>(`/api/admin/summary?days=${days}`, signal),
           tab === 'locations' ? getJson<{locations: VisitorLocation[]}>('/api/admin/locations', signal) : null,
           tab === 'access' ? getJson<{accounts: Account[]; audit: Audit[]}>('/api/admin/access', signal) : null,
         ]);
@@ -94,6 +105,35 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
     return () => {alive = false; abort.abort(); clearInterval(timer); clearTimeout(scheduled); unsubscribe(); document.removeEventListener('visibilitychange', visibility);};
   }, [days, tab, version]);
 
+  const overviewReady = tab === 'overview' && summary !== null && dataDays === days;
+  useEffect(() => {
+    if (!overviewReady) return;
+    const abort = new AbortController();
+    let lastAttempt = 0;
+    async function loadHours() {
+      if (document.hidden || Date.now() - lastAttempt < 300000) return;
+      lastAttempt = Date.now();
+      try {
+        const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(12000)]);
+        const {hours} = await getJson<{hours: number[]}>(`/api/admin/camera-hours?days=${days}`, signal);
+        if (!abort.signal.aborted) setHourly({days, hours});
+      } catch {
+        if (!abort.signal.aborted) {
+          setHourly(previous => previous?.days === days && previous.hours ? previous : {days, hours: null});
+        }
+      }
+    }
+    void loadHours();
+    const timer = setInterval(() => void loadHours(), 300000);
+    const visibility = () => void loadHours();
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      abort.abort();
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }, [days, overviewReady, version]);
+
   async function logout() {
     setSigningOut(true);
     try {
@@ -103,18 +143,34 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
   }
   const opens = summary?.cameras.reduce((sum, item) => sum+item.opens, 0);
   const recentFailures = summary?.cameras.filter(item => item.status === 'unavailable' && item.observedAt && Date.now()-Date.parse(item.observedAt)<900000) ?? [];
-  return <div className="admin-shell">
+  return <div className="admin-shell" data-admin-tab={tab}>
     <a href="#admin-main" className="skip-link">Langsung ke dashboard</a>
-    <aside className="admin-sidebar"><Link href="/admin" className="admin-brand" aria-label="Pantau Jombang, dashboard admin"><div><BrandLogo size="sidebar"/><small>RUANG PENGELOLA</small></div></Link>
-      <nav aria-label="Navigasi admin">{tabs.filter(item => !('owner' in item) || access.role === 'superadmin').map(({id,label,icon: Icon}) => <Link key={id} href={id === 'overview' ? '/admin' : `/admin?tab=${id}`} prefetch={false} aria-current={tab === id ? 'page' : undefined}><Icon size={18}/><span>{label}</span></Link>)}</nav>
+    <aside className="admin-sidebar"><Link href="/admin" className="admin-brand" aria-label="Pantau Jombang, dashboard admin"><div><BrandLogo size="compact" noTagline/><small>RUANG PENGELOLA</small></div></Link>
+      <nav aria-label="Navigasi admin">{allowedTabs.map(({id,label,icon: Icon}) => <Link key={id} href={id === 'overview' ? '/admin' : `/admin?tab=${id}`} prefetch={false} aria-current={tab === id ? 'page' : undefined}><Icon size={18}/><span>{label}</span></Link>)}</nav>
       <div className="admin-sidebar-foot"><span className="admin-role"><ShieldCheck size={15}/>{access.role === 'superadmin' ? 'Superadmin' : 'Admin'}</span><p>{access.email}</p><Link href="/" target="_blank" rel="noopener noreferrer">Lihat situs utama<ArrowUpRight size={15}/></Link></div>
     </aside>
-    <div className="admin-workspace"><header className="admin-topbar"><span><span className={`admin-live-dot ${realtime ? 'is-connected' : ''}`}/>{realtime ? 'Sinyal pembaruan terhubung' : 'Pembaruan setiap 30 detik'}</span><div><ThemeToggle/><button type="button" className="admin-icon-button" aria-label="Keluar dari admin" disabled={signingOut} onClick={() => void logout()}><LogOut size={18}/></button></div></header>
-      <main id="admin-main" className="admin-main"><div className="admin-page-heading"><div><span className="admin-eyebrow">PANTAU JOMBANG / {access.role === 'superadmin' ? 'SUPERADMIN' : 'ADMIN'}</span><h1>{current.label}<span>.</span></h1><p>{tab === 'overview' ? 'Satu tempat untuk mengikuti aktivitas situs dan kamera.' : tab === 'realtime' ? 'Aktivitas browser yang terlihat dalam 90 detik terakhir.' : tab === 'cameras' ? 'Pemeriksaan terpusat, kesegaran gambar, dan histori sampel lokal.' : tab === 'system' ? 'Kesehatan aplikasi dan worker di lingkungan lokal.' : tab === 'locations' ? 'Hanya area perkiraan dari pengunjung yang menyetujui.' : 'Atur akun yang dapat membuka ruang pengelola.'}</p></div>
-        <div className="admin-toolbar"><label className="sr-only" htmlFor="admin-days">Rentang laporan</label><select id="admin-days" value={days} onChange={event => setDays(Number(event.target.value))}><option value={7}>7 hari terakhir</option><option value={30}>30 hari terakhir</option></select><button type="button" className="admin-icon-button" aria-label="Perbarui dashboard" onClick={() => setVersion(value => value+1)}><RefreshCw size={17}/></button></div></div>
+    <div className="admin-workspace"><header className="admin-topbar"><span><span className={`admin-live-dot ${realtime ? 'is-connected' : ''}`}/>{realtime ? 'Sinyal pembaruan terhubung' : 'Pembaruan setiap 30 detik'}</span>
+      <Link href="/admin" className="admin-mobile-brand" aria-label="Pantau Jombang, ringkasan admin"><BrandLogo size="compact" noTagline/></Link>
+      <p className="admin-mobile-topbar-title">Ruang pengelola</p>
+      <div><ThemeToggle/><button type="button" className="admin-icon-button" aria-label="Keluar dari admin" disabled={signingOut} onClick={() => void logout()}><LogOut size={18}/></button></div>
+    </header>
+      <main id="admin-main" className="admin-main"><div className="admin-page-heading"><div><span className="admin-eyebrow">PANTAU JOMBANG / {access.role === 'superadmin' ? 'SUPERADMIN' : 'ADMIN'}</span><h1>{current.label}<span>.</span></h1><p>{tab === 'overview' ? 'Lihat seberapa ramai Pantau Jombang dan kamera mana yang paling sering dibuka.' : tab === 'realtime' ? 'Lihat aktivitas pengunjung Pantau Jombang dalam 90 detik terakhir.' : tab === 'cameras' ? 'Pemeriksaan terpusat, kesegaran gambar, dan histori sampel lokal.' : tab === 'system' ? 'Kesehatan aplikasi dan worker di lingkungan lokal.' : tab === 'locations' ? 'Hanya area perkiraan dari pengunjung yang menyetujui.' : 'Atur akun yang dapat membuka ruang pengelola.'}</p></div>
+        <div className="admin-toolbar"><label className="sr-only" htmlFor="admin-days">Rentang laporan</label><select id="admin-days" value={days} onChange={event => setDays(Number(event.target.value))}><option value={7}>7 hari terakhir</option><option value={30}>30 hari terakhir</option></select>
+          {tab === 'overview' && <div className="admin-mobile-period-control" role="group" aria-label="Rentang laporan">
+            {reportPeriods.map(period => <button key={period.days} type="button" aria-pressed={days === period.days} onClick={() => setDays(period.days)}>{period.label}</button>)}
+          </div>}
+          <button type="button" className="admin-icon-button" aria-label="Perbarui dashboard" onClick={() => setVersion(value => value+1)}><RefreshCw size={17}/></button>
+        </div></div>
         {error && <div className="admin-notice" role="alert">{error}<button type="button" onClick={() => setVersion(value => value+1)}>Coba lagi</button></div>}
         {tab === 'cameras' ? <CameraMonitoring cameras={cameras} superadmin={access.role === 'superadmin'} version={version}/> : tab === 'system' ? <SystemMonitoring version={version}/> : <>
-        <AnalyticsHealth stats={summary?.stats} stale={Boolean(error)}/>
+        {tab === 'overview' && <VisitorReport summary={summary} days={summary ? dataDays : days} opens={opens} cameras={cameras} hours={hourly?.days === dataDays ? hourly.hours : undefined}/>}
+        {tab === 'realtime' && <section className="admin-mobile-live" aria-label="Pengunjung online">
+          <div className="admin-mobile-live-label"><Radio size={19} aria-hidden="true"/> Pantau Jombang saat ini</div>
+          <strong>{count(summary?.stats.online)}</strong>
+          <p>Browser aktif dalam 90 detik terakhir</p>
+          <div className="admin-mobile-live-status"><span className={`admin-live-dot ${realtime && !error ? 'is-connected' : ''}`}/>{error ? 'Data terakhir' : realtime ? 'Pembaruan realtime' : 'Diperbarui setiap 30 detik'}</div>
+        </section>}
+        <div className="admin-health-section"><AnalyticsHealth stats={summary?.stats} stale={Boolean(error)}/></div>
         {!loaded && summary && <p className="visitor-refreshing" role="status">Mengambil laporan {days} hari… Data sebelumnya tetap ditampilkan sampai pembaruan selesai.</p>}
         <div className="admin-metrics">{[
           {label: 'Sedang online', value: summary?.stats.online, icon: Radio, note: 'Browser aktif · 90 detik', primary: true},
@@ -133,6 +189,27 @@ export function AdminDashboard({access, tab, cameras}: {access: AdminAccess; tab
         </>}
         <footer className="admin-footer"><span>{summary ? `Diperbarui ${dateTime(summary.stats.updatedAt)}` : 'Menunggu layanan data'} · Estimasi berdasarkan browser</span><Link href="/privasi">Privasi & retensi data</Link></footer>
       </main></div>
+    <nav className="mobile-dock floating-mobile-dock admin-mobile-nav" aria-label="Navigasi admin mobile">
+      <div className="floating-dock-surface" aria-hidden="true"/>
+      {mobileTabs.map(({id, label, icon: Icon}) => <Link key={id} className="floating-dock-link" href={id === 'overview' ? '/admin' : `/admin?tab=${id}`} prefetch={false} aria-current={tab === id ? 'page' : undefined}>
+        <span className="floating-dock-symbol"><Icon size={21} aria-hidden="true"/></span><span className="floating-dock-label">{label}</span>
+      </Link>)}
+      <Dialog>
+        <DialogTrigger asChild><button type="button" className="floating-dock-link" data-current={isMoreTab || undefined}>
+          <span className="floating-dock-symbol"><Ellipsis size={23} aria-hidden="true"/></span><span className="floating-dock-label">Lainnya</span>
+        </button></DialogTrigger>
+        <DialogContent className="admin-mobile-menu">
+          <DialogTitle>Menu pengelola</DialogTitle>
+          <DialogDescription>{access.email}</DialogDescription>
+          <div className="admin-mobile-menu-links">
+            {allowedTabs.filter(item => 'owner' in item).map(({id, label, icon: Icon}) => <DialogClose asChild key={id}>
+              <Link href={`/admin?tab=${id}`} prefetch={false} aria-current={tab === id ? 'page' : undefined}><Icon size={18} aria-hidden="true"/>{label}</Link>
+            </DialogClose>)}
+            <DialogClose asChild><Link href="/" target="_blank" rel="noopener noreferrer"><ArrowUpRight size={18} aria-hidden="true"/> Lihat situs utama</Link></DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </nav>
   </div>;
 }
 
