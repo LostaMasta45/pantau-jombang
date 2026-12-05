@@ -112,7 +112,7 @@ export function AdminAuthForm({mode, configured, linkExpired = false, activation
               </m.div>
             </AnimatePresence>
             {!configured && <div className={styles.notice} role="status">Layanan admin belum tersedia. Hubungi pengelola untuk mengaktifkan akses.</div>}
-            {linkExpired && <div className={styles.notice}><KeyRound size={18} aria-hidden="true"/><p><strong>Tautan perlu diperbarui.</strong>Tautan sebelumnya sudah dipakai atau kedaluwarsa. Gunakan pemulihan di bawah atau minta tautan baru kepada superadmin.</p></div>}
+            {linkExpired && <div className={styles.notice}><KeyRound size={18} aria-hidden="true"/><p><strong>Tautan belum bisa digunakan.</strong>Minta tautan baru di bawah dan buka di browser yang sama dengan formulir ini. Jika email tidak tiba, hubungi superadmin.</p></div>}
             <noscript><p className={styles.notice}>Aktifkan JavaScript untuk melanjutkan masuk atau membuat password.</p></noscript>
             {finished ? <m.div initial={entrance} animate={visible} transition={{duration: .2, ease}} className={styles.success}>
               <span><CheckCircle2 size={30} aria-hidden="true"/></span><p>Aksesmu sudah siap.</p>

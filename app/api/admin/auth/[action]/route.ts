@@ -39,9 +39,12 @@ export async function POST(request: Request, {params}: {params: Promise<{action:
       if (accessError) throw new HttpError(503, 'Layanan pemulihan belum tersedia.');
       if (data?.active) {
         const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: `${requestOrigin(request)}/auth/callback`});
-        if (error) throw new HttpError(503, 'Email pemulihan belum dapat dikirim. Coba lagi nanti.');
+        if (error) {
+          // Keep the public response uniform and log diagnostics without account or token data.
+          console.warn('[pantau-admin] Recovery email not sent', {code: error.code, status: error.status});
+        }
       }
-      return Response.json({ok: true, message: 'Jika email memiliki akses, tautan pemulihan akan dikirim. Periksa juga folder spam.'}, {headers: noStore});
+      return Response.json({ok: true, message: 'Periksa kotak masuk dan folder spam. Buka tautan di browser yang sama. Jika email tidak tiba, hubungi superadmin.'}, {headers: noStore});
     }
     if (typeof body.password !== 'string' || body.password.length>128) throw new HttpError(400, 'Masukkan password.');
     const {error} = await client.auth.signInWithPassword({email, password: body.password});
