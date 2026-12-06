@@ -41,7 +41,7 @@ function DataNotes({total,mapped}:{total:number;mapped:number}){
   return <div className="explorer-data-notes"><strong>Tentang kamera dan peta</strong><p>{total} kamera publik · {mapped} titik peta · {total-mapped} kamera tanpa titik pasti.</p><p>Koordinat mengikuti katalog dan belum seluruhnya diverifikasi di lapangan. Titik yang belum tersedia atau berkonflik tidak ditebak.</p><p>Foto sampul berlabel arsip atau foto area, bukan kondisi live. Tanggal foto kamera tercantum pada kartu. Tayangan dan kualitas koneksi mengikuti ketersediaan sumber.</p><p><Link href="/privasi">Informasi privasi</Link> · <PrivacyButton/></p></div>;
 }
 
-export function FloatingViewer({cameras,initialView='map',defaultView=initialView,initialCameraId=null,desktopPreview=false}:{cameras:Camera[];initialView?:'map'|'list';defaultView?:'map'|'list';initialCameraId?:number|null;desktopPreview?:boolean}){
+export function FloatingViewer({cameras,initialView='map',defaultView=initialView,initialCameraId=null,desktopList=false}:{cameras:Camera[];initialView?:'map'|'list';defaultView?:'map'|'list';initialCameraId?:number|null;desktopList?:boolean}){
   const router=useRouter();
   const captureGuard=useRef<CameraLeaveGuard|null>(null);
   const leaveCamera=useCallback((action:()=>void)=>{
@@ -64,8 +64,8 @@ export function FloatingViewer({cameras,initialView='map',defaultView=initialVie
   const radarTrigger=useRef<HTMLElement|null>(null);
   const openRadar=useCallback(()=>{radarTrigger.current=explorer.current?.querySelector<HTMLElement>('.weather-radar-trigger')??(document.activeElement instanceof HTMLElement?document.activeElement:null);setRadarOpen(true);},[]);
   const [sidebarOpen,setSidebarOpen]=useState(true);const [desktop,setDesktop]=useState(false);
-  const previewList=desktopPreview&&view==='list';
-  const splitDesktop=desktop&&previewList;
+  const desktopListActive=desktopList&&view==='list';
+  const splitDesktop=desktop&&desktopListActive;
   const showSidebar=sidebarOpen||splitDesktop;
   const gallery=useRef<HTMLDivElement>(null);
   const galleryScroll=useRef(0);
@@ -177,7 +177,7 @@ export function FloatingViewer({cameras,initialView='map',defaultView=initialVie
 
   return <ExplorerTooltip.Provider delayDuration={450} skipDelayDuration={250}>
     {mapLoading&&<MapLoading leaving={mapLeaving} onSkip={dismissMapEntry}/>}
-    <div ref={explorer} className="explorer-app explorer-desktop-upgrade floating-workspace" data-desktop-preview={previewList||undefined} data-map-loading={mapLoading||undefined} aria-busy={mapLoading||undefined} inert={desktop&&mapLoading} data-ready={ready||undefined} data-sidebar={showSidebar?'open':'closed'} data-view={view} data-panel={selected?'open':'closed'} data-presentation={presentation} data-fullscreen={playerFullscreen?'true':undefined} data-keyboard={!lastPointer.current||undefined} onPointerDownCapture={()=>{lastPointer.current=true;}} onKeyDownCapture={()=>{lastPointer.current=false;}}>
+    <div ref={explorer} className="explorer-app explorer-desktop-upgrade floating-workspace" data-desktop-list={desktopListActive||undefined} data-map-loading={mapLoading||undefined} aria-busy={mapLoading||undefined} inert={desktop&&mapLoading} data-ready={ready||undefined} data-sidebar={showSidebar?'open':'closed'} data-view={view} data-panel={selected?'open':'closed'} data-presentation={presentation} data-fullscreen={playerFullscreen?'true':undefined} data-keyboard={!lastPointer.current||undefined} onPointerDownCapture={()=>{lastPointer.current=true;}} onKeyDownCapture={()=>{lastPointer.current=false;}}>
       <a href="#camera-list" className="skip-link" onClick={event=>{
         event.preventDefault();
         if(splitDesktop){(selected?cameraList.current:gallery.current)?.focus();return;}
@@ -227,8 +227,8 @@ export function FloatingViewer({cameras,initialView='map',defaultView=initialVie
           {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} weatherOpen={weatherCameraId===selected.id} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} fullscreen={playerFullscreen} heading={
             <div className="detail-heading"><div>{!splitDesktop&&<p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.id).padStart(2,'0')}</span></p>}<h2 ref={focusDetailHeading} tabIndex={-1}>{selected.name}</h2>{splitDesktop&&<HealthBadge health={health[selected.id]} time/>}</div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
           }>
-            <CameraPlayer key={selected.id} mobile={!desktop} desktopPreview={splitDesktop} camera={selected} onHealthChange={reportHealth} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)} onFullscreenChange={setPlayerFullscreen} captureGuard={captureGuard}/>
-            {splitDesktop?<details className="preview-camera-health"><summary>Detail pemeriksaan<ChevronDown size={16} aria-hidden="true"/></summary>{healthDetail}</details>:healthDetail}
+            <CameraPlayer key={selected.id} mobile={!desktop} desktopList={splitDesktop} camera={selected} onHealthChange={reportHealth} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)} onFullscreenChange={setPlayerFullscreen} captureGuard={captureGuard}/>
+            {splitDesktop?<details className="desktop-list-camera-health"><summary>Detail pemeriksaan<ChevronDown size={16} aria-hidden="true"/></summary>{healthDetail}</details>:healthDetail}
             <CameraWeather key={`weather-${selected.id}`} camera={selected} open={weatherCameraId===selected.id} onOpenChange={open=>setWeatherCameraId(open?selected.id:null)}/>
           </CameraDetailPanel>}
         </section>

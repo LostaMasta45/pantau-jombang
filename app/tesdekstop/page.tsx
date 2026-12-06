@@ -5,7 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import '../pantau/explorer.css';
 import '../baru/workspace.css';
-import './desktop-preview.css';
+import '../pantau/desktop-list.css';
 
 export const metadata: Metadata = {
   title: 'Pratinjau daftar desktop | Pantau Jombang',
@@ -18,5 +18,5 @@ export default async function DesktopPreviewPage({searchParams}: {
 }) {
   const {view, camera} = await searchParams;
   const cameraId = typeof camera === 'string' && /^\d+$/.test(camera) ? Number(camera) : null;
-  return <FloatingViewer cameras={cameras} initialView={view === 'map' ? 'map' : 'list'} defaultView="list" initialCameraId={cameraId} desktopPreview/>;
+  return <FloatingViewer cameras={cameras} initialView={view === 'map' ? 'map' : 'list'} defaultView="list" initialCameraId={cameraId} desktopList/>;
 }

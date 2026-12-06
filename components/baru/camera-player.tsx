@@ -19,8 +19,8 @@ type Presentation='compact'|'focus';
 type WebkitDocument=Document&{webkitFullscreenElement?:Element|null;webkitExitFullscreen?:()=>Promise<void>|void};
 type WebkitElement=HTMLDivElement&{webkitRequestFullscreen?:()=>Promise<void>|void};
 
-export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange,onFullscreenChange,captureGuard,desktopPreview=false,mobile=false}:{
-  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;onFullscreenChange?:(fullscreen:boolean)=>void;captureGuard?:RefObject<CameraLeaveGuard | null>;desktopPreview?:boolean;mobile?:boolean;
+export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange,onFullscreenChange,captureGuard,desktopList=false,mobile=false}:{
+  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;onFullscreenChange?:(fullscreen:boolean)=>void;captureGuard?:RefObject<CameraLeaveGuard | null>;desktopList?:boolean;mobile?:boolean;
 }){
   const recoveryAttempts=useRef(0);
   const [descriptor,setDescriptor]=useState<Descriptor|null>(null);const [phase,setPhase]=useState<'connecting'|'connected'|'unavailable'|'paused'>('connecting');
@@ -232,7 +232,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const status=phase==='connected'&&mediaReady?(relayFrames?'Live foto berkala':'Terhubung'):phase==='connecting'?'Menghubungkan':phase==='paused'?'Dijeda':'Tidak tersedia';
   const isConnected=phase==='connected'&&mediaReady;
   const showLoading=phase==='connecting'||isConnected&&loadingVisible;
-  const inlineCapture=desktopPreview&&!isFullscreen;
+  const inlineCapture=desktopList&&!isFullscreen;
   const captureControls=<CameraCaptureControls ready={showingCanvas} available={isConnected||showingCanvas} camera={camera.name} saving={saving} photoMessage={saveError||feedback} onPhoto={()=>void save()} recording={recording} dialogContainer={nativeFull?playerRoot.current:undefined}/>;
   return <div className="camera-player" ref={playerRoot} data-mobile-capture={mobile||undefined} data-inline-capture={inlineCapture||undefined} data-presentation={presentation} data-phase={phase} data-immersive-full={immersiveFull?'true':undefined} role="region" aria-label={`Tayangan ${camera.name}`}>
     <div className="fullscreen-camera-name">
@@ -240,7 +240,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
       <Button variant="ghost" className="fullscreen-exit-action" aria-label="Keluar layar penuh" onClick={()=>void fullscreen()}><Minimize size={16}/><span>Keluar</span></Button>
     </div>
     <div className={`viewer-stage ${isFullscreen?'is-full':''}`} ref={stage} data-phase={phase}>
-      <div className={`video-viewport ${zoom>1?'zoomed':''}`} onDoubleClick={()=>{if(!full){if(desktopPreview)void fullscreen();else onPresentationChange('focus');}}}
+      <div className={`video-viewport ${zoom>1?'zoomed':''}`} onDoubleClick={()=>{if(!full){if(desktopList)void fullscreen();else onPresentationChange('focus');}}}
         onPointerDown={event=>{if(zoom<=1||pointer.current)return;pointer.current={x:event.clientX,y:event.clientY,left:pan.current.x,top:pan.current.y};event.currentTarget.setPointerCapture(event.pointerId);}}
         onPointerMove={event=>{if(!pointer.current||!zoomed.current)return;const rect=event.currentTarget.getBoundingClientRect();pan.current={x:Math.max(-rect.width*(zoom-1)/2,Math.min(rect.width*(zoom-1)/2,pointer.current.left+event.clientX-pointer.current.x)),y:Math.max(-rect.height*(zoom-1)/2,Math.min(rect.height*(zoom-1)/2,pointer.current.top+event.clientY-pointer.current.y))};zoomed.current.style.transform=`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`;}}
         onPointerUp={()=>{pointer.current=null;}} onPointerCancel={()=>{pointer.current=null;}} onLostPointerCapture={()=>{pointer.current=null;}}>
@@ -268,7 +268,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     {inlineCapture&&captureControls}
     <div className="camera-main-actions">
       <Button variant="ghost" className="play-action" disabled={phase==='connecting'||phase==='unavailable'} onClick={()=>setPaused(value=>!value)}>{paused||phase==='paused'?<Play size={16}/>:<Pause size={16}/>}<span>{paused||phase==='paused'?'Putar':'Jeda'}</span></Button>
-      <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={desktopPreview?isFullscreen:presentation==='focus'} onClick={()=>{if(isFullscreen||desktopPreview)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{isFullscreen?'Keluar':desktopPreview?'Layar penuh':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
+      <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={desktopList?isFullscreen:presentation==='focus'} onClick={()=>{if(isFullscreen||desktopList)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{isFullscreen?'Keluar':desktopList?'Layar penuh':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
       <Button variant="ghost" size="icon" className={`player-favorite ${favorite?'is-favorite':''}`} aria-label={favorite?'Hapus kamera dari favorit':'Simpan kamera ke favorit'} aria-pressed={favorite} title={favorite?'Hapus dari favorit':'Simpan ke favorit'} onClick={onToggleFavorite}><Star size={17} fill={favorite?'currentColor':'none'}/></Button>
       <DropdownMenu.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
         <DropdownMenu.Trigger asChild><Button ref={moreTrigger} variant="ghost" className="camera-more-trigger" aria-label="Detail dan opsi kamera" onPointerDown={()=>setMenuKeyboard(false)} onKeyDown={()=>setMenuKeyboard(true)}><span>Detail</span><ChevronDown className="camera-more-chevron" size={14}/></Button></DropdownMenu.Trigger>
