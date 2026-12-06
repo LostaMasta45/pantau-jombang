@@ -53,11 +53,11 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   // Update before children commit, so returning Home or switching tabs skips entry modals.
   if(visit.pathname!==pathname)setVisit({pathname,internal:true});
   const navigation=state?.pathname===pathname?state:null;
-  const explorer=pathname==='/pantau'||pathname==='/baru';
+  const explorer=pathname==='/pantau'||pathname==='/baru'||pathname==='/tesdekstop';
   const controlled=explorer||pathname==='/cuaca';
   const publicPage=!/^\/(admin|auth)(\/|$)/.test(pathname);
   const params=new URLSearchParams(search);
-  const routeTab=params.get('favorites')==='1'?'favorites':params.get('view')==='list'?'list':'map';
+  const routeTab=params.get('favorites')==='1'?'favorites':params.get('view')==='list'||(pathname==='/tesdekstop'&&!params.has('view'))?'list':'map';
   return <NavigationContext.Provider value={setNavigation}><ClientNavigationContext.Provider value={visit.internal}><DestinationContext.Provider value={destinationContext}>
     {children}
     {publicPage&&<MobileNav active={explorer?navigation?.active??routeTab:pathname==='/cuaca'?'weather':pathname==='/privasi'?'info':'home'} onChange={controlled?navigation?.onChange:undefined} hidden={controlled&&navigation?.hidden} loading={explorer&&(navigation?.loading??(!visit.internal&&routeTab==='map'))}/>}
@@ -77,9 +77,10 @@ export function MobileNav({active='home',onChange,hidden=false,loading=false,var
   useEffect(()=>{
     if(!pending){pendingTarget.current=null;return;}
     const target=items.find(item=>item.id===pending)!;
-    const arrived=pathname===target.href.split('?')[0]||pathname==='/baru'&&target.href.startsWith('/pantau');
+    const alternateExplorer=pathname==='/baru'||pathname==='/tesdekstop';
+    const arrived=pathname===target.href.split('?')[0]||alternateExplorer&&target.href.startsWith('/pantau');
     // Keep the destination highlighted while the route's controller registers.
-    if(arrived&&(!(pathname==='/pantau'||pathname==='/baru')||onChange&&active===pending&&(!loading||pending!=='map'))){
+    if(arrived&&(!(pathname==='/pantau'||alternateExplorer)||onChange&&active===pending&&(!loading||pending!=='map'))){
       pendingTarget.current=null;setPending(null);
     }
   },[pathname,active,pending,loading,onChange,setPending]);

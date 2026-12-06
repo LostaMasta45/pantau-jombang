@@ -11,7 +11,9 @@ export async function GET(request:Request,{params}:{params:Promise<{monitor:stri
   try{
     const session=await publicSession();signal.throwIfAborted();
     const query=new URLSearchParams({monitor,token:session.token});
-    if(new URL(request.url).searchParams.get('fps')==='5')query.set('maxfps','5');
+    const settings=new URL(request.url).searchParams;
+    if(settings.get('fps')==='5')query.set('maxfps','5');
+    else if(settings.get('capture')==='1')query.set('maxfps','10');
     let source:Awaited<ReturnType<typeof upstream>>|null=null;
     let iterator:AsyncIterator<Buffer>|null=null;
     let initial=Buffer.alloc(0);let verified=false;let contentType='';

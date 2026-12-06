@@ -1,5 +1,5 @@
 'use client';
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type RefObject} from 'react';
 import {Camera as CameraIcon,Maximize,Minimize,Play,Pause,RotateCcw,ZoomIn,ZoomOut,Download,LoaderCircle,Radio,WifiOff,Expand,Minimize2,Star,ChevronDown,Share2,Check,Info,X,MapPin,TriangleAlert} from 'lucide-react';
 import {DropdownMenu,Collapsible} from 'radix-ui';
 import {Input} from '@/components/ui/input';
@@ -9,14 +9,18 @@ import type {Camera} from '@/lib/catalog';
 import {closeCamera,recordCamera} from '@/lib/analytics/client';
 import {CameraLoader} from './camera-loader';
 import type {CameraHealth} from '@/lib/camera-health';
+import {CameraCaptureControls} from './camera-capture-controls';
+import {cameraFilename, downloadCameraFile} from './camera-recording';
+import {frameTimeout, useCameraFrames, type CameraFrame} from './use-camera-frames';
+import {useCameraRecording, type CameraLeaveGuard} from './use-camera-recording';
 
 type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string;framesOnly?:boolean};
 type Presentation='compact'|'focus';
 type WebkitDocument=Document&{webkitFullscreenElement?:Element|null;webkitExitFullscreen?:()=>Promise<void>|void};
 type WebkitElement=HTMLDivElement&{webkitRequestFullscreen?:()=>Promise<void>|void};
 
-export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange,onFullscreenChange}:{
-  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;onFullscreenChange?:(fullscreen:boolean)=>void;
+export function CameraPlayer({camera,presentation,onPresentationChange,favorite,onToggleFavorite,onHealthChange,onFullscreenChange,captureGuard,desktopPreview=false,mobile=false}:{
+  camera:Camera;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;favorite:boolean;onToggleFavorite:()=>void;onHealthChange?:(id:number,status:CameraHealth['status'])=>void;onFullscreenChange?:(fullscreen:boolean)=>void;captureGuard?:RefObject<CameraLeaveGuard | null>;desktopPreview?:boolean;mobile?:boolean;
 }){
   const recoveryAttempts=useRef(0);
   const [descriptor,setDescriptor]=useState<Descriptor|null>(null);const [phase,setPhase]=useState<'connecting'|'connected'|'unavailable'|'paused'>('connecting');
@@ -30,11 +34,31 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     return()=>clearTimeout(timer);
   },[phase]);
   const [relay,setRelay]=useState(false);const [relayFrames,setRelayFrames]=useState(false);const [relaySequence,setRelaySequence]=useState(0);const [frameUrl,setFrameUrl]=useState<string|null>(null);const [lastFrame,setLastFrame]=useState('');
-  const stage=useRef<HTMLDivElement>(null);const playerRoot=useRef<HTMLDivElement>(null);const moreTrigger=useRef<HTMLButtonElement>(null);const shareInput=useRef<HTMLInputElement>(null);const downloadAbort=useRef<AbortController|null>(null);const downloadTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);const downloadUrl=useRef<string|null>(null);const live=useRef<HTMLImageElement>(null);const zoomed=useRef<HTMLDivElement>(null);const fullTrigger=useRef<HTMLButtonElement>(null);
+  const stage=useRef<HTMLDivElement>(null);const playerRoot=useRef<HTMLDivElement>(null);const moreTrigger=useRef<HTMLButtonElement>(null);const shareInput=useRef<HTMLInputElement>(null);const downloadAbort=useRef<AbortController|null>(null);const live=useRef<HTMLImageElement>(null);const zoomed=useRef<HTMLDivElement>(null);const fullTrigger=useRef<HTMLButtonElement>(null);
   const pan=useRef({x:0,y:0});const pointer=useRef<{x:number;y:number;left:number;top:number}|null>(null);
   const telemetryCamera=useRef(camera.id);
   const isFullscreen=nativeFull||immersiveFull;
   const full=presentation==='focus'||isFullscreen;
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const frame=useRef<CameraFrame|null>(null);
+  const recordFrame=useRef<((canvas:HTMLCanvasElement)=>void)|null>(null);
+  const recording=useCameraRecording({cameraId:camera.id, cameraName:camera.name, fps, canvas, frame, recordFrame});
+  const captureEnabled=Boolean(descriptor)&&!paused&&visible&&(full||relayFrames||recording.status.phase!=='idle');
+  const {ready: decodedReady, acceptPeriodic, resetPeriodic}=useCameraFrames({
+    cameraId:camera.id, fps, enabled:captureEnabled, periodic:relayFrames, canvas, frame, recordFrame,
+  });
+  const showingCanvas=captureEnabled && decodedReady;
+  const guard=recording.guard;
+  useLayoutEffect(()=>{
+    if(!captureGuard)return;
+    captureGuard.current=guard;
+    return()=>{if(captureGuard.current===guard)captureGuard.current=null;};
+  },[captureGuard,guard]);
+  useEffect(()=>{
+    if(!showingCanvas)return;
+    setMediaReady(true);
+    setPhase('connected');
+  },[showingCanvas]);
   useEffect(()=>{
     onFullscreenChange?.(isFullscreen);
     return()=>{onFullscreenChange?.(false);};
@@ -73,7 +97,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     return()=>clearTimeout(timer);
   },[phase,paused,visible,camera.id]);
   useEffect(()=>{
-    setDescriptor(null);setMediaReady(false);setRelay(false);setRelayFrames(false);setRelaySequence(0);setFrameUrl(null);setLastFrame('');
+    setDescriptor(null);setMediaReady(false);setRelay(false);setRelayFrames(false);setRelaySequence(0);setFrameUrl(null);setLastFrame('');resetPeriodic();
     if(paused||!visible){setPhase('paused');return;}
     const abort=new AbortController();let refresh:ReturnType<typeof setTimeout>|undefined;
     setPhase('connecting');setReason('');
@@ -88,18 +112,18 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     }
     void connect();
     return()=>{abort.abort();clearTimeout(refresh);};
-  },[camera.id,retry,fps,paused,visible]);
+  },[camera.id,retry,fps,paused,visible,resetPeriodic]);
   useEffect(()=>{
-    if(!descriptor||relay&&relayFrames)return;
+    if(!descriptor||showingCanvas||relay&&relayFrames)return;
     if(!relay||relaySequence===0){setMediaReady(false);setPhase('connecting');}let received=false;
     const poll=setInterval(()=>{if(live.current?.naturalWidth){received=true;setMediaReady(true);setPhase('connected');clearInterval(poll);}},200);
     const timeout=setTimeout(()=>{if(!received){if(relay)setRelayFrames(true);else setRelay(true);}},6000);
     return()=>{clearInterval(poll);clearTimeout(timeout);};
-  },[descriptor,relay,relayFrames,relaySequence]);
+  },[descriptor,relay,relayFrames,relaySequence,showingCanvas]);
   useEffect(()=>{
-    if(!descriptor||!relay||relayFrames||paused||!visible)return;
+    if(!descriptor||!relay||relayFrames||paused||!visible||showingCanvas)return;
     const timer=setInterval(()=>setRelaySequence(v=>v+1),13000);return()=>clearInterval(timer);
-  },[descriptor,relay,relayFrames,paused,visible]);
+  },[descriptor,relay,relayFrames,paused,visible,showingCanvas]);
   useEffect(()=>{
     if(!descriptor||!relay||!relayFrames||paused||!visible)return;
     const abort=new AbortController();let timer:ReturnType<typeof setTimeout>;let objectUrl:string|null=null;let failures=0;
@@ -112,12 +136,13 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         try{await image.decode();}catch(error){URL.revokeObjectURL(next);throw error;}
         if(abort.signal.aborted){URL.revokeObjectURL(next);return;}
         const previous=objectUrl;objectUrl=next;setFrameUrl(next);setLastFrame(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+        acceptPeriodic({blob,capturedAt:Date.now()});
         setMediaReady(true);setPhase('connected');failures=0;if(previous)URL.revokeObjectURL(previous);
       }catch{if(abort.signal.aborted)return;failures++;if(failures>=2){setDescriptor(null);setMediaReady(false);setFrameUrl(null);setPhase('unavailable');setReason('Kamera belum mengirim gambar terbaru. Coba lagi atau pilih kamera lain.');return;}}
       if(!abort.signal.aborted)timer=setTimeout(frame,fps===5?4000:2000);
     }
     void frame();return()=>{abort.abort();clearTimeout(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);};
-  },[descriptor,relay,relayFrames,camera.id,fps,paused,visible]);
+  },[descriptor,relay,relayFrames,camera.id,fps,paused,visible,acceptPeriodic]);
   // The media node stays in this host through compact, focus and native fullscreen.
   const attachLive=useCallback((element:HTMLImageElement|null)=>{
     live.current=element;
@@ -125,7 +150,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     // Strict Mode replays ref setup while the element is still attached.
     return()=>{queueMicrotask(()=>{if(!element.isConnected)element.removeAttribute('src');});if(live.current===element)live.current=null;};
   },[]);
-  useEffect(()=>()=>{downloadAbort.current?.abort();clearTimeout(downloadTimer.current);if(downloadUrl.current)URL.revokeObjectURL(downloadUrl.current);},[]);
+  useEffect(()=>()=>downloadAbort.current?.abort(),[]);
   useEffect(()=>{if(!feedback&&!copied)return;const timer=setTimeout(()=>{setFeedback('');setCopied(false);},2600);return()=>clearTimeout(timer);},[feedback,copied]);
   useEffect(()=>{if(shareFallback)shareInput.current?.focus();},[shareFallback]);
   const fullscreen=useCallback(async()=>{
@@ -159,7 +184,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     const handle=(event:KeyboardEvent)=>{
       const target=event.target;
       if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||!(target instanceof HTMLElement)||!playerRoot.current?.closest('.camera-detail')?.contains(target)||target.closest('input,textarea,select,[contenteditable="true"],[role="menu"],[role="listbox"]'))return;
-      if(menuOpen)return;
+      if(menuOpen||target.closest('[role="dialog"]'))return;
       if(event.key.toLowerCase()==='f'){event.preventDefault();void fullscreen();}
       if(event.key==='Escape'&&!document.fullscreenElement){
         if(immersiveFull){event.preventDefault();setImmersiveFull(false);fullTrigger.current?.focus();}
@@ -178,17 +203,26 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     else{setDescriptor(null);setPhase('unavailable');setReason('Tayangan terputus. Coba hubungkan ulang kamera.');}
   };
   async function save(){
-    if(phase!=='connected'||saving)return;
-    downloadAbort.current?.abort();const abort=new AbortController();downloadAbort.current=abort;setSaving(true);setSaveError('');
+    if(saving||downloadAbort.current)return;
+    const current=frame.current;
+    if(showingCanvas&&current&&Date.now()-current.capturedAt<frameTimeout){
+      try{
+        setSaveError('');
+        downloadCameraFile(current.blob,cameraFilename(camera.id,camera.name,new Date(current.capturedAt),'jpg'));
+        setFeedback('Foto siap diunduh');
+      }catch{setSaveError('Foto belum dapat diunduh.');}
+      return;
+    }
+    if(phase!=='connected')return;
+    const abort=new AbortController();downloadAbort.current=abort;setSaving(true);setSaveError('');
     try{
       const response=await fetch(`/api/stream/${camera.id}?mode=single`,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(19000)])});
       if(!response.ok)throw new Error('Foto belum dapat diunduh.');const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Foto belum tersedia.');
       if(abort.signal.aborted)return;
-      if(downloadUrl.current)URL.revokeObjectURL(downloadUrl.current);clearTimeout(downloadTimer.current);
-      const object=URL.createObjectURL(blob);downloadUrl.current=object;const anchor=document.createElement('a');anchor.href=object;anchor.download=`jombang-${camera.id}-foto-terkini.jpg`;anchor.click();
-      downloadTimer.current=setTimeout(()=>{URL.revokeObjectURL(object);downloadUrl.current=null;},1000);setFeedback('Foto terkini berhasil diunduh');
+      downloadCameraFile(blob,cameraFilename(camera.id,camera.name,new Date(),'jpg'));
+      setFeedback('Foto siap diunduh');
     }catch(error){if(!abort.signal.aborted)setSaveError(error instanceof Error?error.message:'Unduhan gagal.');}
-    finally{if(!abort.signal.aborted)setSaving(false);}
+    finally{if(downloadAbort.current===abort)downloadAbort.current=null;if(!abort.signal.aborted)setSaving(false);}
   }
   async function share(){
     const value=window.location.href;
@@ -198,18 +232,21 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const status=phase==='connected'&&mediaReady?(relayFrames?'Live foto berkala':'Terhubung'):phase==='connecting'?'Menghubungkan':phase==='paused'?'Dijeda':'Tidak tersedia';
   const isConnected=phase==='connected'&&mediaReady;
   const showLoading=phase==='connecting'||isConnected&&loadingVisible;
-  return <div className="camera-player" ref={playerRoot} data-presentation={presentation} data-phase={phase} data-immersive-full={immersiveFull?'true':undefined} role="region" aria-label={`Tayangan ${camera.name}`}>
+  const inlineCapture=desktopPreview&&!isFullscreen;
+  const captureControls=<CameraCaptureControls ready={showingCanvas} available={isConnected||showingCanvas} camera={camera.name} saving={saving} photoMessage={saveError||feedback} onPhoto={()=>void save()} recording={recording} dialogContainer={nativeFull?playerRoot.current:undefined}/>;
+  return <div className="camera-player" ref={playerRoot} data-mobile-capture={mobile||undefined} data-inline-capture={inlineCapture||undefined} data-presentation={presentation} data-phase={phase} data-immersive-full={immersiveFull?'true':undefined} role="region" aria-label={`Tayangan ${camera.name}`}>
     <div className="fullscreen-camera-name">
       <span>{camera.name}</span>
       <Button variant="ghost" className="fullscreen-exit-action" aria-label="Keluar layar penuh" onClick={()=>void fullscreen()}><Minimize size={16}/><span>Keluar</span></Button>
     </div>
     <div className={`viewer-stage ${isFullscreen?'is-full':''}`} ref={stage} data-phase={phase}>
-      <div className={`video-viewport ${zoom>1?'zoomed':''}`} onDoubleClick={()=>{if(!full)onPresentationChange('focus');}}
+      <div className={`video-viewport ${zoom>1?'zoomed':''}`} onDoubleClick={()=>{if(!full){if(desktopPreview)void fullscreen();else onPresentationChange('focus');}}}
         onPointerDown={event=>{if(zoom<=1||pointer.current)return;pointer.current={x:event.clientX,y:event.clientY,left:pan.current.x,top:pan.current.y};event.currentTarget.setPointerCapture(event.pointerId);}}
         onPointerMove={event=>{if(!pointer.current||!zoomed.current)return;const rect=event.currentTarget.getBoundingClientRect();pan.current={x:Math.max(-rect.width*(zoom-1)/2,Math.min(rect.width*(zoom-1)/2,pointer.current.left+event.clientX-pointer.current.x)),y:Math.max(-rect.height*(zoom-1)/2,Math.min(rect.height*(zoom-1)/2,pointer.current.top+event.clientY-pointer.current.y))};zoomed.current.style.transform=`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`;}}
         onPointerUp={()=>{pointer.current=null;}} onPointerCancel={()=>{pointer.current=null;}} onLostPointerCapture={()=>{pointer.current=null;}}>
         <div className="media-transform" ref={zoomed} style={{transform:`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`}}>
-          {descriptor&&(!relay||!relayFrames||frameUrl)&&<img ref={attachLive} className={`live-image ${mediaReady?'ready':''}`} src={!relay?descriptor.src:relayFrames?frameUrl!:`/api/live/${camera.id}?fps=${fps}&connection=${relaySequence}`} alt={`Tayangan kamera ${camera.name}`} referrerPolicy="no-referrer" draggable={false} onError={failLive} onLoad={()=>{if(live.current?.naturalWidth){setMediaReady(true);setPhase('connected');}}}/>}
+          <canvas ref={canvas} className="live-image ready" hidden={!showingCanvas} style={{display:showingCanvas?'block':'none'}} role="img" aria-label={`Tayangan kamera ${camera.name}`}/>
+          {!showingCanvas&&descriptor&&(!relay||!relayFrames||frameUrl)&&<img ref={attachLive} className={`live-image ${mediaReady?'ready':''}`} src={!relay?descriptor.src:relayFrames?frameUrl!:`/api/live/${camera.id}?fps=${fps}&connection=${relaySequence}`} alt={`Tayangan kamera ${camera.name}`} referrerPolicy="no-referrer" draggable={false} onError={failLive} onLoad={()=>{if(live.current?.naturalWidth){setMediaReady(true);setPhase('connected');}}}/>}
         </div>
         <div className={`camera-state-overlay ${isConnected?'is-hidden':''} ${showLoading?'camera-watch-connection':''}`} aria-hidden={isConnected} inert={isConnected}>
           {showLoading?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay}/>:!isConnected&&<>
@@ -223,12 +260,15 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         <span className="video-live-badge" data-connected={isConnected}>{isConnected?<><span/>{relayFrames?'FOTO BERKALA':'LIVE'}</>:<><CameraIcon size={11}/>CCTV PUBLIK</>}</span>
         <button type="button" className="stage-fullscreen-action" aria-label={isFullscreen?'Keluar layar penuh':'Buka layar penuh'} onClick={event=>{event.stopPropagation();void fullscreen();}}>{isFullscreen?<Minimize size={16}/>:<Maximize size={16}/>}</button>
         {zoom>1&&<span className="zoom-hint">{Math.round(zoom*100)}% · geser gambar</span>}
+        {!mobile&&!inlineCapture&&captureControls}
       </div>
     </div>
-    <div className="camera-status-line"><span className="connection-status" data-phase={phase} role="status" aria-live="polite">{phase==='connecting'?<LoaderCircle size={12} className="spin"/>:<span/>}{status}</span><span className="connection-description">{isConnected?(relayFrames?`Pembaruan ${fps===5?'4':'2'} dtk · ${lastFrame}`:'Gambar dari kamera'):phase==='paused'?'Koneksi dihentikan sementara':'Koneksi mengikuti kamera'}</span></div>
+    {mobile&&captureControls}
+    <div className={`camera-status-line${mobile&&isConnected&&!relayFrames?' sr-only':''}`}><span className="connection-status" data-phase={phase} role="status" aria-live="polite">{phase==='connecting'?<LoaderCircle size={12} className="spin"/>:<span/>}{status}</span><span className="connection-description">{isConnected?(relayFrames?`Pembaruan ${fps===5?'4':'2'} dtk · ${lastFrame}`:'Gambar dari kamera'):phase==='paused'?'Koneksi dihentikan sementara':'Koneksi mengikuti kamera'}</span></div>
+    {inlineCapture&&captureControls}
     <div className="camera-main-actions">
       <Button variant="ghost" className="play-action" disabled={phase==='connecting'||phase==='unavailable'} onClick={()=>setPaused(value=>!value)}>{paused||phase==='paused'?<Play size={16}/>:<Pause size={16}/>}<span>{paused||phase==='paused'?'Putar':'Jeda'}</span></Button>
-      <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={presentation==='focus'} onClick={()=>{if(isFullscreen)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{isFullscreen?'Keluar':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
+      <Button ref={fullTrigger} variant="outline" className="focus-action" aria-expanded={desktopPreview?isFullscreen:presentation==='focus'} onClick={()=>{if(isFullscreen||desktopPreview)void fullscreen();else onPresentationChange(presentation==='focus'?'compact':'focus');}}>{full?<Minimize2 size={16}/>:<Expand size={16}/>}<span>{isFullscreen?'Keluar':desktopPreview?'Layar penuh':presentation==='focus'?'Kecilkan':'Perbesar'}</span></Button>
       <Button variant="ghost" size="icon" className={`player-favorite ${favorite?'is-favorite':''}`} aria-label={favorite?'Hapus kamera dari favorit':'Simpan kamera ke favorit'} aria-pressed={favorite} title={favorite?'Hapus dari favorit':'Simpan ke favorit'} onClick={onToggleFavorite}><Star size={17} fill={favorite?'currentColor':'none'}/></Button>
       <DropdownMenu.Root open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
         <DropdownMenu.Trigger asChild><Button ref={moreTrigger} variant="ghost" className="camera-more-trigger" aria-label="Detail dan opsi kamera" onPointerDown={()=>setMenuKeyboard(false)} onKeyDown={()=>setMenuKeyboard(true)}><span>Detail</span><ChevronDown className="camera-more-chevron" size={14}/></Button></DropdownMenu.Trigger>
@@ -253,7 +293,6 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     </Collapsible.Root>
     {shareFallback&&<div className="share-fallback"><label htmlFor={`share-${camera.id}`}>Salin tautan kamera</label><div><Input ref={shareInput} id={`share-${camera.id}`} readOnly value={shareFallback} onFocus={event=>event.target.select()}/><Button variant="ghost" size="icon" aria-label="Tutup tautan kamera" onClick={()=>{setShareFallback('');moreTrigger.current?.focus();}}><X size={15}/></Button></div></div>}
     <p className="player-action-feedback" role="status" aria-live="polite">{feedback}</p>
-    {saveError&&<p className="download-error" role="status">{saveError}</p>}
     </div>
   </div>;
 }

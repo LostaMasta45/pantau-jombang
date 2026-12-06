@@ -27,5 +27,5 @@ export function useCameraHealth(_cameras: Camera[], active: boolean) {
     void refresh(); document.addEventListener('visibilitychange', visibility);
     return () => {alive = false; clearTimeout(timer); controller?.abort(); document.removeEventListener('visibilitychange', visibility);};
   }, [active]);
-  return {health: data?.cameras || {}, source: data?.source, workerState: data?.workerState, updatedAt: data?.updatedAt, error, playerFailed, report};
+  return {health: data?.cameras || {}, source: data?.source, workerState: data?.workerState, updatedAt: data?.updatedAt, dataOrigin: data?.dataOrigin, error, playerFailed, report};
 }

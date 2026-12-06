@@ -15,7 +15,7 @@ export type SampleRatio = {total: number; successful: number};
 export type HealthAggregate = {day: SampleRatio; week: SampleRatio};
 export type HealthEvent = {at: number; cameraId: number | null; status: Availability; freshness: Freshness; reason: HealthReason; ok: boolean; responseMs: number; previous?: Availability; hash?: string; evidence?: CameraHealth['evidence']; sourceState?: SourceHealth['state']};
 export type HealthSnapshot = {version: 1; updatedAt: number; cameras: CameraHealthMap; source: SourceHealth; sourceHistory?: HealthEvent[]; worker: WorkerHealth | null; aggregates: Record<number, HealthAggregate>};
-export type PublicHealth = {cameras: CameraHealthMap; source: SourceHealth; workerState: 'not-started' | 'running' | 'stopped'; updatedAt: number};
+export type PublicHealth = {cameras: CameraHealthMap; source: SourceHealth; workerState: 'not-started' | 'running' | 'stopped'; updatedAt: number; dataOrigin?: 'production'};
 export const CAMERA_HEALTH_TTL = 30_000;
 export const HEALTH_STALE_MS = 15 * 60_000;
 export const availabilityLabels: Record<Availability, string> = {unknown: 'Belum diketahui', connected: 'Tersambung', rechecking: 'Sedang diperiksa ulang', unavailable: 'Tidak tersambung'};
@@ -42,5 +42,7 @@ export function matchesHealth(health: CameraHealth | undefined, filter: HealthFi
 export function checkedAgo(at: number, now = Date.now()) {
   if (!at) return 'Belum diperiksa';
   const minutes = Math.max(0, Math.floor((now - at) / 60_000));
+  if (minutes >= 1440) return `Diperiksa ${Math.floor(minutes / 1440)} hari lalu`;
+  if (minutes >= 60) return `Diperiksa ${Math.floor(minutes / 60)} jam lalu`;
   return minutes < 1 ? 'Diperiksa baru saja' : `Diperiksa ${minutes} menit lalu`;
 }

@@ -1,0 +1,148 @@
+.camera-capture-controls {
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: max(10px, env(safe-area-inset-left));
+  inset-block-end: 10px;
+  max-width: calc(100% - 64px);
+  display: grid;
+  gap: 5px;
+  color: #f0f8f3;
+  font-family: var(--font-explorer-mobile), system-ui, sans-serif;
+}
+
+.camera-capture-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: fit-content;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #ffffff3b;
+  border-radius: 13px;
+  background: #0a1c16ee;
+  box-shadow: 0 3px 12px #0005;
+}
+
+.camera-capture-bar button,
+.camera-capture-progress {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 9px;
+  font-size: .75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.camera-capture-bar button {cursor: pointer; touch-action: manipulation;}
+.camera-capture-bar button:hover:not(:disabled) {background: #ffffff26;}
+.camera-capture-bar button:disabled {opacity: .55; cursor: default;}
+.camera-capture-bar button:focus-visible {outline: 2px solid #e5fae9; outline-offset: -2px;}
+.camera-capture-record > svg, .camera-capture-clock > svg, .camera-capture-stop > svg {color: #ff9999;}
+.camera-capture-clock {display: inline-flex; align-items: center; gap: 5px; padding: 0 3px; font-size: .75rem; font-variant-numeric: tabular-nums;}
+.camera-capture-bar .camera-capture-download {background: #19624b; color: #fff;}
+.camera-capture-bar .camera-capture-download:hover {background: #247a5f;}
+.camera-capture-note {width: fit-content; max-width: 100%; margin: 0; padding: 5px 8px; border-radius: 7px; background: #0a1c16ee; font-size: .6875rem; line-height: 1.5;}
+.video-viewport:has(.camera-capture-controls) .zoom-hint {inset-block: 10px auto;}
+
+.camera-capture-dialog-overlay {position: fixed; inset: 0; z-index: 80; background: #06130dc2;}
+.camera-capture-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  z-index: 81;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-explorer-mobile), system-ui, sans-serif;
+}
+.camera-capture-dialog h2 {margin: 0 0 8px; font-size: 1.05rem; font-weight: 700;}
+.camera-capture-dialog p {margin: 0; font-size: .8125rem; line-height: 1.6;}
+.camera-capture-dialog > div {display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 16px;}
+.camera-capture-dialog button {min-height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; font-size: .75rem; font-weight: 650;}
+.camera-capture-dialog button:hover {background: var(--accent); color: var(--accent-foreground);}
+.camera-capture-dialog button:focus-visible {outline: 2px solid var(--ring); outline-offset: 2px;}
+.camera-capture-dialog .camera-capture-dialog-primary {background: var(--primary); color: var(--primary-foreground);}
+
+.camera-player[data-mobile-capture] > .camera-capture-controls {
+  position: static;
+  max-width: none;
+}
+
+@media (max-width: 899px) {
+  .camera-player[data-mobile-capture] > .camera-capture-controls {
+    flex: none;
+    gap: 6px;
+    margin-block: 10px 8px;
+    color: var(--foreground);
+  }
+
+  .camera-player[data-mobile-capture] .camera-capture-bar {
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .camera-player[data-mobile-capture] .camera-capture-bar button {
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: .8125rem;
+  }
+
+  .camera-player[data-mobile-capture] .camera-capture-bar button:hover:not(:disabled) {background: var(--accent);}
+  .camera-player[data-mobile-capture] .camera-capture-bar button:focus-visible {outline-color: var(--ring);}
+  .camera-player[data-mobile-capture] .camera-capture-bar[data-phase='idle'] button {flex: 1 1 0;}
+  .camera-player[data-mobile-capture] .camera-capture-bar :is(.camera-capture-record, .camera-capture-stop, .camera-capture-download) {
+    flex: 1 0 auto;
+    border-color: transparent;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .camera-player[data-mobile-capture] .camera-capture-bar :is(.camera-capture-record, .camera-capture-stop, .camera-capture-download):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--primary) 86%, var(--foreground));
+  }
+  .camera-player[data-mobile-capture] .camera-capture-clock {
+    padding-inline: 4px;
+    color: var(--foreground);
+    font-size: .8125rem;
+    font-weight: 700;
+  }
+  .camera-player[data-mobile-capture] .camera-capture-clock > svg {color: #d74149;}
+  .camera-player[data-mobile-capture] .camera-capture-progress {flex: 1 1 auto; color: var(--muted-foreground);}
+  .camera-player[data-mobile-capture] .camera-capture-note {
+    order: 1;
+    padding: 0 2px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: .75rem;
+  }
+  .camera-player[data-mobile-capture]:is(:fullscreen, :-webkit-full-screen, [data-immersive-full='true']) > .camera-capture-controls {
+    color: #edf5f0;
+  }
+  .camera-player[data-mobile-capture]:is(:fullscreen, :-webkit-full-screen, [data-immersive-full='true']) .camera-capture-clock {color: #edf5f0;}
+  .camera-player[data-mobile-capture]:is(:fullscreen, :-webkit-full-screen, [data-immersive-full='true']) :is(.camera-capture-note, .camera-capture-progress) {
+    color: #bacdc1;
+  }
+}
+
+@media (max-width: 370px) {
+  .camera-capture-bar button, .camera-capture-progress {gap: 4px; padding-inline: 7px;}
+  .camera-player[data-mobile-capture] .camera-capture-bar {gap: 6px;}
+  .camera-player[data-mobile-capture] .camera-capture-bar button {padding-inline: 9px;}
+}
