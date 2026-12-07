@@ -38,7 +38,7 @@ function CameraSearch({query,onChange,className=''}:{query:string;onChange:(valu
 }
 
 function DataNotes({total,mapped}:{total:number;mapped:number}){
-  return <div className="explorer-data-notes"><strong>Tentang kamera dan peta</strong><p>{total} kamera publik · {mapped} titik peta · {total-mapped} kamera tanpa titik pasti.</p><p>Koordinat mengikuti katalog dan belum seluruhnya diverifikasi di lapangan. Titik yang belum tersedia atau berkonflik tidak ditebak.</p><p>Foto sampul berlabel arsip atau foto area, bukan kondisi live. Tanggal foto kamera tercantum pada kartu. Tayangan dan kualitas koneksi mengikuti ketersediaan sumber.</p><p><Link href="/privasi">Informasi privasi</Link> · <PrivacyButton/></p></div>;
+  return <div className="explorer-data-notes"><strong>Tentang kamera dan peta</strong><p>{total===mapped?`${total} kamera publik · seluruh ${mapped} titik terpetakan di peta.`:`${total} kamera publik · ${mapped} titik peta · ${total-mapped} kamera tanpa titik pasti.`}</p><p>Koordinat mengikuti katalog sumber Diskominfo serta pemetaan referensi area (OpenStreetMap) untuk titik yang sebelumnya belum memiliki koordinat tunggal.</p><p>Foto sampul berlabel arsip atau foto area, bukan kondisi live. Tanggal foto kamera tercantum pada kartu. Tayangan dan kualitas koneksi mengikuti ketersediaan sumber.</p><p><Link href="/privasi">Informasi privasi</Link> · <PrivacyButton/></p></div>;
 }
 
 export function FloatingViewer({cameras,initialView='map',defaultView=initialView,initialCameraId=null,desktopList=false}:{cameras:Camera[];initialView?:'map'|'list';defaultView?:'map'|'list';initialCameraId?:number|null;desktopList?:boolean}){

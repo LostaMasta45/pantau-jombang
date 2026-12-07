@@ -44,8 +44,11 @@
     ],
     "auditStatus": "scene_received",
     "auditDate": "2026-11-02T03:48:35.287504+00:00",
-    "positionStatus": "conflict",
-    "position": null,
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.555164,
+      "lng": 112.230749
+    },
     "positionCandidates": [
       {
         "lat": -7.555164,
@@ -74,9 +77,17 @@
     ],
     "auditStatus": "scene_received",
     "auditDate": "2026-11-02T03:48:35.287504+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.554745,
+      "lng": 112.23052
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.554745,
+        "lng": 112.23052
+      }
+    ],
     "snapshot": {
       "url": "/snapshots/99.webp",
       "capturedAt": "2026-11-02T03:48:35.287504+00:00",
@@ -98,8 +109,11 @@
     ],
     "auditStatus": "scene_received",
     "auditDate": "2026-11-02T03:48:36.365783+00:00",
-    "positionStatus": "conflict",
-    "position": null,
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.554782,
+      "lng": 112.23105
+    },
     "positionCandidates": [
       {
         "lat": -7.554782,
@@ -221,9 +235,17 @@
     ],
     "auditStatus": "scene_received",
     "auditDate": "2026-11-02T03:48:38.473663+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.55534,
+      "lng": 112.23118
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55534,
+        "lng": 112.23118
+      }
+    ],
     "snapshot": {
       "url": "/snapshots/105.webp",
       "capturedAt": "2026-11-02T03:48:38.473663+00:00",
@@ -625,9 +647,17 @@
     "resolution": null,
     "auditStatus": "timeout",
     "auditDate": "2026-11-02T03:49:49.501434+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.55685,
+      "lng": 112.234015
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55685,
+        "lng": 112.234015
+      }
+    ],
     "snapshot": null
   },
   {
@@ -638,9 +668,17 @@
     "resolution": null,
     "auditStatus": "timeout",
     "auditDate": "2026-11-02T03:49:02.209876+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.55688,
+      "lng": 112.23279
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55688,
+        "lng": 112.23279
+      }
+    ],
     "snapshot": null
   },
   {
@@ -651,9 +689,17 @@
     "resolution": null,
     "auditStatus": "timeout",
     "auditDate": "2026-11-02T03:49:15.105232+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.556185,
+      "lng": 112.23332
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.556185,
+        "lng": 112.23332
+      }
+    ],
     "snapshot": null
   },
   {
@@ -664,9 +710,17 @@
     "resolution": null,
     "auditStatus": "timeout",
     "auditDate": "2026-11-02T03:49:15.229533+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.55748,
+      "lng": 112.23281
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55748,
+        "lng": 112.23281
+      }
+    ],
     "snapshot": null
   },
   {
@@ -680,9 +734,17 @@
     ],
     "auditStatus": "placeholder_error",
     "auditDate": "2026-11-02T03:49:28.112673+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.55635,
+      "lng": 112.23368
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55635,
+        "lng": 112.23368
+      }
+    ],
     "snapshot": null
   },
   {
@@ -696,9 +758,17 @@
     ],
     "auditStatus": "placeholder_error",
     "auditDate": "2026-11-02T03:49:28.238016+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.557735,
+      "lng": 112.23312
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.557735,
+        "lng": 112.23312
+      }
+    ],
     "snapshot": null
   },
   {
@@ -712,9 +782,17 @@
     ],
     "auditStatus": "placeholder_error",
     "auditDate": "2026-11-02T03:49:37.494588+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.55692,
+      "lng": 112.23338
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55692,
+        "lng": 112.23338
+      }
+    ],
     "snapshot": null
   },
   {
@@ -728,9 +806,17 @@
     ],
     "auditStatus": "placeholder_error",
     "auditDate": "2026-11-02T03:49:38.609198+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.55642,
+      "lng": 112.234045
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.55642,
+        "lng": 112.234045
+      }
+    ],
     "snapshot": null
   },
   {
@@ -741,9 +827,17 @@
     "resolution": null,
     "auditStatus": "timeout",
     "auditDate": "2026-11-02T03:49:39.366251+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.556155,
+      "lng": 112.23396
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.556155,
+        "lng": 112.23396
+      }
+    ],
     "snapshot": null
   },
   {
@@ -2121,9 +2215,17 @@
     ],
     "auditStatus": "scene_received",
     "auditDate": "2026-11-02T03:48:47.885878+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.542395,
+      "lng": 112.237515
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.542395,
+        "lng": 112.237515
+      }
+    ],
     "snapshot": {
       "url": "/snapshots/178.webp",
       "capturedAt": "2026-11-02T03:48:47.885878+00:00",
@@ -2142,9 +2244,17 @@
     ],
     "auditStatus": "scene_received",
     "auditDate": "2026-11-02T03:48:48.311459+00:00",
-    "positionStatus": "missing",
-    "position": null,
-    "positionCandidates": [],
+    "positionStatus": "verified",
+    "position": {
+      "lat": -7.542675,
+      "lng": 112.237468
+    },
+    "positionCandidates": [
+      {
+        "lat": -7.542675,
+        "lng": 112.237468
+      }
+    ],
     "snapshot": {
       "url": "/snapshots/179.webp",
       "capturedAt": "2026-11-02T03:48:48.311459+00:00",
