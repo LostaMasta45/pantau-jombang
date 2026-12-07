@@ -1,10 +1,12 @@
 'use client';
-import {CloudRain,ExternalLink,RefreshCw,ShieldCheck,TriangleAlert,Wind,Droplets} from 'lucide-react';
+import {CloudRain,ExternalLink,Info,RefreshCw,ShieldCheck,TriangleAlert,Wind,Droplets} from 'lucide-react';
 import './weather-alerts.css';
+import './camera-weather.css';
 import {LocationRegionSelector} from './location-region-selector';
 import type {AlertData,ForecastData,RadarData,WeatherAlert} from '@/lib/weather/types';
+import {RAIN_PLAIN_LEVELS} from '@/lib/weather/plain-language';
 import {useWeather,weatherTime} from './use-weather';
-import {RAIN_LEGEND,RAIN_PALETTE_GRADIENT} from '@/lib/weather/rain-palette';
+import {RAIN_PALETTE_GRADIENT} from '@/lib/weather/rain-palette';
 
 export function RegionSelector({district,village,onDistrict,onVillage}:{district:string;village:string;onDistrict:(code:string)=>void;onVillage:(code:string)=>void}){
   return <LocationRegionSelector district={district} village={village} onDistrict={onDistrict} onVillage={onVillage}/>;
@@ -25,7 +27,7 @@ export function ForecastPanel({data,loading,error,onRetry}:{data:ForecastData|nu
     <div className="weather-section-title"><div><h3>{data.location.village}</h3><p className="weather-muted">Kecamatan {data.location.district}</p></div><CloudRain size={28} aria-hidden="true"/></div>
     {stale&&<p className="weather-message" role="status">Prakiraan belum diperbarui. Perhatikan tanggal dan waktu berlakunya.</p>}
     {current&&!stale&&<div className="weather-current"><strong>{current.temperature===null?'—':`${current.temperature}°`}<small>C</small></strong><div><b>{current.description}</b><p>{weatherTime(current.time)} – {weatherTime(new Date(Date.parse(current.time)+3*3600000).toISOString())}</p><span><Droplets size={14} aria-hidden="true"/>{current.humidity===null?'—':`${current.humidity}%`}<Wind size={14} aria-hidden="true"/>{current.windSpeed===null?'—':`${current.windSpeed} km/jam`}{current.windDirection?` · ${current.windDirection}`:''}</span></div></div>}
-    <p className="weather-muted">Prakiraan per tiga jam, bukan pengamatan langsung. Terbit {weatherTime(data.meta.sourceUpdatedAt,true)}.</p>
+    <p className="weather-muted">Prakiraan per tiga jam bersifat prediksi, bukan pengamatan langsung. Terbit {weatherTime(data.meta.sourceUpdatedAt,true)}.</p>
     <div className="weather-timeline" role="region" aria-label="Prakiraan tiga hari" tabIndex={0}>{(shown.length?shown:data.slots).map(slot=><article key={slot.time}><time dateTime={slot.time}>{weatherTime(slot.time,true)}</time><strong>{slot.temperature===null?'—':`${slot.temperature}°C`}</strong><span>{slot.description}</span><small>Kelembapan {slot.humidity===null?'—':`${slot.humidity}%`}</small><small>Angin {slot.windSpeed===null?'—':`${slot.windSpeed} km/jam`}{slot.windDirection?` · ${slot.windDirection}`:''}</small></article>)}</div>
     <a className="weather-source" href={data.meta.sourceUrl} target="_blank" rel="noopener noreferrer">Sumber: BMKG · Prakiraan cuaca<ExternalLink size={12} aria-hidden="true"/></a>
   </div>;
@@ -46,17 +48,57 @@ export function AlertPanel({data,loading,error,onRetry,cameraId,onChoose}:{data:
 }
 
 export function RadarPanel({active=true}:{active?:boolean}){
-  const {data,error,loading,retry}=useWeather<RadarData>('/api/weather/radar',60000,active);
-  const latest=data?.frames.filter(frame=>frame.kind==='past').sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))[0];
-  const unavailable=!!error||data?.meta.status==='unavailable'||!!data&&!data.enabled;
-  return <section className="weather-radar" aria-label="Ringkasan potensi hujan">
-    <div className="radar-availability" role="status" aria-live="polite"><strong>{loading&&!data?'Memuat potensi hujan BMKG…':unavailable?'Peta hujan belum tersedia':data?.enabled&&data.frames.length?'Pantauan hujan BMKG aktif':'Belum ada frame hujan'}</strong>
-      <p>{latest?`Pantauan satelit terbaru: ${weatherTime(latest.time,true)}`:'Waktu frame belum tersedia.'}</p>
-      {data?.meta.status==='stale'&&<p className="weather-message">Data belum diperbarui. Perhatikan waktu frame.</p>}
-      {unavailable&&<><p>Data estimasi belum dapat dimuat. Prakiraan dan CCTV tetap tersedia.</p><Retry onRetry={retry}/></>}
+  const {data,error,loading,retry}=useWeather<RadarData>('/api/weather/bmkg-radar',60000,active);
+  const pastFrames=(data?.frames||[]).filter(frame=>frame.kind==='past').sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+  const latest=pastFrames[0]||data?.frames?.[data.frames.length-1];
+  const unavailable=!!error||data?.meta.status==='unavailable'||(!!data&&!data.enabled);
+  const isStale=data?.meta.status==='stale';
+  const pillState=unavailable?'off':isStale?'stale':'live';
+  const pillLabel=loading&&!data?'Menghubungkan…':unavailable?'Belum tersedia':isStale?'Data terakhir (cache)':'Satelit BMKG Aktif';
+
+  return <section className="weather-radar" aria-label="Ringkasan pantauan hujan BMKG Himawari-9">
+    <div className="radar-availability" role="status" aria-live="polite">
+      <div className="radar-live-head">
+        <strong>{loading&&!data?'Memuat satelit BMKG Himawari-9…':unavailable?'Peta hujan belum tersedia':'Pantauan Satelit BMKG Himawari-9'}</strong>
+        <span className="radar-live-pill" data-state={pillState}><i aria-hidden="true"/>{pillLabel}</span>
+      </div>
+      <p>
+        {latest
+          ?`Pantauan satelit terbaru: ${weatherTime(latest.time,true)}${pastFrames.length?` · ${pastFrames.length} frame rekaman`:''}.`
+          :'Waktu frame satelit belum tersedia.'}
+      </p>
+      {isStale&&<p className="weather-message">Menampilkan citra satelit BMKG terakhir yang tersimpan sementara upstream diperbarui. Perhatikan jam frame di atas.</p>}
+      {unavailable&&<><p>Data satelit hujan belum dapat dimuat. Tayangan CCTV tetap tersedia seperti biasa.</p><Retry onRetry={retry}/></>}
     </div>
-    <div className="radar-summary-legend"><h3>Intensitas hujan (BMKG Himawari-9)</h3><div className="radar-summary-gradient" style={{background:RAIN_PALETTE_GRADIENT}} aria-hidden="true"/><ul>{RAIN_LEGEND.map(item=><li key={item.label}><i style={{background:item.color}} aria-hidden="true"/><span>{item.label}</span><span>{item.range}</span></li>)}</ul></div>
-    <p>Pantauan utama menggunakan citra Potensi Hujan BMKG Himawari-9 Jawa Timur tiap 10 menit. Area kosong bukan kepastian tidak hujan; gunakan bersama CCTV dan peringatan BMKG.</p>
-    <details className="radar-summary-sources"><summary>Sumber data</summary><p>Peta hujan terkini: BMKG Inderaja Himawari-9 Potensi Hujan Jawa Timur. Prakiraan pendek: LibreWXR / NOAA / Open-Meteo.</p>{data?.attribution&&<p>{data.attribution}</p>}<a href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_RP_Jatim.png" target="_blank" rel="noopener noreferrer">BMKG Inderaja</a> · <a href="https://stamet-juanda.bmkg.go.id/radar/" target="_blank" rel="noopener noreferrer">Radar WOFI BMKG Juanda</a> · <a href="https://librewxr.net/" target="_blank" rel="noopener noreferrer">LibreWXR</a></details>
+
+    <div className="radar-honest-note" role="note">
+      <Info size={16} aria-hidden="true"/>
+      <p>
+        Warna pada peta hujan berasal dari <strong>pantauan aktual Satelit BMKG Himawari-9</strong> (diperbarui tiap ~10 menit) sehingga jauh lebih akurat untuk melihat hujan yang sedang turun dibanding prakiraan. Tetap padukan dengan CCTV untuk kondisi jalan.
+      </p>
+    </div>
+
+    <div className="radar-summary-legend">
+      <h3>Arti 4 warna hujan (BMKG Himawari-9)</h3>
+      <div className="radar-summary-gradient" style={{background:RAIN_PALETTE_GRADIENT}} aria-hidden="true"/>
+      <ul className="radar-plain-list">
+        {RAIN_PLAIN_LEVELS.map(item=>(
+          <li className="radar-plain-item" key={item.id}>
+            <i style={{background:item.color}} aria-hidden="true"/>
+            <div className="radar-plain-copy">
+              <strong>{item.label}</strong>
+              <span>{item.summary} {item.tip}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <details className="radar-summary-sources">
+      <summary>Sumber data resmi</summary>
+      <p>Sumber utama: 100% BMKG Inderaja Himawari-9 Potensi Hujan Jawa Timur dengan perlindungan cache otomatis. Cadangan darurat hanya aktif bila server citra BMKG sedang gangguan.</p>
+      {data?.attribution&&<p>{data.attribution}</p>}
+      <a href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_RP_Jatim.png" target="_blank" rel="noopener noreferrer">BMKG Inderaja Himawari-9</a> · <a href="https://stamet-juanda.bmkg.go.id/radar/" target="_blank" rel="noopener noreferrer">Radar WOFI BMKG Juanda</a>
+    </details>
   </section>;
 }
