@@ -25,6 +25,49 @@
 .wx-location-dialog .wx-location-dialog-header,.wx-location-dialog .wx-location-dialog-footer { flex:0 0 auto; }
 .wx-location-dialog .wx-search-field { min-width:0; }
 .wx-location-dialog .wx-search-field input { width:100%; font-size:1rem; }
+
+/* Upgraded GPS Hero & Popular Spots inside LocationDialog */
+.tc-loc-gps-cta {
+  display:flex; align-items:center; gap:14px; width:100%; min-height:64px;
+  padding:14px 16px; margin-bottom:16px;
+  border:1px solid var(--primary); border-radius:16px;
+  background:var(--primary); color:var(--primary-foreground);
+  text-align:left; font:inherit; cursor:pointer;
+  transition:filter 140ms ease, transform 140ms ease;
+}
+.tc-loc-gps-cta:hover { filter:brightness(.94); }
+.tc-loc-gps-cta:active { transform:scale(.99); }
+.tc-loc-gps-cta-icon {
+  display:grid; place-items:center; flex:none;
+  width:42px; height:42px; border-radius:12px;
+  background:color-mix(in srgb, var(--primary-foreground) 16%, transparent);
+}
+.tc-loc-gps-cta-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.tc-loc-gps-cta-copy strong { font-size:1rem; font-weight:650; line-height:1.3; }
+.tc-loc-gps-cta-copy small { font-size:.8125rem; opacity:.88; line-height:1.4; }
+.tc-loc-gps-cta[data-active=true] {
+  background:var(--accent); color:var(--primary); border-color:var(--primary);
+}
+.tc-loc-gps-cta[data-active=true] .tc-loc-gps-cta-icon {
+  background:var(--surface); color:var(--primary);
+}
+
+.tc-popular-block { margin:14px 0 18px; }
+.tc-popular-heading {
+  display:block; margin-bottom:10px;
+  font-size:.75rem; font-weight:650; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted-foreground);
+}
+.tc-popular-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.tc-popular-chip {
+  display:inline-flex; align-items:center; gap:6px; min-height:40px;
+  padding:6px 12px; border:1px solid var(--border); border-radius:999px;
+  background:var(--background); color:var(--foreground);
+  font:inherit; font-size:.875rem; font-weight:500; cursor:pointer;
+}
+.tc-popular-chip:hover { background:var(--accent); border-color:var(--primary); color:var(--primary); }
+.tc-popular-chip svg { color:var(--primary); flex:none; }
+
 @container location-viewport (max-height:440px) {
   .wx-location-dialog .wx-location-dialog-header { padding:16px 64px 12px 20px; }
   .wx-location-dialog .wx-location-dialog-header h2 { font-size:1.25rem; }

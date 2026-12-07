@@ -5,7 +5,6 @@ import {Dialog} from 'radix-ui';
 import {X} from 'lucide-react';
 import './location-dialog.css';
 
-// Mounted inside the portal so viewport measurements exist before first paint.
 function LocationViewport({children}:{children:ReactNode}){
   const host=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -33,9 +32,8 @@ export function LocationDialog({children}:{children:ReactNode}){
   return <Dialog.Portal>
     <Dialog.Overlay className="wx-location-backdrop"/>
     <LocationViewport>
-      <Dialog.Content className="wx-location-dialog" onOpenAutoFocus={event=>{
-        // Opening location selection should not immediately summon the phone keyboard.
-        if(window.matchMedia('(pointer:coarse)').matches){event.preventDefault();document.querySelector<HTMLElement>('.wx-location-dialog')?.focus({preventScroll:true});}
+      <Dialog.Content className="wx-location-dialog tc-location-dialog" onOpenAutoFocus={event=>{
+        if(window.matchMedia('(pointer:coarse)').matches){event.preventDefault();document.querySelector<HTMLElement>('.tc-location-dialog')?.focus({preventScroll:true});}
       }}>
         {children}
         <Dialog.Close className="wx-location-close" aria-label="Tutup pencarian lokasi"><X size={20} aria-hidden="true"/></Dialog.Close>

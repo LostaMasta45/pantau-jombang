@@ -396,10 +396,11 @@
     gap: 8px;
   }
 
-  /* On /cuaca mobile, lift above the collapsed weather sheet (104px nav + 128px peek + 12px gap)
-   * so Terkini button and timeline scrubber are 100% unobstructed. */
+  /* On /cuaca mobile, lift cleanly above BOTH the peek sheet (104px dock + ~136px peek)
+   * AND the Cek Lokasiku FAB (bottom 164px inside map stage = 268..316px from viewport bottom)
+   * so neither Sekarang nor Cek Lokasiku nor the rain legend is ever obstructed. */
   .sw-anchor[data-page='weather'] {
-    bottom: calc(244px + env(safe-area-inset-bottom));
+    bottom: calc(326px + env(safe-area-inset-bottom));
   }
 
   .sw-card {
@@ -430,7 +431,7 @@
 
 @media (max-height: 599px) and (max-width: 899px) {
   .sw-anchor[data-page='weather'] {
-    bottom: calc(212px + env(safe-area-inset-bottom));
+    bottom: calc(278px + env(safe-area-inset-bottom));
   }
 }
 

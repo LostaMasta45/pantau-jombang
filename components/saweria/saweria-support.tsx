@@ -62,7 +62,7 @@ export type SaweriaSupportProps = {
   autoFoldDelayMs?: number;
   /** External hide flag (e.g. camera detail open, fullscreen, or weather sheet expanded) */
   suppressed?: boolean;
-  /** Route context so the widget clears page-specific bottom toolbars (e.g. /cuaca weather sheet) */
+  /** Route context so the widget clears page-specific bottom toolbars (e.g. /cuaca weather sheet & Cek Lokasiku FAB) */
   pageContext?: 'default' | 'weather';
   /** Storage key override (useful for isolated simulation) */
   storageKey?: string;
@@ -111,6 +111,7 @@ function isInteractiveOverlayActive(): boolean {
   if (document.querySelector('.explorer-app[data-fullscreen="true"]')) return true;
   if (document.querySelector('.weather-player[data-presentation="focus"]')) return true;
   if (document.querySelector('.radar-summary-dialog')) return true;
+  if (document.querySelector('.tc-prompt-card, .wx-location-dialog, .wx-info-dialog')) return true;
   if (
     document.querySelector(
       '.wx-app[data-sheet-position="half"], .wx-app[data-sheet-position="expanded"]',

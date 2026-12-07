@@ -15,7 +15,6 @@ export function readRainMapCoverage(layer:HTMLElement,viewport:DOMRect):Coverage
     if(right<=left||bottom<=top||box.width<=0||box.height<=0)continue;
     seen=true;
     if(!image.complete||!image.naturalWidth){incomplete=true;continue;}
-    // The proxy returns a 1px placeholder outside its supported extent.
     if(image.naturalWidth<2||image.naturalHeight<2){unreadable=true;continue;}
     try{
       let data=pixels.get(image);
@@ -37,8 +36,6 @@ export function readRainMapCoverage(layer:HTMLElement,viewport:DOMRect):Coverage
   }
   if(!seen||unreadable)return 'unreadable';
   if(incomplete)return 'loading';
-  // Tile containers may retain overlapping zoom levels or have gaps while moving.
-  // Only describe an empty image when loaded tiles cover the entire viewport.
   const edges=[...new Set([viewport.left,viewport.right,...areas.flatMap(area=>[area.left,area.right])])].sort((a,b)=>a-b);
   for(let i=1;i<edges.length;i++){
     let coveredTo=viewport.top;
