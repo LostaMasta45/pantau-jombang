@@ -1,7 +1,7 @@
 import {setTimeout as delay} from 'node:timers/promises';
 import {performance} from 'node:perf_hooks';
 import {cameras} from '../lib/catalog';
-import {cameraSnapshot, publicSession, forgetSession} from '../lib/upstream-core';
+import {cameraFrames, cameraSnapshot, publicSession, forgetSession} from '../lib/upstream-core';
 import {sourceAgent} from '../lib/source-tls';
 import type {HealthEvent, HealthReason, HealthSnapshot} from '../lib/camera-health';
 import {fingerprint, validSample, probeFailure, sharedSourceFailure, type Evidence} from '../lib/health/analysis';
@@ -77,6 +77,35 @@ async function probe(id: number) {
     }
   } finally {inFlight.delete(id);}
 }
+// Sample the video separately from still-photo availability. A static scene
+// or one stalled camera must never mark the entire public source offline.
+const liveIds = [134, 122, 151];
+let liveIndex = 0, nextLive = 0;
+delete snapshot.liveCheck;
+async function checkLive(id: number) {
+  inFlight.add(id);
+  const started = Date.now();
+  let first: Buffer | undefined;
+  let firstFrameMs: number | null = null;
+  let changed: boolean | null = null;
+  let frames = 0;
+  try {
+    const signal = AbortSignal.any([shutdown.signal, AbortSignal.timeout(18_000)]);
+    if (!await readySource() || stopping) return;
+    for await (const jpeg of cameraFrames(id, signal)) {
+      await fingerprint(jpeg);
+      frames++;
+      if (first) {changed = !first.equals(jpeg); break;}
+      first = jpeg;
+      firstFrameMs = Date.now() - started;
+    }
+  } catch { /* Preserve the number of valid frames received before the timeout. */ }
+  finally {
+    inFlight.delete(id);
+    if (!stopping) snapshot.liveCheck = {cameraId: id, checkedAt: started, frames, firstFrameMs, changed};
+  }
+}
+
 function pollBmkgRain() {
   if (stopping || Date.now() - rainCheckedAt < 300_000) return;
   rainCheckedAt = Date.now();
@@ -121,6 +150,12 @@ try {
   } else {
     while (!stopping) {
       pollBmkgRain();
+      const liveId = liveIds[liveIndex];
+      if (Date.now() >= nextLive && inFlight.size < 2 && !inFlight.has(liveId)) {
+        nextLive = Date.now() + 60_000;
+        liveIndex = (liveIndex + 1) % liveIds.length;
+        void checkLive(liveId);
+      }
       for (const id of await consumeRequests()) {
         // Manual requests cannot bypass the offline confirmation interval.
         const health = snapshot.cameras[id];

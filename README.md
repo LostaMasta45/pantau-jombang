@@ -35,13 +35,13 @@ Open http://127.0.0.1:3012. This project has its own dependencies, package lock 
 
 ## Playback architecture and Vercel
 
-Vercel hosts the UI, catalog and short API operations. Live MJPEG loads directly from the official public source when the browser permits it. Otherwise the browser uses a same-origin, bounded MJPEG relay. Each relay request has a 17-second total deadline and 48 MB byte ceiling, and the viewer renews its connection after 13 seconds. Only one camera plays per viewer. This is a pilot relay, not a durable recording/media service; bandwidth and function use grow with active viewing time.
+The application relays public Kominfo v2 media through same-origin routes. The server keeps the public session, CSRF value and short-lived signed media URLs in memory. Each active viewer consumes server bandwidth and function time.
 
-- `GET /api/cameras`: catalog, coordinate confidence, audit metadata and counts; no access tokens.
-- `POST /api/playback`: validates an allowlisted numeric camera ID, obtains the official public frontend session, checks a bounded JPEG snapshot, and returns an HTTPS MJPEG descriptor (`kind`, `src`, `expiresAt`, `checkedAt`). Only the public read-only token may appear in a browser image URL. Private camera/RTSP credentials are never supported by this endpoint.
-- `GET /api/live/:id?fps=5|10`: allowlisted, bounded MJPEG compatibility relay. Its first JPEG is checked before the response is exposed as live; known black/error frames are rejected. Cancellation closes the upstream connection and reads respect backpressure.
-- `GET /api/stream/:id?mode=single`: bounded current JPEG download and final compatibility fallback. If both MJPEG paths fail, sequential current JPEGs refresh 2 seconds after each response (4 seconds in saving mode), explicitly labeled Live foto. Continuous requests to the old snapshot endpoint return 410.
-- Short Node functions use a 20-second deployment limit, bounded reads and cancellation. Token caching is best effort per instance; it is not a distributed video relay or durable state.
+- `GET /api/cameras` returns the curated catalog, including historical entries.
+- `POST /api/playback` validates a local camera ID against the current public v2 catalog and returns local playback and fallback paths. An ID missing from the official list returns 404 with `MONITOR_MISSING`. A successful response only confirms catalog membership.
+- `GET /api/live/:id?fps=5|10` obtains a signed stream from v2, validates complete JPEGs and relays frames up to the requested rate. The connection closes on cancellation, at 55 seconds or near 48 MB. The viewer reconnects while retaining the last decoded frame.
+- `GET /api/stream/:id?mode=single` serves the public v2 JPEG preview for still downloads, monitoring and the labeled photo fallback. Its resolution and freshness can differ from the video.
+- Session and media URL reuse are per server instance. A rejected session is discarded and refreshed. Neither a private credential nor a browser profile is needed by the server.
 
 The source certificate for `*.jombangkab.go.id` expired on **22 October 2026**. `lib/source-tls.ts` performs hostname and CA verification and allows only that exact observed leaf fingerprint, only for CERT_HAS_EXPIRED, until **2 December 2026 UTC**. No HTTP request/token is sent before the peer check finishes. Different fingerprints, hostnames, verification errors and expiry of that grace period are rejected. Renewed CA-valid certificates work normally. There is no global TLS exception or environment flag that disables validation. Camera popups show only received live images, or an explicit connecting/paused/unavailable state; archive images remain gallery covers only.
 

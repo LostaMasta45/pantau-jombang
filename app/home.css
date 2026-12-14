@@ -57,11 +57,11 @@ body:has(.home-page) { background: var(--background); }
 .home-camera-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
 .home-camera-card { min-width: 0; }
 .home-camera-photo { position: relative; flex: none; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--home-soft); }
-.home-camera-photo img { object-fit: cover; transition: transform 250ms var(--ease-out); }
+.home-camera-photo :is(img,canvas) { object-fit: cover; transition: transform 250ms var(--ease-out); }
 .home-camera-empty { display: grid; place-content: center; justify-items: center; gap: 15px; height: 100%; font-size: 12px; }
 .home-camera-stream { position: absolute; inset: 0; opacity: 0; }
 .home-camera-stream[data-live="true"] { opacity: 1; }
-.home-camera-stream img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-camera-stream canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
 .home-camera-preview-state { position: absolute; inset: 0; padding: 20px; text-align: center; color: var(--home-muted); }
 .home-camera-preview-state small { font-size: 10px; }
 .home-camera-poster { position: absolute; inset: 0; }
@@ -240,7 +240,7 @@ body:has(.home-page) { background: var(--background); }
 .home-last-call { border-radius: 32px 32px 0 0; }
 @media (hover: hover) and (pointer: fine) {
   .home-camera-card:hover { transform: translateY(-4px); border-color: var(--home-green); }
-  .home-camera-card:hover .home-camera-photo img { transform: scale(1.035); }
+  .home-camera-card:hover .home-camera-photo :is(img,canvas) { transform: scale(1.035); }
   .home-page :is(.home-text-link, .home-category-links a, .home-header nav a, .home-step-link):hover { color: var(--home-red); }
   .home-category-links a:hover { background: #DDEEE2; border-color: #8EC9A9; }
   .home-header-cta:hover, .home-primary:hover { background: var(--home-green-dark); }
@@ -385,7 +385,7 @@ body:has(.home-page) { background: var(--background); }
   .home-landmark .landmark-spark-two { animation: landmark-orbit 42s linear infinite reverse !important; }
   .home-landmark .landmark-note { animation: landmark-note-soft 9s ease-in-out infinite !important; }
   .home-landmark .landmark-note-right { animation: landmark-note-soft 11s ease-in-out infinite reverse !important; }
-  .home-camera-photo img { transition: none; }
+  .home-camera-photo :is(img,canvas) { transition: none; }
 }
 @keyframes landmark-float-soft {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(-.8deg); }

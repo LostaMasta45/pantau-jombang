@@ -13,6 +13,10 @@ function find(bytes: Uint8Array, pattern: Uint8Array, from = 0) {
 
 /** Read complete JPEG parts even when fetch splits headers and frames across chunks. */
 export async function readMjpeg(response: Response, onFrame: (jpeg: Blob) => void) {
+  for await (const bytes of mjpegFrames(response)) onFrame(new Blob([bytes], {type: 'image/jpeg'}));
+}
+
+export async function* mjpegFrames(response: Response) {
   const contentType = response.headers.get('Content-Type') ?? '';
   const match = /boundary\s*=\s*(?:"([^"]+)"|([^;\s]+))/i.exec(contentType);
   const boundary = match?.[1] ?? match?.[2];
@@ -22,7 +26,8 @@ export async function readMjpeg(response: Response, onFrame: (jpeg: Blob) => voi
   }
 
   const reader = response.body.getReader();
-  const buffer = new Uint8Array(maximumFrameSize + maximumHeaderSize);
+  const limit = maximumFrameSize + maximumHeaderSize;
+  let buffer = new Uint8Array(128 * 1024);
   let end = 0;
   let cursor = 0;
   let headerStart = 0;
@@ -33,7 +38,7 @@ export async function readMjpeg(response: Response, onFrame: (jpeg: Blob) => voi
   let searchFrom = 0;
   let closed = false;
 
-  function parse() {
+  function* parse() {
     while (cursor < end) {
       const bytes = buffer.subarray(0, end);
       if (state !== 'frame') {
@@ -90,7 +95,7 @@ export async function readMjpeg(response: Response, onFrame: (jpeg: Blob) => voi
 
       if (frameEnd - cursor >= 4 && bytes[cursor] === 255 && bytes[cursor + 1] === 216
         && bytes[frameEnd - 2] === 255 && bytes[frameEnd - 1] === 217) {
-        onFrame(new Blob([bytes.subarray(cursor, frameEnd)], {type: 'image/jpeg'}));
+        yield bytes.slice(cursor, frameEnd);
       }
       cursor = nextPart;
       state = 'boundary';
@@ -102,12 +107,17 @@ export async function readMjpeg(response: Response, onFrame: (jpeg: Blob) => voi
       const {done, value} = await reader.read();
       if (done) break;
       for (let offset = 0; offset < value.length;) {
+        if (end === buffer.length && end < limit) {
+          const larger = new Uint8Array(Math.min(limit, buffer.length * 2));
+          larger.set(buffer);
+          buffer = larger;
+        }
         const count = Math.min(value.length - offset, buffer.length - end);
         if (count === 0) throw new Error('Frame JPEG terlalu besar.');
         buffer.set(value.subarray(offset, offset + count), end);
         end += count;
         offset += count;
-        parse();
+        yield* parse();
         if (closed) break;
         if (cursor > 0) {
           buffer.copyWithin(0, cursor, end);

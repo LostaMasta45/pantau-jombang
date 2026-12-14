@@ -1,5 +1,15 @@
 # Kamera gagal dibuka: pemeriksaan sumber dan perbaikan aplikasi
 
+## Pembaruan 14 Desember 2026
+
+Temuan November di bawah adalah riwayat. Endpoint sesi publik v1 kini mengembalikan 403, termasuk dari halaman v1 di Chrome. Sebelum perbaikan lokal, produksi mengembalikan 503 untuk ID 134, 122, dan 151. Halaman v2 menampilkan 65 kartu dengan 63 ID monitor unik. Sebanyak 13 dari 76 ID lokal tidak tercantum saat pemeriksaan.
+
+Perubahan lokal menggunakan sesi publik v2, validasi alamat media, dan relay MJPEG dengan verifikasi JPEG sebelum frame pertama dikirim. Lihat `lib/upstream-core.ts`, `lib/mjpeg.ts`, `app/api/{playback,live,stream}`, `lib/playback.ts`, serta `components/baru/use-camera-frames.ts`. Pemutar utama dan beranda menampilkan foto berkala saat menunggu video dan beralih kembali saat frame live diterima. ID lama tetap ada di katalog lokal untuk menjaga riwayat dan tautan. Contoh ID 179 menghasilkan 404 MONITOR_MISSING.
+
+Pengujian lokal di port 3012 memakai Chrome Profile 1, agent-browser dan pengukuran perubahan piksel canvas. Pratinjau 134, 122, 151 pernah LIVE bersamaan dengan 3, 4, 11 gambar berbeda selama 8,65 detik. Sempat ada timeout dari sumber dan foto cadangan. Setelah penyesuaian pemuatan pemutar, klik beranda ke 134 mencapai LIVE dalam 7,6 detik, lalu pindah ke 139 dalam 3,8 detik dan 138 dalam 6,2 detik. Sampel 139 menghasilkan 7 gambar berbeda dalam 5,15 detik. Ini sampel sesaat di dev server. Belum ada audit live seluruh katalog maupun verifikasi deployment.
+
+Panduan yang dibaca meliputi skill agent-browser, panduan CLI core dan Next.js Route Handlers lokal. Pemeriksaan TypeScript terarah pada sembilan file sebelum penyesuaian terakhir tidak menemukan error. Perubahan terakhir diperiksa melalui alur beranda ke pemutar di Chrome dan git diff --check. Tidak ada push atau deployment. Pemakaian bandwidth server perlu diperhitungkan karena video sekarang melewati relay.
+
 ## Kesimpulan
 
 Ringin Contong (170) memang gagal pada sumber CCTV resmi. Pemeriksaan live langsung pada 11 November 2026 menerima HTTP 200/multipart, tetapi frame JPEG-nya adalah kartu error ZoneMinder yang sudah dikenali, bukan gambar kamera. Aplikasi lokal yang diperbaiki mengembalikan 503 tanpa alamat tayangan dan menjelaskan bahwa kamera sumber belum mengirim gambar.

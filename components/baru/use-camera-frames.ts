@@ -1,8 +1,20 @@
-import {useCallback, useEffect, useRef, useState, type RefObject} from 'react';
+import {useEffect, useState, type RefObject} from 'react';
 import {readMjpeg} from '@/lib/mjpeg';
 
 export type CameraFrame = {blob: Blob; capturedAt: number};
 export const frameTimeout = 20_000;
+
+// Carry a recent home preview through client-side navigation. Never persist
+// images, share them across camera IDs or count this initial still as live.
+const previews = new Map<number, CameraFrame>();
+const previewLifetime = 12_000;
+function rememberPreview(id: number, image: CameraFrame) {
+  if (previews.size >= 3) previews.delete(previews.keys().next().value!);
+  previews.set(id, image);
+  setTimeout(() => {
+    if (previews.get(id) === image) previews.delete(id);
+  }, previewLifetime);
+}
 
 async function decodeFrame(blob: Blob) {
   if (typeof createImageBitmap === 'function') {
@@ -23,39 +35,32 @@ async function decodeFrame(blob: Blob) {
   }
 }
 
-export function useCameraFrames({cameraId, fps, enabled, periodic, canvas, frame, recordFrame}: {
+export function useCameraFrames({cameraId, fps, enabled, onFailure, canvas, frame, recordFrame, preview = false}: {
   cameraId: number;
   fps: number;
   enabled: boolean;
-  periodic: boolean;
+  preview?: boolean;
+  onFailure: () => void;
   canvas: RefObject<HTMLCanvasElement | null>;
   frame: RefObject<CameraFrame | null>;
   recordFrame: RefObject<((canvas: HTMLCanvasElement) => void) | null>;
 }) {
-  const periodicFrame = useRef<CameraFrame | null>(null);
-  const queue = useRef<((frame: CameraFrame) => void) | null>(null);
   const [ready, setReady] = useState(false);
-
-  const acceptPeriodic = useCallback((capture: CameraFrame) => {
-    periodicFrame.current = capture;
-    queue.current?.(capture);
-  }, []);
-  const resetPeriodic = useCallback(() => {periodicFrame.current = null;}, []);
+  const [periodic, setPeriodic] = useState(false);
+  const [lastPhoto, setLastPhoto] = useState('');
 
   useEffect(() => {
-    if (!enabled) {
-      queue.current = null;
-      frame.current = null;
-      setReady(false);
-      return;
-    }
+    frame.current = null;
+    setReady(false);
+    setPeriodic(false);
+    setLastPhoto('');
+    if (!enabled) return;
     const abort = new AbortController();
-    let pending: CameraFrame | null = null;
+    let pending: (CameraFrame & {still: boolean}) | null = null;
     let decoding = false;
     let displayed = false;
     let lastFrame = performance.now();
     let lastDraw = -Infinity;
-    let connection: AbortController | undefined;
     const cadence = 1000 / fps;
 
     async function drain() {
@@ -77,6 +82,9 @@ export function useCameraFrames({cameraId, fps, enabled, periodic, canvas, frame
               context.drawImage(decoded.image, 0, 0);
               frame.current = next;
               lastFrame = performance.now();
+              photoFailures = 0;
+              setPeriodic(next.still);
+              if (next.still) setLastPhoto(new Date(next.capturedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
               recordFrame.current?.(surface);
               if (!displayed) {displayed = true; setReady(true);}
             } finally {decoded.dispose();}
@@ -85,36 +93,70 @@ export function useCameraFrames({cameraId, fps, enabled, periodic, canvas, frame
       } finally {decoding = false;}
     }
 
-    function receive(next: CameraFrame) {
+    function receive(next: CameraFrame, still = false) {
       if (abort.signal.aborted) return;
-      pending = next;
       const now = performance.now();
-      if (!periodic && now - lastDraw < cadence - 10) return;
+      if (!still && now - lastDraw < cadence - 10) return;
       lastDraw = now;
+      pending = {...next, still};
       void drain();
     }
 
+    // A slow first frame must still be allowed to finish while a photo is on screen.
+    // Keep the last decoded image visible across bounded relay reconnects.
+    let photoRequest: AbortController | undefined;
+    let nextPhoto = performance.now() + (fps === 5 ? 3200 : 1500);
+    let photoFailures = 0;
+    async function photo() {
+      if (photoRequest || abort.signal.aborted) return;
+      const request = new AbortController();
+      photoRequest = request;
+      try {
+        const response = await fetch('/api/stream/' + cameraId + '?mode=single', {
+          cache: 'no-store', signal: AbortSignal.any([abort.signal, request.signal, AbortSignal.timeout(12000)]),
+        });
+        if (!response.ok) throw new Error();
+        const blob = await response.blob();
+        if (!blob.type.startsWith('image/jpeg')) throw new Error();
+        if (!request.signal.aborted) receive({blob, capturedAt: Date.now()}, true);
+      } catch {
+        if (!request.signal.aborted && !abort.signal.aborted && ++photoFailures >= 2 && performance.now() - lastFrame >= frameTimeout) onFailure();
+      } finally {
+        if (!request.signal.aborted) nextPhoto = performance.now() + (fps === 5 ? 4000 : 2000);
+        photoRequest = undefined;
+      }
+    }
+
     const watchdog = window.setInterval(() => {
-      if (performance.now() - lastFrame < frameTimeout) return;
+      const now = performance.now();
+      if (now >= nextPhoto) void photo();
+      if (now - lastFrame < frameTimeout) return;
       frame.current = null;
       if (displayed) {displayed = false; setReady(false);}
-    }, 1000);
+      if (now - lastFrame > 40000) onFailure();
+    }, 500);
 
     async function connect() {
-      let retryDelay = 350;
+      let retryDelay = 250;
       while (!abort.signal.aborted) {
-        connection = new AbortController();
+        let received = false;
         try {
-          const response = await fetch(`/api/live/${cameraId}?fps=${fps}&capture=1`, {
-            cache: 'no-store',
-            signal: AbortSignal.any([abort.signal, connection.signal]),
+          const response = await fetch('/api/live/' + cameraId + '?fps=' + fps, {
+            cache: 'no-store', signal: abort.signal,
           });
           await readMjpeg(response, blob => {
-            retryDelay = 350;
+            received = true;
+            photoRequest?.abort();
+            nextPhoto = performance.now() + 9000;
             receive({blob, capturedAt: Date.now()});
           });
-        } catch { /* A bounded relay is replaced without resetting the recorder. */ }
+        } catch { /* Resume after a bounded relay closes or the network drops. */ }
         if (abort.signal.aborted) break;
+        if (received) retryDelay = 250;
+        else {
+          nextPhoto = Math.min(nextPhoto, performance.now());
+          retryDelay = Math.min(15000, Math.max(1000, retryDelay * 2));
+        }
         await new Promise<void>(resolve => {
           const done = () => {
             clearTimeout(timer);
@@ -124,24 +166,21 @@ export function useCameraFrames({cameraId, fps, enabled, periodic, canvas, frame
           const timer = setTimeout(done, retryDelay);
           abort.signal.addEventListener('abort', done, {once: true});
         });
-        retryDelay = Math.min(3000, retryDelay * 2);
       }
     }
 
-    if (periodic) {
-      queue.current = receive;
-      const latest = periodicFrame.current;
-      if (latest && Date.now() - latest.capturedAt < frameTimeout) receive(latest);
-    } else {
-      void connect();
+    const recent = previews.get(cameraId);
+    if (!preview && recent && Date.now() - recent.capturedAt < previewLifetime) {
+      receive(recent, true);
+      lastDraw = -Infinity;
     }
+    void connect();
     return () => {
+      if (preview && frame.current) rememberPreview(cameraId, frame.current);
       abort.abort();
-      connection?.abort();
       clearInterval(watchdog);
-      queue.current = null;
     };
-  }, [cameraId, canvas, enabled, fps, frame, periodic, recordFrame]);
+  }, [cameraId, canvas, enabled, fps, frame, recordFrame, onFailure, preview]);
 
-  return {ready, acceptPeriodic, resetPeriodic};
+  return {ready, periodic, lastPhoto};
 }

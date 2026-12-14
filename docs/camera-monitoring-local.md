@@ -50,4 +50,6 @@ Lihat laporan pengukuran lokal di `performance-2026-11-30.md`. Hasil lokal bukan
 
 ## Produksi VPS
 
+Worker juga memeriksa satu stream publik v2 setiap sekitar 60 detik, bergiliran antara 134, 122 dan 151. Pemeriksaan berbagi batas dua koneksi pemeriksaan dengan antrean foto. Worker berhenti sesudah dua JPEG berhasil didekode atau setelah 18 detik. Lihat `liveCheck` pada `/api/camera-health` untuk waktu mulai, ID, waktu frame pertama, jumlah frame dan apakah byte kedua JPEG berbeda. Perbedaan byte tidak membuktikan kapan adegan direkam. Hasil diperbarui lewat heartbeat, tanpa menyimpan video. Pemeriksaan ini terpisah dari status foto per kamera.
+
 Deployment production menjalankan container Docker terpisah `pantau-jombang-health-worker` (`--init --restart unless-stopped`) di samping container web `pantau-jombang`. Keduanya memakai image `pantau-jombang:latest` yang sama dan membagi volume host `/opt/apps/pantau-jombang-data/camera-health` ke `/app/.local/camera-health` (`CAMERA_HEALTH_DIR=/app/.local/camera-health`), sehingga API produksi membaca snapshot/histori secara langsung dari worker dan data tetap bertahan lintas rebuild/reboot.

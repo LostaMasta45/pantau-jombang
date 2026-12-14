@@ -14,7 +14,7 @@ import {cameraFilename, downloadCameraFile} from './camera-recording';
 import {frameTimeout, useCameraFrames, type CameraFrame} from './use-camera-frames';
 import {useCameraRecording, type CameraLeaveGuard} from './use-camera-recording';
 
-type Descriptor={kind:'mjpeg';src:string;fallbackSrc:string;expiresAt:number;checkedAt:string;framesOnly?:boolean};
+import {openPlayback, type Descriptor} from '@/lib/playback';
 type Presentation='compact'|'focus';
 type WebkitDocument=Document&{webkitFullscreenElement?:Element|null;webkitExitFullscreen?:()=>Promise<void>|void};
 type WebkitElement=HTMLDivElement&{webkitRequestFullscreen?:()=>Promise<void>|void};
@@ -33,8 +33,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     const timer=setTimeout(()=>setLoadingVisible(false),240);
     return()=>clearTimeout(timer);
   },[phase]);
-  const [relay,setRelay]=useState(false);const [relayFrames,setRelayFrames]=useState(false);const [relaySequence,setRelaySequence]=useState(0);const [frameUrl,setFrameUrl]=useState<string|null>(null);const [lastFrame,setLastFrame]=useState('');
-  const stage=useRef<HTMLDivElement>(null);const playerRoot=useRef<HTMLDivElement>(null);const moreTrigger=useRef<HTMLButtonElement>(null);const shareInput=useRef<HTMLInputElement>(null);const downloadAbort=useRef<AbortController|null>(null);const live=useRef<HTMLImageElement>(null);const zoomed=useRef<HTMLDivElement>(null);const fullTrigger=useRef<HTMLButtonElement>(null);
+  const stage=useRef<HTMLDivElement>(null);const playerRoot=useRef<HTMLDivElement>(null);const moreTrigger=useRef<HTMLButtonElement>(null);const shareInput=useRef<HTMLInputElement>(null);const downloadAbort=useRef<AbortController|null>(null);const zoomed=useRef<HTMLDivElement>(null);const fullTrigger=useRef<HTMLButtonElement>(null);
   const pan=useRef({x:0,y:0});const pointer=useRef<{x:number;y:number;left:number;top:number}|null>(null);
   const telemetryCamera=useRef(camera.id);
   const isFullscreen=nativeFull||immersiveFull;
@@ -43,9 +42,13 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const frame=useRef<CameraFrame|null>(null);
   const recordFrame=useRef<((canvas:HTMLCanvasElement)=>void)|null>(null);
   const recording=useCameraRecording({cameraId:camera.id, cameraName:camera.name, fps, canvas, frame, recordFrame});
-  const captureEnabled=Boolean(descriptor)&&!paused&&visible&&(full||relayFrames||recording.status.phase!=='idle');
-  const {ready: decodedReady, acceptPeriodic, resetPeriodic}=useCameraFrames({
-    cameraId:camera.id, fps, enabled:captureEnabled, periodic:relayFrames, canvas, frame, recordFrame,
+  const captureEnabled=Boolean(descriptor)&&!paused&&visible;
+  const onPlaybackFailure=useCallback(()=>{
+    setDescriptor(null);setMediaReady(false);setPhase('unavailable');
+    setReason('Kamera belum mengirim gambar terbaru. Coba lagi atau pilih kamera lain.');
+  },[]);
+  const {ready:decodedReady,periodic:relayFrames,lastPhoto:lastFrame}=useCameraFrames({
+    cameraId:camera.id, fps, enabled:captureEnabled, onFailure:onPlaybackFailure, canvas, frame, recordFrame,
   });
   const showingCanvas=captureEnabled && decodedReady;
   const guard=recording.guard;
@@ -55,10 +58,13 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     return()=>{if(captureGuard.current===guard)captureGuard.current=null;};
   },[captureGuard,guard]);
   useEffect(()=>{
-    if(!showingCanvas)return;
+    if(!showingCanvas){
+      if(captureEnabled){setMediaReady(false);setPhase('connecting');}
+      return;
+    }
     setMediaReady(true);
     setPhase('connected');
-  },[showingCanvas]);
+  },[showingCanvas,captureEnabled]);
   useEffect(()=>{
     onFullscreenChange?.(isFullscreen);
     return()=>{onFullscreenChange?.(false);};
@@ -97,59 +103,19 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     return()=>clearTimeout(timer);
   },[phase,paused,visible,camera.id]);
   useEffect(()=>{
-    setDescriptor(null);setMediaReady(false);setRelay(false);setRelayFrames(false);setRelaySequence(0);setFrameUrl(null);setLastFrame('');resetPeriodic();
+    setDescriptor(null);setMediaReady(false);
     if(paused||!visible){setPhase('paused');return;}
-    const abort=new AbortController();let refresh:ReturnType<typeof setTimeout>|undefined;
+    const abort=new AbortController();
     setPhase('connecting');setReason('');
     async function connect(){
       try{
-        const response=await fetch('/api/playback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cameraId:camera.id,fps}),signal:AbortSignal.any([abort.signal,AbortSignal.timeout(19000)])});
-        const body=await response.json();if(!response.ok)throw new Error(body.error||'Sumber belum mengirim tayangan.');
-        const url=new URL(body.src);if(url.protocol!=='https:'||url.hostname!=='cctv.jombangkab.go.id'||url.pathname!=='/zm/cgi-bin/nph-zms'||!Number.isFinite(body.expiresAt))throw new Error('Alamat tayangan tidak valid.');
-        if(abort.signal.aborted)return;
-        setDescriptor(body);if(body.framesOnly){setRelay(true);setRelayFrames(true);}refresh=setTimeout(()=>setRetry(v=>v+1),Math.max(30000,Math.min(body.expiresAt-Date.now()-120000,7200000)));
+        const body=await openPlayback(camera.id,fps,abort.signal);
+        if(!abort.signal.aborted)setDescriptor(body);
       }catch(error){if(!abort.signal.aborted){setPhase('unavailable');setReason(error instanceof Error&&error.name!=='TimeoutError'?error.message:'Sumber terlalu lama merespons. Coba hubungkan ulang kamera.');}}
     }
-    void connect();
-    return()=>{abort.abort();clearTimeout(refresh);};
-  },[camera.id,retry,fps,paused,visible,resetPeriodic]);
-  useEffect(()=>{
-    if(!descriptor||showingCanvas||relay&&relayFrames)return;
-    if(!relay||relaySequence===0){setMediaReady(false);setPhase('connecting');}let received=false;
-    const poll=setInterval(()=>{if(live.current?.naturalWidth){received=true;setMediaReady(true);setPhase('connected');clearInterval(poll);}},200);
-    const timeout=setTimeout(()=>{if(!received){if(relay)setRelayFrames(true);else setRelay(true);}},6000);
-    return()=>{clearInterval(poll);clearTimeout(timeout);};
-  },[descriptor,relay,relayFrames,relaySequence,showingCanvas]);
-  useEffect(()=>{
-    if(!descriptor||!relay||relayFrames||paused||!visible||showingCanvas)return;
-    const timer=setInterval(()=>setRelaySequence(v=>v+1),13000);return()=>clearInterval(timer);
-  },[descriptor,relay,relayFrames,paused,visible,showingCanvas]);
-  useEffect(()=>{
-    if(!descriptor||!relay||!relayFrames||paused||!visible)return;
-    const abort=new AbortController();let timer:ReturnType<typeof setTimeout>;let objectUrl:string|null=null;let failures=0;
-    async function frame(){
-      try{
-        const response=await fetch(`/api/stream/${camera.id}?mode=single`,{cache:'no-store',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(18000)])});
-        if(!response.ok)throw new Error('Kamera belum mengirim gambar.');
-        const blob=await response.blob();if(!blob.type.startsWith('image/jpeg'))throw new Error('Gambar sumber belum tersedia.');
-        const next=URL.createObjectURL(blob);const image=new Image();image.src=next;
-        try{await image.decode();}catch(error){URL.revokeObjectURL(next);throw error;}
-        if(abort.signal.aborted){URL.revokeObjectURL(next);return;}
-        const previous=objectUrl;objectUrl=next;setFrameUrl(next);setLastFrame(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
-        acceptPeriodic({blob,capturedAt:Date.now()});
-        setMediaReady(true);setPhase('connected');failures=0;if(previous)URL.revokeObjectURL(previous);
-      }catch{if(abort.signal.aborted)return;failures++;if(failures>=2){setDescriptor(null);setMediaReady(false);setFrameUrl(null);setPhase('unavailable');setReason('Kamera belum mengirim gambar terbaru. Coba lagi atau pilih kamera lain.');return;}}
-      if(!abort.signal.aborted)timer=setTimeout(frame,fps===5?4000:2000);
-    }
-    void frame();return()=>{abort.abort();clearTimeout(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);};
-  },[descriptor,relay,relayFrames,camera.id,fps,paused,visible,acceptPeriodic]);
-  // The media node stays in this host through compact, focus and native fullscreen.
-  const attachLive=useCallback((element:HTMLImageElement|null)=>{
-    live.current=element;
-    if(!element)return;
-    // Strict Mode replays ref setup while the element is still attached.
-    return()=>{queueMicrotask(()=>{if(!element.isConnected)element.removeAttribute('src');});if(live.current===element)live.current=null;};
-  },[]);
+    queueMicrotask(()=>{if(!abort.signal.aborted)void connect();});
+    return()=>{abort.abort();};
+  },[camera.id,retry,fps,paused,visible]);
   useEffect(()=>()=>downloadAbort.current?.abort(),[]);
   useEffect(()=>{if(!feedback&&!copied)return;const timer=setTimeout(()=>{setFeedback('');setCopied(false);},2600);return()=>clearTimeout(timer);},[feedback,copied]);
   useEffect(()=>{if(shareFallback)shareInput.current?.focus();},[shareFallback]);
@@ -197,11 +163,6 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
   const adjust=(value:number)=>{pan.current={x:0,y:0};setZoom(Math.min(3,Math.max(1,value)));};
   useEffect(()=>{if(!full){pan.current={x:0,y:0};setZoom(1);}},[full]);
   const reconnect=()=>{recoveryAttempts.current=0;setPaused(false);setRetry(value=>value+1);};
-  const failLive=()=>{
-    setMediaReady(false);setPhase('connecting');
-    if(!relay)setRelay(true);else if(!relayFrames)setRelayFrames(true);
-    else{setDescriptor(null);setPhase('unavailable');setReason('Tayangan terputus. Coba hubungkan ulang kamera.');}
-  };
   async function save(){
     if(saving||downloadAbort.current)return;
     const current=frame.current;
@@ -246,10 +207,9 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
         onPointerUp={()=>{pointer.current=null;}} onPointerCancel={()=>{pointer.current=null;}} onLostPointerCapture={()=>{pointer.current=null;}}>
         <div className="media-transform" ref={zoomed} style={{transform:`translate(${pan.current.x}px,${pan.current.y}px) scale(${zoom})`}}>
           <canvas ref={canvas} className="live-image ready" hidden={!showingCanvas} style={{display:showingCanvas?'block':'none'}} role="img" aria-label={`Tayangan kamera ${camera.name}`}/>
-          {!showingCanvas&&descriptor&&(!relay||!relayFrames||frameUrl)&&<img ref={attachLive} className={`live-image ${mediaReady?'ready':''}`} src={!relay?descriptor.src:relayFrames?frameUrl!:`/api/live/${camera.id}?fps=${fps}&connection=${relaySequence}`} alt={`Tayangan kamera ${camera.name}`} referrerPolicy="no-referrer" draggable={false} onError={failLive} onLoad={()=>{if(live.current?.naturalWidth){setMediaReady(true);setPhase('connected');}}}/>}
         </div>
         <div className={`camera-state-overlay ${isConnected?'is-hidden':''} ${showLoading?'camera-watch-connection':''}`} aria-hidden={isConnected} inert={isConnected}>
-          {showLoading?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={relay}/>:!isConnected&&<>
+          {showLoading?<CameraLoader name={camera.name} sourceReady={descriptor!==null} relay={descriptor!==null}/>:!isConnected&&<>
           <span className={`camera-state-symbol ${phase==='unavailable'?'is-unavailable':''}`} aria-hidden="true">{phase==='paused'?<Pause size={25}/>:<WifiOff size={26}/>}</span>
           <strong>{phase==='paused'?'Tayangan dijeda':'Kamera belum tersedia'}</strong>
           <span>{phase==='paused'?'Lanjutkan untuk menerima tayangan terbaru.':reason||'Coba hubungkan ulang atau pilih lokasi lain.'}</span>
@@ -264,7 +224,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
       </div>
     </div>
     {mobile&&captureControls}
-    <div className={`camera-status-line${mobile&&isConnected&&!relayFrames?' sr-only':''}`}><span className="connection-status" data-phase={phase} role="status" aria-live="polite">{phase==='connecting'?<LoaderCircle size={12} className="spin"/>:<span/>}{status}</span><span className="connection-description">{isConnected?(relayFrames?`Pembaruan ${fps===5?'4':'2'} dtk · ${lastFrame}`:'Gambar dari kamera'):phase==='paused'?'Koneksi dihentikan sementara':'Koneksi mengikuti kamera'}</span></div>
+    <div className={`camera-status-line${mobile&&isConnected&&!relayFrames?' sr-only':''}`}><span className="connection-status" data-phase={phase} role="status" aria-live="polite">{phase==='connecting'?<LoaderCircle size={12} className="spin"/>:<span/>}{status}</span><span className="connection-description">{isConnected?(relayFrames?`Foto diterima · ${lastFrame}`:'Gambar dari kamera'):phase==='paused'?'Koneksi dihentikan sementara':'Koneksi mengikuti kamera'}</span></div>
     {inlineCapture&&captureControls}
     <div className="camera-main-actions">
       <Button variant="ghost" className="play-action" disabled={phase==='connecting'||phase==='unavailable'} onClick={()=>setPaused(value=>!value)}>{paused||phase==='paused'?<Play size={16}/>:<Pause size={16}/>}<span>{paused||phase==='paused'?'Putar':'Jeda'}</span></Button>
@@ -289,7 +249,7 @@ export function CameraPlayer({camera,presentation,onPresentationChange,favorite,
     </div>
     {phase==='unavailable'&&reason&&<p className="camera-error-reason">{reason}</p>}
     <Collapsible.Root open={infoOpen} onOpenChange={setInfoOpen}>
-      <Collapsible.Content className="camera-information"><div className="camera-information-heading"><strong>Informasi kamera</strong><button type="button" aria-label="Tutup informasi kamera" onClick={()=>{setInfoOpen(false);moreTrigger.current?.focus();}}><X size={15}/></button></div><dl><div><dt>Nomor kamera</dt><dd>{camera.id}</dd></div><div><dt>Resolusi saat audit</dt><dd>{camera.resolution?`${camera.resolution[0]} × ${camera.resolution[1]}`:'Belum diketahui'}</dd></div><div><dt>Koneksi</dt><dd>{isConnected?(relayFrames?'Foto berkala':relay?'MJPEG kompatibel':'MJPEG langsung'):status}</dd></div><div><dt>Mode data</dt><dd>{fps===5?'Hemat data':'Standar'}</dd></div></dl><p>{camera.position?<MapPin size={14}/>:<TriangleAlert size={14}/>}<span>{positionLabel(camera.positionStatus)}. {camera.position?(camera.positionStatus==='verified'?'Koordinat dipetakan dari referensi area dan peta OpenStreetMap.':'Titik mengikuti katalog sumber Diskominfo.'):'Tayangan tetap bisa dibuka tanpa marker pasti.'}</span></p></Collapsible.Content>
+      <Collapsible.Content className="camera-information"><div className="camera-information-heading"><strong>Informasi kamera</strong><button type="button" aria-label="Tutup informasi kamera" onClick={()=>{setInfoOpen(false);moreTrigger.current?.focus();}}><X size={15}/></button></div><dl><div><dt>Nomor kamera</dt><dd>{camera.id}</dd></div><div><dt>Resolusi saat audit</dt><dd>{camera.resolution?`${camera.resolution[0]} × ${camera.resolution[1]}`:'Belum diketahui'}</dd></div><div><dt>Koneksi</dt><dd>{isConnected?(relayFrames?'Foto berkala':'MJPEG Kominfo'):status}</dd></div><div><dt>Mode data</dt><dd>{fps===5?'Hemat data':'Standar'}</dd></div></dl><p>{camera.position?<MapPin size={14}/>:<TriangleAlert size={14}/>}<span>{positionLabel(camera.positionStatus)}. {camera.position?(camera.positionStatus==='verified'?'Koordinat dipetakan dari referensi area dan peta OpenStreetMap.':'Titik mengikuti katalog sumber Diskominfo.'):'Tayangan tetap bisa dibuka tanpa marker pasti.'}</span></p></Collapsible.Content>
     </Collapsible.Root>
     {shareFallback&&<div className="share-fallback"><label htmlFor={`share-${camera.id}`}>Salin tautan kamera</label><div><Input ref={shareInput} id={`share-${camera.id}`} readOnly value={shareFallback} onFocus={event=>event.target.select()}/><Button variant="ghost" size="icon" aria-label="Tutup tautan kamera" onClick={()=>{setShareFallback('');moreTrigger.current?.focus();}}><X size={15}/></Button></div></div>}
     <p className="player-action-feedback" role="status" aria-live="polite">{feedback}</p>

@@ -18,14 +18,13 @@ import {ThemeToggle} from '@/components/theme-toggle';
 import {BrandLogo} from '@/components/brand-logo';
 import {PrivacyButton} from '@/components/visitor-analytics';
 import {MapLoading,useMapEntry} from '@/components/map-loading';
-import {CameraLoader} from '@/components/camera-loader';
+import {CameraPlayer} from './camera-player';
 import type {Camera} from '@/lib/catalog';
 import {CameraHealthDetail, HealthBadge} from '@/components/camera-health-status';
 import {healthFilters, matchesHealth, type HealthFilter} from '@/lib/camera-health';
 import type {CameraLeaveGuard} from './use-camera-recording';
 
 const MapView=dynamic(()=>import('./camera-map'),{loading:()=>null});
-const CameraPlayer=dynamic(()=>import('./camera-player').then(module=>module.CameraPlayer),{loading:()=> <CameraLoader name="pilihanmu"/>});
 const CameraWeather=dynamic(()=>import('@/components/weather/camera-weather').then(module=>module.CameraWeather));
 const RadarSummaryDialog=dynamic(()=>import('@/components/weather/radar-summary-dialog').then(module=>module.RadarSummaryDialog));
 const CameraDetailPanel=dynamic(()=>import('@/components/camera-detail-panel').then(module=>module.CameraDetailPanel),{loading:()=> <aside className="camera-detail" aria-busy="true"><p role="status">Menyiapkan detail kamera…</p></aside>});

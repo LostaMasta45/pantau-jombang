@@ -24,7 +24,7 @@ export const readSnapshot = () => readJson('snapshot.json', emptySnapshot());
 export async function readHistory() { return readJson<HealthEvent[]>('history.json', []); }
 export function publicSnapshot(snapshot: HealthSnapshot, ids = cameras.map(c => c.id), now = Date.now()): PublicHealth {
   const running = !!snapshot.worker && now - snapshot.worker.heartbeat <= 30_000;
-  return {updatedAt: snapshot.updatedAt, workerState: snapshot.worker ? running ? 'running' : 'stopped' : 'not-started', source: snapshot.source, cameras: Object.fromEntries(ids.map(id => {
+  return {updatedAt: snapshot.updatedAt, workerState: snapshot.worker ? running ? 'running' : 'stopped' : 'not-started', source: snapshot.source, liveCheck: snapshot.liveCheck, cameras: Object.fromEntries(ids.map(id => {
     const value = snapshot.cameras[id] || unknownHealth();
     const stale = !running || now - value.checkedAt > HEALTH_STALE_MS;
     return [id, {...value, stale, ...(stale ? {freshness: 'unverified' as const} : {})}];
