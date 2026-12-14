@@ -12,7 +12,7 @@ export async function POST(request:Request){
   if(!Number.isInteger(input.cameraId)||!cameraById.has(input.cameraId!))return Response.json({error:'Kamera tidak terdaftar.'},{status:404,headers});
   try {
     const id = input.cameraId!;
-    await cameraSession(id);
+    await cameraSession(cameraById.get(id)!.monitorId);
     request.signal.throwIfAborted();
     const fps = input.fps === 5 ? 5 : 10;
     return Response.json({

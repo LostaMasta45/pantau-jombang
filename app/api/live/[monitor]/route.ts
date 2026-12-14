@@ -1,4 +1,4 @@
-import {cameraIds} from '@/lib/catalog';
+import {cameraById} from '@/lib/catalog';
 import {cameraFrames, publicError} from '@/lib/upstream';
 
 export const runtime = 'nodejs';
@@ -7,16 +7,16 @@ const boundary = 'JombangFrame';
 
 export async function GET(request: Request, {params}: {params: Promise<{monitor: string}>}) {
   const {monitor} = await params;
-  const id = Number(monitor);
+  const camera = cameraById.get(Number(monitor));
   const headers = {'Cache-Control':'private, no-store, no-transform', 'X-Content-Type-Options':'nosniff'};
-  if (!/^\d{1,4}$/.test(monitor) || !cameraIds.has(id)) {
+  if (!/^\d{1,4}$/.test(monitor) || !camera) {
     return Response.json({error:'Kamera tidak terdaftar.'}, {status:404, headers});
   }
 
   const fps = new URL(request.url).searchParams.get('fps') === '5' ? 5 : 10;
   const stop = new AbortController();
   const signal = AbortSignal.any([request.signal, stop.signal, AbortSignal.timeout(55_000)]);
-  const frames = cameraFrames(id, signal);
+  const frames = cameraFrames(camera.monitorId, signal);
   const firstTimeout = setTimeout(() => stop.abort(), 18_000);
   try {
     // Validate and deliver the very same first frame. Never open a second probe.

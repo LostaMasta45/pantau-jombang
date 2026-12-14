@@ -1,12 +1,15 @@
 import {publicSnapshot, readSnapshot} from '@/lib/health/store';
 import {parseIds, publicHeaders, sameOrigin, smallJson} from '@/lib/health/api';
 import {CAMERA_HEALTH_TTL, type PublicHealth} from '@/lib/camera-health';
+import {cameraById, cameras} from '@/lib/catalog';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function productionHealth(ids: number[] | undefined, signal: AbortSignal) {
   const url = new URL('https://pantaujombang.web.id/api/camera-health');
-  if (ids) url.searchParams.set('ids', ids.join(','));
+  const selected = ids ?? cameras.map(camera => camera.id);
+  const monitor = (id: number) => cameraById.get(id)!.monitorId;
+  if (ids) url.searchParams.set('ids', [...new Set(ids.map(monitor))].join(','));
   try {
     const response = await fetch(url, {
       cache: 'no-store',
@@ -17,8 +20,9 @@ async function productionHealth(ids: number[] | undefined, signal: AbortSignal) 
     const snapshot = await response.json() as PublicHealth;
     if (snapshot?.workerState !== 'running' || !snapshot.cameras || !snapshot.source
       || !Number.isFinite(snapshot.updatedAt) || Date.now() - snapshot.updatedAt > 2 * CAMERA_HEALTH_TTL
-      || (ids && !ids.every(id => snapshot.cameras[id]))) return null;
-    return {...snapshot, dataOrigin: 'production' as const};
+      || !selected.every(id => snapshot.cameras[monitor(id)])) return null;
+    const mapped = Object.fromEntries(selected.map(id => [id, snapshot.cameras[monitor(id)]]));
+    return {...snapshot, cameras: mapped, dataOrigin: 'production' as const};
   } catch {return null;}
 }
 

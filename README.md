@@ -27,7 +27,7 @@ Open http://127.0.0.1:3012. This project has its own dependencies, package lock 
 - Native-feeling mobile web layout with a curved bottom dock, safe-area spacing, accessible controls and reduced-motion support.
 - Map, searchable list, category filters, a dated snapshot gallery and browser-local favorites.
 - Camera selections, category, list/map mode and search are shareable through the URL. Favorites remain on the current browser.
-- 76 unique cameras: 61 have one source coordinate, 2 have conflicting coordinates and 13 have none. Conflicting/missing positions remain selectable in the list without an invented marker.
+- Kominfo v2 lists 65 locations using 63 distinct video monitors as of 14 December 2026. Location IDs keep links and favorites stable. Monitor IDs select the actual video, snapshot and health check.
 - Map markers cluster; colocated cameras can be separated at high zoom. Locations imported from the official catalog remain explicitly unverified in the field.
 - Camera detail popup is LIVE ONLY: connecting, paused or unavailable states never render an archive image. Includes Perbesar/Kecilkan focus mode, native fullscreen/F shortcut with focus-mode fallback, zoom/pan, live-photo download, sharing, pause and data-saving mode.
 - One live image per viewer. Playback is removed when the tab is hidden, paused or the selected camera changes. Fullscreen does not create an additional player.
@@ -37,7 +37,7 @@ Open http://127.0.0.1:3012. This project has its own dependencies, package lock 
 
 The application relays public Kominfo v2 media through same-origin routes. The server keeps the public session, CSRF value and short-lived signed media URLs in memory. Each active viewer consumes server bandwidth and function time.
 
-- `GET /api/cameras` returns the curated catalog, including historical entries.
+- `GET /api/cameras` returns the current published location list with separate location and monitor counts.
 - `POST /api/playback` validates a local camera ID against the current public v2 catalog and returns local playback and fallback paths. An ID missing from the official list returns 404 with `MONITOR_MISSING`. A successful response only confirms catalog membership.
 - `GET /api/live/:id?fps=5|10` obtains a signed stream from v2, validates complete JPEGs and relays frames up to the requested rate. The connection closes on cancellation, at 55 seconds or near 48 MB. The viewer reconnects while retaining the last decoded frame.
 - `GET /api/stream/:id?mode=single` serves the public v2 JPEG preview for still downloads, monitoring and the labeled photo fallback. Its resolution and freshness can differ from the video.
@@ -51,7 +51,7 @@ Run `start-local.ps1` for local development. The old DiagnosticTls switch/enviro
 
 Leaflet is BSD-2-Clause; markercluster is MIT. Keep their notices and the visible OpenStreetMap attribution. Tiles use the standard OSM HTTPS endpoint and browser HTTP caching, without bulk downloads, offline prefetch or suppressed Referer headers. Global Referrer-Policy is `strict-origin-when-cross-origin`. The optional `NEXT_PUBLIC_MAP_TILE_URL` can select an appropriate compatible provider; its attribution must also be updated if needed. OSM's public tile service is best effort, suitable for the pilot and not an unlimited hosting SLA.
 
-`data/cameras.json` is the curated, token-free runtime catalog. `data/audit.json` retains the original measured evidence. `scripts/prepare-audit.py` can reproduce imports from the earlier local audit frames using Pillow; it is a maintainer helper, not a deployment dependency. It rejects ambiguous positions instead of guessing them.
+The active catalog comes from `data/kominfo-v2.json`. Run `npm run catalog:sync` to refresh the public location list from Kominfo v2 before a release. The sync validates IDs, coordinates and card membership and writes only public metadata. Review the diff for changes to shared monitors and stable links. The worker checks each monitor once per cycle. The original `data/cameras.json` and `data/audit.json` provide historical names, audit measurements and snapshot references. Removed locations remain archived.
 
 Sources: [official v1](https://cctv.jombangkab.go.id/v1/), [official v2](https://cctv.jombangkab.go.id/v2/). Camera labels/directions and source clocks may differ. Resolution, transport success and actual scene freshness are separate facts. No claim of continuous uptime, guaranteed latency or improved original resolution is made.
 

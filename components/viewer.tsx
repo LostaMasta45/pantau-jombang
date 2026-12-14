@@ -149,7 +149,7 @@ export function Viewer({cameras}:{cameras:Camera[]}){
           </div>}
           {!selected&&view==='map'&&(filtered.length?<div className="map-start-hint"><span><CameraIcon size={19}/></span><div><strong>Sudut mana yang ingin kamu lihat?</strong><p>Pilih titik di peta atau cari kamera di daftar.</p></div></div>:<div className="map-empty-state">{empty}</div>)}
           {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} heading={
-            <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.id).padStart(2,'0')}</span></p><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
+            <div className="detail-heading"><div><p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.monitorId).padStart(2,'0')}</span></p><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2></div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
           }>
             <CameraPlayer key={selected.id} camera={selected} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)}/>
           </CameraDetailPanel>}

@@ -1,7 +1,7 @@
 import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {cameras, cameraById} from '../catalog';
+import {cameras, cameraById, monitorIds} from '../catalog';
 import {HEALTH_STALE_MS, unknownHealth, type HealthSnapshot, type HealthEvent, type PublicHealth} from '../camera-health';
 
 export const healthDirectory = path.resolve(process.env.CAMERA_HEALTH_DIR || '.local/camera-health');
@@ -25,7 +25,7 @@ export async function readHistory() { return readJson<HealthEvent[]>('history.js
 export function publicSnapshot(snapshot: HealthSnapshot, ids = cameras.map(c => c.id), now = Date.now()): PublicHealth {
   const running = !!snapshot.worker && now - snapshot.worker.heartbeat <= 30_000;
   return {updatedAt: snapshot.updatedAt, workerState: snapshot.worker ? running ? 'running' : 'stopped' : 'not-started', source: snapshot.source, liveCheck: snapshot.liveCheck, cameras: Object.fromEntries(ids.map(id => {
-    const value = snapshot.cameras[id] || unknownHealth();
+    const value = snapshot.cameras[cameraById.get(id)?.monitorId ?? id] || unknownHealth();
     const stale = !running || now - value.checkedAt > HEALTH_STALE_MS;
     return [id, {...value, stale, ...(stale ? {freshness: 'unverified' as const} : {})}];
   }))};
@@ -58,11 +58,12 @@ export async function acquireLock(name: string) {
 export type RecheckRequest = {id: number; requestedAt: number; pending: boolean};
 export async function enqueueRecheck(ids: number[], now = Date.now()) {
   if (!ids.length || ids.length > 4 || !ids.every(id => Number.isInteger(id) && cameraById.has(id))) throw new Error('Pilih maksimal empat kamera terdaftar.');
+  const uniqueMonitors = [...new Set(ids.map(id => cameraById.get(id)!.monitorId))];
   const release = await acquireLock('queue');
   try {
     const requests = await readJson<Record<number, RecheckRequest>>('requests.json', {});
-    if (ids.some(id => requests[id] && now - requests[id].requestedAt < 60_000)) return {accepted: false, reason: 'Tunggu satu menit sebelum memeriksa kamera yang sama.'};
-    for (const id of ids) requests[id] = {id, requestedAt: now, pending: true};
+    if (uniqueMonitors.some(id => requests[id] && now - requests[id].requestedAt < 60_000)) return {accepted: false, reason: 'Tunggu satu menit sebelum memeriksa kamera yang sama.'};
+    for (const id of uniqueMonitors) requests[id] = {id, requestedAt: now, pending: true};
     await atomicJson('requests.json', requests);
     return {accepted: true, reason: 'Pemeriksaan diantrekan. Jalankan worker lokal agar diproses.'};
   } finally { await release(); }
@@ -72,7 +73,7 @@ export async function consumeRequests() {
   try { release = await acquireLock('queue'); } catch { return []; }
   try {
     const requests = await readJson<Record<number, RecheckRequest>>('requests.json', {});
-    const ids = Object.values(requests).filter(r => r.pending && cameraById.has(r.id)).map(r => r.id);
+    const ids = Object.values(requests).filter(r => r.pending && monitorIds.includes(r.id)).map(r => r.id);
     for (const id of ids) requests[id].pending = false;
     if (ids.length) await atomicJson('requests.json', requests);
     return ids;

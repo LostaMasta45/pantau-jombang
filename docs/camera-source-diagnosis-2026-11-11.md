@@ -1,5 +1,16 @@
 # Kamera gagal dibuka: pemeriksaan sumber dan perbaikan aplikasi
 
+## Sinkronisasi lokasi Kominfo v2, 14 Desember 2026
+
+Pembaruan lokal setelah rilis VPS `b703ee9`. Sumber resmi memuat 65 lokasi dan 63 monitor unik. Katalog sebelumnya berisi 76 ID. Sebanyak 13 ID monitor tidak lagi tercantum, yaitu 99, 105, 124–132, 178 dan 179. Data historis tetap tersedia di `data/cameras.json`. Ketiadaan entri publik tidak membuktikan kamera fisik rusak.
+
+- `npm run catalog:sync` membaca daftar publik, mencocokkan ID monitor pada kartu, dan menulis metadata lokasi ke `data/kominfo-v2.json`. Katalog aktif berasal dari berkas itu saat aplikasi dibangun. Sinkronisasi ini terpisah dari pemantauan video setiap menit.
+- Sentra Wisata Kuliner 1 dan 6 berbagi monitor 98. Kuliner 2 dan 3 berbagi monitor 100. Kunci tautan lokal masing-masing 98, 15, 99 dan 100. Lokasi dan favorit tetap terpisah. Worker, foto dan video menggunakan nomor monitor. ID 99 sebagai tautan lama Kuliner 2 sekarang mengarah ke tayangan monitor 100.
+- Empat lokasi Alun-alun di sumber adalah 120, 121, 122 dan 123. Nomor 120, 122, 123 menghasilkan frame yang berubah. Nomor 121 mengirim placeholder dan sempat timeout walaupun kolom status situs resmi bertuliskan online.
+- Pemeriksaan langsung 63 monitor mendapat 50 tayangan dengan setidaknya satu JPEG valid dan 28 dengan perubahan piksel. Pemeriksaan ulang melalui relay VPS terhadap 35 hasil yang belum jelas, termasuk pengulangan untuk 114 dan 175, menghasilkan total gabungan 61 monitor dengan gambar berubah. Sampel sesaat ini tidak menjamin semua tayangan selalu aktif.
+- Kodim Selatan (175) mengirim satu gambar hitam seragam RGB(1,1,1) berulang. Dua JPEG live dan satu foto dari Kominfo cocok dengan hasil VPS. Filter lokal menolak hash spesifik itu di `lib/upstream-core.ts`. Tiga sampel dari setiap monitor 120, 122 dan 123 tetap lolos. Jumlah setelah deduplikasi adalah 61 monitor bergerak untuk 63 lokasi, ditambah dua lokasi bermasalah.
+- Verifikasi lokal melalui pencocokan seluruh lokasi, API lokal, Chrome Profile 1 dengan agent-browser, empat tes terarah untuk perubahan gambar, dan pemeriksaan TypeScript terarah. Status koneksi hijau dan peringatan kesegaran tampil terpisah. Saat memakai status VPS versi sebelumnya, hasil untuk 175 masih bisa tertulis tersambung sampai worker diperbarui dan selesai memeriksa ulang.
+
 ## Pembaruan 14 Desember 2026
 
 Temuan November di bawah adalah riwayat. Endpoint sesi publik v1 kini mengembalikan 403, termasuk dari halaman v1 di Chrome. Sebelum perbaikan lokal, produksi mengembalikan 503 untuk ID 134, 122, dan 151. Halaman v2 menampilkan 65 kartu dengan 63 ID monitor unik. Sebanyak 13 dari 76 ID lokal tidak tercantum saat pemeriksaan.

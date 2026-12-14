@@ -34,6 +34,15 @@ test('three valid center samples spanning ten minutes can suggest a freeze; clea
   assert.equal(third.health.freshness, 'suspected-frozen');
   assert.equal(validSample(third.health, await fingerprint(await frame(0, false, 70)), third.evidence, at + 900000, 20).health.freshness, 'changed');
 });
+test('small changes in a quiet scene do not count as repeated frozen frames', async () => {
+  const sample = await fingerprint(await frame());
+  const slight = {...sample, pixels: Uint8Array.from(sample.pixels, n => n === 255 ? n - 1 : n + 1)};
+  const first = validSample(undefined, sample, undefined, at, 20);
+  const second = validSample(first.health, slight, first.evidence, at + 300000, 20);
+  const third = validSample(second.health, sample, second.evidence, at + 600000, 20);
+  assert.equal(third.health.status, 'connected');
+  assert.equal(third.health.freshness, 'unverified');
+});
 test('a changed clock at the edge does not establish scene freshness', async () => {
   const first = validSample(undefined, await fingerprint(await frame(0)), undefined, at, 20);
   const second = validSample(first.health, await fingerprint(await frame(255)), first.evidence, at + 300000, 20);

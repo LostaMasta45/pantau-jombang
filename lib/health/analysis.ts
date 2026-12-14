@@ -10,7 +10,7 @@ export async function fingerprint(jpeg: Buffer): Promise<Signature> {
   if (!width || !height || width < 16 || height < 16) throw new Error('Invalid JPEG');
   // Exclude clocks and labels along all four edges. No images are persisted.
   const pixels = await sharp(jpeg).extract({left: Math.floor(width * .2), top: Math.floor(height * .2), width: Math.floor(width * .6), height: Math.floor(height * .6)}).resize(32, 24, {fit: 'fill'}).greyscale().raw().toBuffer();
-  const tiny = await sharp(pixels, {raw: {width: 32, height: 24, channels: 1}}).resize(9, 8, {fit: 'fill'}).raw().toBuffer();
+  const tiny = await sharp(pixels, {raw: {width: 32, height: 24, channels: 1}}).resize(9, 8, {fit: 'fill'}).greyscale().raw().toBuffer();
   let hash = '';
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) hash += tiny[y * 9 + x] > tiny[y * 9 + x + 1] ? '1' : '0';
   const mean = pixels.reduce((sum, n) => sum + n, 0) / pixels.length;
@@ -24,12 +24,14 @@ export function validSample(previous: CameraHealth | undefined, sample: Signatur
   if (evidence) {
     distance = [...sample.hash].reduce((sum, bit, i) => sum + Number(bit !== evidence.anchor.hash[i]), 0);
     difference = sample.pixels.reduce((sum, n, i) => sum + Math.abs(n - evidence.anchor.pixels[i]), 0) / sample.pixels.length;
-    if (distance <= 2 && difference <= 1.2) {
+    // Quiet v2 scenes can differ by roughly one gray level even when live.
+    // Only nearly identical central crops count toward a frozen-frame warning.
+    if (distance <= 2 && difference <= 0.25) {
       next = {...evidence, samples: evidence.samples + 1, previousAt: now};
       // Low information scenes (dark or almost uniform) cannot prove a frozen camera.
       if (next.samples >= 3 && now - next.since >= 600_000 && sample.mean >= 18 && sample.contrast >= 8) health.freshness = 'suspected-frozen';
       else if (previous?.freshness === 'changed') health.freshness = 'changed';
-    } else {
+    } else if (distance > 2 || difference > 1.2) {
       health.freshness = 'changed'; health.lastChangedAt = now;
     }
   }

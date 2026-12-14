@@ -78,13 +78,13 @@ export function FloatingViewer({cameras,initialView='map',defaultView=initialVie
   const lastPointer=useRef(false);
   const selected=cameras.find(camera=>camera.id===selectedId)||null;
   const mapped=useMemo(()=>cameras.filter(camera=>camera.position).length,[cameras]);
-  const filtered=useMemo(()=>cameras.filter(camera=>matchesHealth(health[camera.id],healthFilter)&&(category==='Semua'||camera.category===category)&&(!onlyFavorites||favorites.includes(camera.id))&&`${camera.name} ${camera.aliases.join(' ')} ${camera.id}`.toLocaleLowerCase('id').includes(deferredQuery.toLocaleLowerCase('id'))),[cameras,category,onlyFavorites,favorites,deferredQuery,health,healthFilter]);
+  const filtered=useMemo(()=>cameras.filter(camera=>matchesHealth(health[camera.id],healthFilter)&&(category==='Semua'||camera.category===category)&&(!onlyFavorites||favorites.includes(camera.id))&&`${camera.name} ${camera.aliases.join(' ')} ${camera.id} ${camera.monitorId}`.toLocaleLowerCase('id').includes(deferredQuery.toLocaleLowerCase('id'))),[cameras,category,onlyFavorites,favorites,deferredQuery,health,healthFilter]);
   const filterCounts=useMemo(()=>{
     const counts:Record<string,number>=Object.fromEntries(CATEGORIES.map(value=>[value,0]));
     const term=deferredQuery.toLocaleLowerCase('id');
     for(const camera of cameras){
       if(onlyFavorites&&!favorites.includes(camera.id))continue;
-      if(![camera.name,...camera.aliases,String(camera.id)].join(' ').toLocaleLowerCase('id').includes(term))continue;
+      if(![camera.name,...camera.aliases,String(camera.id),String(camera.monitorId)].join(' ').toLocaleLowerCase('id').includes(term))continue;
       counts.Semua++;counts[camera.category]=(counts[camera.category]||0)+1;
     }
     return counts;
@@ -113,7 +113,9 @@ export function FloatingViewer({cameras,initialView='map',defaultView=initialVie
     function readLocation(){
       const params=new URLSearchParams(window.location.search);const id=Number(params.get('camera'));
       const requestedView=params.get('view');
-      setSelectedId(cameras.some(camera=>camera.id===id)?id:null);
+      const listed=cameras.some(camera=>camera.id===id);
+      setSelectedId(listed?id:null);
+      if(id&&!listed)setNotice('Lokasi ini tidak tercantum di katalog Kominfo saat ini.');
       setCategory(CATEGORIES.includes(params.get('category')||'')?params.get('category')!:'Semua');
       setView(requestedView==='list'||requestedView==='map'?requestedView:defaultView);setOnlyFavorites(params.get('favorites')==='1');setQuery((params.get('q')||'').slice(0,120));
       setRadarOpen(params.get('radar')==='1');
@@ -224,7 +226,7 @@ export function FloatingViewer({cameras,initialView='map',defaultView=initialVie
           </div>}
           {!selected&&view==='map'&&(filtered.length?<div className="map-start-hint"><span><CameraIcon size={19}/></span><div><strong>Sudut mana yang ingin kamu lihat?</strong><p>Pilih titik di peta atau cari kamera di daftar.</p></div></div>:<div className="map-empty-state">{empty}</div>)}
           {selected&&<CameraDetailPanel cameraId={selected.id} label={`Detail kamera ${selected.name}`} weatherOpen={weatherCameraId===selected.id} presentation={presentation} onPresentationChange={setPresentation} entrance={entrance} fullscreen={playerFullscreen} heading={
-            <div className="detail-heading"><div>{!splitDesktop&&<p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.id).padStart(2,'0')}</span></p>}<h2 ref={focusDetailHeading} tabIndex={-1}>{selected.name}</h2>{splitDesktop&&<HealthBadge health={health[selected.id]} time/>}</div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
+            <div className="detail-heading"><div>{!splitDesktop&&<p className="eyebrow"><span className="preview-eyebrow-mark"/>{selected.category}<span className="detail-camera-number">CAM {String(selected.monitorId).padStart(2,'0')}</span></p>}<h2 ref={focusDetailHeading} tabIndex={-1}>{selected.name}</h2>{splitDesktop&&<HealthBadge health={health[selected.id]} time/>}</div><ExplorerTip label="Tutup kamera"><Button variant="ghost" size="icon" aria-label="Tutup detail kamera" onClick={closePanel}><X size={18}/></Button></ExplorerTip></div>
           }>
             <CameraPlayer key={selected.id} mobile={!desktop} desktopList={splitDesktop} camera={selected} onHealthChange={reportHealth} presentation={presentation} onPresentationChange={setPresentation} favorite={favorites.includes(selected.id)} onToggleFavorite={()=>toggleFavorite(selected.id)} onFullscreenChange={setPlayerFullscreen} captureGuard={captureGuard}/>
             {splitDesktop?<details className="desktop-list-camera-health"><summary>Detail pemeriksaan<ChevronDown size={16} aria-hidden="true"/></summary>{healthDetail}</details>:healthDetail}

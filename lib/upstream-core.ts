@@ -70,10 +70,50 @@ function mediaPath(value: string, kind: 'thumb' | 'stream', id: number) {
   return {path: url.pathname + url.search, expires};
 }
 
+async function publicPage() {
+  const signal = AbortSignal.timeout(16500);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await request('/v2/', signal);
+      const html = (await readBody(response, 2_000_000)).toString('utf8');
+      return {html, response};
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (signal.aborted || attempt > 0 || !['ECONNRESET','EPIPE'].includes(code || '')) throw error;
+    }
+  }
+}
+
+// Read only the public location metadata. Never persist signed thumbnails,
+// session cookies or the original page along with the catalog.
+export async function publicLocations() {
+  const {html} = await publicPage();
+  const json = /\b(?:const|let|var)\s+cctvData\s*=\s*(\[.*?\])\s*;/s.exec(html)?.[1];
+  if (!json) throw new Error('Data lokasi Kominfo tidak ditemukan.');
+  const rows: unknown = JSON.parse(json);
+  const cards = Array.from(html.matchAll(/\bdata-mid=["'](\d{1,4})["']/g), m => Number(m[1]));
+  if (!Array.isArray(rows) || !rows.length || rows.length !== cards.length) throw new Error('Katalog Kominfo tidak lengkap.');
+  const seen = new Set<number>();
+  const entries = rows.map(row => {
+    const sourceId = Number(row?.id), monitorId = Number(row?.mid);
+    const name = String(row?.nama ?? '').trim(), category = String(row?.kategori ?? '').trim();
+    const lat = Number(row?.lat), lng = Number(row?.lng);
+    if (!Number.isSafeInteger(sourceId) || sourceId < 1 || seen.has(sourceId)
+      || !Number.isInteger(monitorId) || monitorId < 1 || monitorId > 9999
+      || !name || name.length > 150 || !category || category.length > 80
+      || !(lat > -9 && lat < -6 && lng > 111 && lng < 114)) {
+      throw new Error('Entri katalog Kominfo tidak valid.');
+    }
+    seen.add(sourceId);
+    return {sourceId, monitorId, name, category, lat, lng};
+  });
+  if (cards.sort().join() !== entries.map(row => row.monitorId).sort().join()) throw new Error('Daftar monitor Kominfo berbeda.');
+  return entries.sort((a,b) => a.sourceId - b.sourceId);
+}
+
 async function loadSession(): Promise<Session> {
-  const response = await request('/v2/', AbortSignal.timeout(16500));
+  const {html, response} = await publicPage();
   const cookie = response.headers['set-cookie']?.map(v => v.split(';')[0]).join('; ');
-  const html = (await readBody(response, 2_000_000)).toString('utf8');
   const csrf = /\bV2_CSRF\s*=\s*["']([^"']{1,1024})["']/.exec(html)?.[1];
   const monitors = new Set(Array.from(html.matchAll(/\bdata-mid=["'](\d{1,4})["']/g), m => Number(m[1])));
   if (!cookie || !csrf || !monitors.size) throw denied();
@@ -139,7 +179,14 @@ async function media(id: number, kind: 'thumb' | 'stream', signal: AbortSignal, 
   }
 }
 
-const cameraErrorFrames=new Set(['f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2','9fdd230c44531e76a31cfb82ac955dcf2dda25f2ef2fc41028920ac813501163','93b32084a341869c6cf796865995e81569b68fc01656e0ebe814f4196de1f011']);
+const cameraErrorFrames = new Set([
+  'f5e0f1d9b1d5b3c83d1a6de1fb9e317534484eb28e613c849ebc19cb6c50f8e2',
+  '9fdd230c44531e76a31cfb82ac955dcf2dda25f2ef2fc41028920ac813501163',
+  '93b32084a341869c6cf796865995e81569b68fc01656e0ebe814f4196de1f011',
+  // Identical solid RGB(1,1,1) JPEG from v2 live and photo on 14 Dec 2026.
+  // Match the exact bytes so dark night footage is still accepted.
+  'd9a31f2a9770b380668ff407431d705f9fbec0ace98b5b6dc47d5e109645866b',
+]);
 export function cameraPlaceholder(body:Buffer){return cameraErrorFrames.has(createHash('sha256').update(body).digest('hex'));}
 
 export async function* cameraFrames(id: number, signal: AbortSignal) {

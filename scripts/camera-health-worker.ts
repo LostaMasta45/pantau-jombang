@@ -1,6 +1,6 @@
 import {setTimeout as delay} from 'node:timers/promises';
 import {performance} from 'node:perf_hooks';
-import {cameras} from '../lib/catalog';
+import {monitorIds} from '../lib/catalog';
 import {cameraFrames, cameraSnapshot, publicSession, forgetSession} from '../lib/upstream-core';
 import {sourceAgent} from '../lib/source-tls';
 import type {HealthEvent, HealthReason, HealthSnapshot} from '../lib/camera-health';
@@ -18,7 +18,7 @@ process.once('SIGINT', stop); process.once('SIGTERM', stop);
 let snapshot: HealthSnapshot = await readSnapshot();
 let history: HealthEvent[] = (await readHistory()).filter(e => e.at > now - retentionMs);
 const evidence = new Map<number, Evidence>();
-const nextDue = new Map(cameras.map(camera => [camera.id, now]));
+const nextDue = new Map(monitorIds.map(id => [id, now]));
 const inFlight = new Set<number>();
 let sourcePending: Promise<boolean> | null = null;
 let sourceCheckedAt = 0, checkpointAt = 0, rainCheckedAt = 0;
@@ -26,7 +26,7 @@ let cpuAt = performance.now(), cpu = process.cpuUsage();
 let persistChain = Promise.resolve();
 // Historical samples remain; new process must rebuild evidence before a new suspicion.
 for (const health of Object.values(snapshot.cameras)) {health.freshness = 'unverified'; health.evidence = {samples: 0, since: null, comparedAt: null, hashDistance: null, pixelDifference: null};}
-snapshot.worker = {pid: process.pid, startedAt: now, heartbeat: now, queue: cameras.length, memoryBytes: 0, cpuPercent: 0, storageBytes: 0, sourceResponseMs: null};
+snapshot.worker = {pid: process.pid, startedAt: now, heartbeat: now, queue: monitorIds.length, memoryBytes: 0, cpuPercent: 0, storageBytes: 0, sourceResponseMs: null};
 
 function interrupt(reason: HealthReason) {
   forgetSession(); sourceCheckedAt = 0;
@@ -79,7 +79,8 @@ async function probe(id: number) {
 }
 // Sample the video separately from still-photo availability. A static scene
 // or one stalled camera must never mark the entire public source offline.
-const liveIds = [134, 122, 151];
+const featured = [134, 122, 151].filter(id => monitorIds.includes(id));
+const liveIds = featured.length ? featured : monitorIds.slice(0, 3);
 let liveIndex = 0, nextLive = 0;
 delete snapshot.liveCheck;
 async function checkLive(id: number) {
@@ -143,10 +144,10 @@ try {
   await persist(true);
   pollBmkgRain();
   heartbeat = setInterval(() => {void persist().catch(() => stop());}, 10_000);
-  console.log(`Monitoring lokal: ${cameras.length} kamera; maksimal 2 probe; ${once ? 'satu putaran' : 'terjadwal'}.`);
+  console.log(`Monitoring lokal: ${monitorIds.length} kamera; maksimal 2 probe; ${once ? 'satu putaran' : 'terjadwal'}.`);
   if (once) {
     let index = 0;
-    await Promise.all(Array.from({length: 2}, async () => {while (!stopping && index < cameras.length) {const camera = cameras[index++]; await probe(camera.id); if (snapshot.source.state === 'interrupted') break;}}));
+    await Promise.all(Array.from({length: 2}, async () => {while (!stopping && index < monitorIds.length) {await probe(monitorIds[index++]); if (snapshot.source.state === 'interrupted') break;}}));
   } else {
     while (!stopping) {
       pollBmkgRain();

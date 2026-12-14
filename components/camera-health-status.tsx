@@ -4,9 +4,14 @@ import type {Camera} from '@/lib/catalog';
 import {availabilityLabels, checkedAgo, freshnessLabels, healthLabel, healthProblem, type CameraHealth, type CameraHealthMap} from '@/lib/camera-health';
 import './camera-health-status.css';
 export function HealthBadge({health, time = false}: {health?: CameraHealth; time?: boolean}) {
-  const state = !health || health.stale ? 'unknown' : health.status === 'connected' ? health.freshness : health.status;
-  const Icon = state === 'unavailable' ? WifiOff : state === 'suspected-frozen' ? AlertTriangle : state === 'rechecking' || state === 'delayed' ? Clock3 : state === 'unknown' || state === 'unverified' ? CircleHelp : Radio;
-  return <span className="health-status"><span className="health-badge" data-state={state}><Icon size={12} aria-hidden="true"/>{healthLabel(health)}</span>{time && <small>{checkedAgo(health?.checkedAt || 0)}{health?.stale && health.checkedAt ? ' · Hasil lama' : ''}</small>}</span>;
+  const state = !health || health.stale ? 'unknown' : health.status;
+  const Icon = state === 'unavailable' ? WifiOff : state === 'rechecking' ? Clock3 : state === 'unknown' ? CircleHelp : Radio;
+  const warning = state === 'connected' && (health?.freshness === 'suspected-frozen' || health?.freshness === 'delayed') ? health.freshness : null;
+  return <span className="health-status">
+    <span className="health-badge" data-state={state}><Icon size={12} aria-hidden="true"/>{state === 'connected' ? availabilityLabels.connected : healthLabel(health)}</span>
+    {warning && <span className="health-badge" data-state={warning}><AlertTriangle size={12} aria-hidden="true"/>{freshnessLabels[warning]}</span>}
+    {time && <small>{checkedAgo(health?.checkedAt || 0)}{health?.stale && health.checkedAt ? ' · Hasil lama' : ''}</small>}
+  </span>;
 }
 function alternatives(camera: Camera, cameras: Camera[], health: CameraHealthMap) {
   const healthy = cameras.filter(c => c.id !== camera.id && health[c.id]?.status === 'connected' && !health[c.id].stale && !healthProblem(health[c.id]));
