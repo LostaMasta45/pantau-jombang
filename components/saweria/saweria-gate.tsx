@@ -10,6 +10,11 @@ export function SaweriaSupportGate() {
   if (EXCLUDED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
     return null;
   }
-  const pageContext = pathname === '/cuaca' || pathname.startsWith('/cuaca/') ? 'weather' : 'default';
+  const pageContext =
+    pathname === '/cuaca' || pathname.startsWith('/cuaca/')
+      ? 'weather'
+      : pathname === '/p2' || pathname.startsWith('/p2/')
+        ? 'p2'
+        : 'default';
   return <SaweriaSupport pageContext={pageContext} />;
 }

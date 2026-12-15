@@ -1,0 +1,1771 @@
+/* Scoped Google Maps / Apple Maps Floating Glass native mobile UI for /p2 preview.
+   Zero style leakage to /pantau or other routes. */
+
+/* Hidden on desktop (>= 900px) */
+.p2-mobile-discovery,
+.p2-search-overlay,
+.p2-sheet-backdrop {
+  display: none;
+}
+
+/* Clean cartographic neutral map canvas (eliminates raw cream flash while tiles stream in) */
+.p2-explorer .map-entry-content {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+
+html[data-theme] .p2-explorer .map-surface,
+html[data-theme] .p2-explorer .map-canvas,
+.p2-explorer .map-surface,
+.p2-explorer .map-canvas {
+  background-color: #e9efe9;
+  background-image:
+    linear-gradient(to right, #195d480c 1px, transparent 1px),
+    linear-gradient(to bottom, #195d480c 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+html[data-theme='dark'] .p2-explorer .map-surface,
+html[data-theme='dark'] .p2-explorer .map-canvas {
+  background-color: #0d1a15;
+  background-image:
+    linear-gradient(to right, #86c8a412 1px, transparent 1px),
+    linear-gradient(to bottom, #86c8a412 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Category color key (matches map pins so users recognize pin colors right in chips & filter tiles) */
+.p2-cat-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.p2-cat-dot[data-cat='junction'] {
+  background: #4b79a8;
+}
+
+.p2-cat-dot[data-cat='border'] {
+  background: #b58434;
+}
+
+.p2-cat-dot[data-cat='road'] {
+  background: #6c8a3d;
+}
+
+.p2-cat-dot[data-cat='public'] {
+  background: #1f7a58;
+}
+
+/* Streamlined Filter Sheet Header, Status Pills & 2-Column Category Tile Grid */
+.p2-filter-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 18px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.p2-filter-heading-copy {
+  min-width: 0;
+}
+
+.p2-filter-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+
+.p2-filter-heading p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.p2-filter-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.p2-category-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.p2-category-fieldset legend {
+  padding: 0 4px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
+}
+
+.p2-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.p2-category-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.p2-category-tile[data-span='full'] {
+  grid-column: 1 / -1;
+}
+
+.p2-category-tile > input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.p2-category-tile:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.p2-category-tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+.p2-category-tile-label {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.p2-category-tile-label strong {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p2-category-tile-count {
+  flex: none;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.p2-category-tile-check {
+  display: none;
+}
+
+.p2-category-tile[data-selected='true'] {
+  background: var(--accent);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.p2-category-tile[data-selected='true'] .p2-category-tile-icon {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.p2-category-tile[data-selected='true'] .p2-category-tile-count {
+  color: var(--primary);
+}
+
+.p2-filter-footer {
+  padding: 12px 18px max(16px, env(safe-area-inset-bottom)) !important;
+}
+
+.p2-filter-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.p2-filter-footer-actions .camera-filter-reset {
+  min-height: 46px;
+  font-size: 13px;
+}
+
+.p2-filter-footer-actions .camera-filter-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.p2-filter-footer-actions .camera-filter-apply {
+  flex: 1;
+  min-height: 46px;
+  font-size: 14px;
+}
+
+/* Cluster & Info Dialogs on /p2 always sit cleanly above Saweria & Mobile Dock */
+.p2-cluster-overlay,
+.p2-dialog-overlay {
+  z-index: 1100 !important;
+}
+
+.p2-cluster-dialog,
+.p2-data-dialog {
+  z-index: 1101 !important;
+}
+
+/* Cluster marker corner badge (replaces overflowing 3rd line inside 36px circle) */
+.p2-explorer .map-canvas .map-cluster-detailed > .cluster-count {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+
+.p2-explorer .map-canvas .map-cluster-detailed .cluster-place {
+  top: 46px;
+  font-size: 10px;
+}
+
+.p2-explorer .p2-cluster-issue-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d97706;
+  color: #fff;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  line-height: 18px;
+  text-align: center;
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px #00000028;
+}
+
+/* Pulsing blue user GPS location dot on /p2 map */
+.p2-user-location-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+}
+
+.p2-user-location-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 8px #1d4ed866;
+  position: relative;
+  z-index: 2;
+}
+
+.p2-user-location-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #3b82f64d;
+  animation: p2-gps-pulse 2s ease-out infinite;
+}
+
+@keyframes p2-gps-pulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* Status dot palette (shared across chips, filter sheet, search results) */
+.p2-dot,
+.p2-thumb-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.p2-dot[data-state='connected'],
+.p2-thumb-dot[data-state='connected'] {
+  background: #16a34a;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #16a34a 22%, transparent);
+}
+
+.p2-dot[data-state='unavailable'],
+.p2-thumb-dot[data-state='unavailable'] {
+  background: #dc2626;
+}
+
+.p2-dot[data-state='frozen'],
+.p2-thumb-dot[data-state='frozen'] {
+  background: #d97706;
+}
+
+.p2-dot[data-state='unknown'],
+.p2-thumb-dot[data-state='unknown'] {
+  background: #9ca3af;
+}
+
+/* Unified Filter Sheet: Status CCTV Pill Group */
+.p2-filter-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+}
+
+.p2-status-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.p2-status-fieldset legend {
+  padding: 0 4px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
+}
+
+.p2-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.p2-status-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.p2-status-pill > input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.p2-status-pill:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.p2-status-pill small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.p2-status-pill[data-selected='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.p2-status-pill[data-selected='true'] small {
+  color: color-mix(in srgb, var(--primary-foreground) 80%, transparent);
+}
+
+.p2-status-pill[data-selected='true'] .p2-dot[data-state='connected'] {
+  background: #86efac;
+  box-shadow: 0 0 0 2px #ffffff30;
+}
+
+/* ==================== MOBILE NATIVE FLOATING UI (<= 899px) ==================== */
+@media (max-width: 899px) {
+  /* Full-bleed Map Workspace on /p2 when in Map mode! */
+  .p2-explorer.explorer-app.explorer-desktop-upgrade[data-view='map'] .explorer-workspace {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .p2-explorer.explorer-app.explorer-desktop-upgrade[data-view='map'] .explorer-content {
+    grid-row: 1;
+  }
+
+  /* Compact slim header bar: preserve safe-area insets, restore Info button, clean gap */
+  html[data-theme] .p2-explorer.explorer-app.explorer-desktop-upgrade .app-header,
+  .p2-explorer.explorer-app.explorer-desktop-upgrade .app-header {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  }
+
+  .p2-explorer.explorer-app .header-actions {
+    gap: 8px;
+  }
+
+  .p2-explorer.explorer-app .header-actions > button:last-child {
+    display: inline-flex !important;
+  }
+
+  /* Keep MapInitialView inside .map-canvas right below Leaflet tile pane (200) so tiles paint over it smoothly */
+  .p2-explorer .map-canvas .map-initial-view {
+    z-index: 199 !important;
+  }
+
+  .p2-explorer .map-entry-content > .map-initial-view {
+    z-index: 1 !important;
+  }
+
+  /* Fix Explorer toast z-index so notifications stay visible above Focus & Fullscreen */
+  .p2-explorer .explorer-notice {
+    z-index: 90 !important;
+  }
+
+  .p2-explorer[data-presentation='focus'] .explorer-notice,
+  .p2-explorer[data-fullscreen='true'] .explorer-notice {
+    bottom: max(20px, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Floating Glass Discovery Container over Map */
+  .p2-explorer .p2-mobile-discovery {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  /* Hide map floating search/chips when a camera detail sheet is open on ALL mobile heights */
+  .p2-explorer[data-view='map'][data-panel='open'] .p2-mobile-discovery {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-10px);
+  }
+
+  .p2-explorer[data-view='map'] .p2-mobile-discovery {
+    position: absolute;
+    top: 10px;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 18;
+    pointer-events: none;
+  }
+
+  .p2-explorer[data-view='list'] .p2-mobile-discovery {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 18;
+    padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Row 1: Single Sleek Floating Glass Search Pill */
+  .p2-explorer .p2-search-pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    height: 50px;
+    padding: 0 5px 0 6px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 8px 26px #071b181c, 0 1px 3px #071b180d;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  html[data-theme='dark'] .p2-explorer .p2-search-pill {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    box-shadow: 0 10px 28px #00000055, 0 1px 3px #00000033;
+  }
+
+  .p2-explorer .p2-search-trigger {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .p2-explorer .p2-search-trigger:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -3px;
+    border-radius: 999px;
+  }
+
+  .p2-explorer .p2-search-icon {
+    flex: none;
+    color: var(--primary);
+  }
+
+  .p2-explorer .p2-search-placeholder {
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 450;
+  }
+
+  .p2-explorer .p2-search-value {
+    color: var(--foreground);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p2-explorer .p2-count-badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p2-explorer .p2-pill-clear {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--foreground);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .p2-explorer .p2-pill-divider {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px 0 8px;
+    background: var(--border);
+    flex: none;
+  }
+
+  .p2-explorer .p2-filter-trigger {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--foreground);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .p2-explorer .p2-filter-trigger[data-active='true'] {
+    background: var(--accent);
+    color: var(--primary);
+  }
+
+  .p2-explorer .p2-filter-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  /* Row 2: Translucent Horizontal Quick Filter Chip Rail with right-edge scroll fade */
+  .p2-explorer .p2-chip-rail {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 1px 22px 4px 2px;
+    margin-inline: -2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  }
+
+  .p2-explorer .p2-chip-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .p2-explorer .p2-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 4px 12px #071b1812;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+  }
+
+  html[data-theme='dark'] .p2-explorer .p2-chip {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    box-shadow: 0 4px 14px #00000044;
+  }
+
+  .p2-explorer .p2-chip:active {
+    transform: scale(0.96);
+  }
+
+  .p2-explorer .p2-chip small {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p2-explorer .p2-chip[data-active='true'] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--primary) 34%, transparent);
+  }
+
+  .p2-explorer .p2-chip[data-active='true'] small {
+    color: color-mix(in srgb, var(--primary-foreground) 84%, transparent);
+  }
+
+  .p2-explorer .p2-chip[data-active='true'] .p2-dot[data-state='connected'] {
+    background: #86efac;
+    box-shadow: 0 0 0 2px #ffffff33;
+  }
+
+  .p2-explorer .p2-chip[data-active='true'] .p2-cat-dot {
+    background: color-mix(in srgb, var(--primary-foreground) 92%, transparent);
+  }
+
+  .p2-explorer .p2-source-pill {
+    pointer-events: auto;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 5px 8px 5px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, #f59e0b 16%, var(--surface));
+    border: 1px solid color-mix(in srgb, #d97706 42%, transparent);
+    color: var(--foreground);
+    font-size: 11.5px;
+    font-weight: 550;
+    box-shadow: 0 4px 12px #00000014;
+  }
+
+  .p2-explorer .p2-source-pill-close {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* Keep Map right-hand tools cleanly below Floating Search Pill + Chip Rail (and Source Pill if active) */
+  .p2-explorer[data-view='map'] .map-tools {
+    top: 114px;
+    right: max(12px, env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .p2-explorer[data-view='map']:has(.p2-source-pill) .map-tools {
+    top: 154px;
+  }
+
+  .p2-explorer[data-view='map'] .map-tools button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 18px #071b1818;
+  }
+
+  .p2-explorer[data-view='map'] .map-tools button span {
+    display: none;
+  }
+
+  /* Hide old cramped hint box & multi-row legend; keep Leaflet scale hidden on compact screens */
+  .p2-explorer .map-start-hint {
+    display: none !important;
+  }
+
+  .p2-explorer[data-view='map'] .map-legend {
+    display: none;
+  }
+
+  /* ==================== MODERN MOBILE LIST CARDS (CameraRow) ==================== */
+  .p2-explorer[data-view='list'] .sidebar-intro {
+    display: none;
+  }
+
+  .p2-explorer[data-view='list'] .explorer-sidebar {
+    padding-top: 0 !important;
+  }
+
+  .p2-explorer[data-view='list'] .list-summary {
+    padding: 10px 4px 8px;
+    font-size: 12px;
+    border-top: 0;
+  }
+
+  /* Generous bottom clearance above the 104px floating mobile dock + safe-area */
+  .p2-explorer[data-view='list'] .camera-list {
+    padding-bottom: calc(max(10px, env(safe-area-inset-bottom)) + 124px) !important;
+    margin: 0;
+    padding-inline: 0;
+  }
+
+  /* Sleek Horizontal Media Cards (neutral title even when offline, 88x66 4:3 thumbnail, no ARSIP bar) */
+  .p2-explorer[data-view='list'] .camera-row {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 16px !important;
+    margin: 0 0 10px !important;
+    padding: 4px 4px 4px 0 !important;
+    box-shadow: 0 2px 10px #071b1808;
+    transition: border-color 150ms ease, transform 120ms ease, background-color 150ms ease;
+  }
+
+  .p2-explorer[data-view='list'] .camera-row.active {
+    background: var(--accent) !important;
+    border-color: var(--primary) !important;
+  }
+
+  .p2-explorer[data-view='list'] .camera-row[data-health='unavailable'] {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+  }
+
+  .p2-explorer[data-view='list'] .camera-option {
+    min-height: 78px !important;
+    padding: 8px 4px 8px 10px !important;
+    gap: 12px !important;
+  }
+
+  .p2-explorer[data-view='list'] .camera-row-thumbnail {
+    width: 88px !important;
+    height: 66px !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    flex: none;
+    border: 1px solid var(--border);
+  }
+
+  .p2-explorer[data-view='list'] .camera-row-thumbnail .camera-thumbnail-label {
+    display: none !important;
+  }
+
+  .p2-explorer[data-view='list'] .camera-name {
+    gap: 4px !important;
+  }
+
+  .p2-explorer[data-view='list'] .camera-name strong {
+    font-size: 14.5px !important;
+    font-weight: 650 !important;
+    line-height: 1.35 !important;
+    color: var(--foreground) !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .p2-explorer[data-view='list'] .camera-name > span:not(.health-status):not(.position-hint) {
+    font-size: 12px !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  .p2-explorer[data-view='list'] .camera-name .position-hint {
+    font-size: 11.5px !important;
+  }
+
+  .p2-explorer[data-view='list'] .row-chevron {
+    display: none;
+  }
+
+  .p2-explorer[data-view='list'] .row-favorite {
+    min-width: 44px !important;
+    width: 44px !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    border-radius: 12px;
+  }
+
+  /* ==================== SOFT SEMANTIC HEALTH BADGES (ALL STATES) ==================== */
+  .p2-explorer .health-badge,
+  .p2-cluster-dialog .health-badge {
+    font-size: 11.5px;
+    font-weight: 650;
+    line-height: 1.35;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .p2-explorer .health-badge[data-state='unavailable'],
+  .p2-cluster-dialog .health-badge[data-state='unavailable'] {
+    color: #b42318;
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .p2-explorer .health-badge[data-state='suspected-frozen'],
+  .p2-explorer .health-badge[data-state='delayed'],
+  .p2-explorer .health-badge[data-state='rechecking'],
+  .p2-cluster-dialog .health-badge[data-state='suspected-frozen'],
+  .p2-cluster-dialog .health-badge[data-state='delayed'],
+  .p2-cluster-dialog .health-badge[data-state='rechecking'] {
+    color: #9a5b08;
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .p2-explorer .health-badge[data-state='unknown'],
+  .p2-cluster-dialog .health-badge[data-state='unknown'] {
+    color: var(--muted-foreground);
+    background: var(--background);
+    border-color: var(--border);
+  }
+
+  html[data-theme='dark'] .p2-explorer .health-badge[data-state='unavailable'],
+  html[data-theme='dark'] .p2-cluster-dialog .health-badge[data-state='unavailable'] {
+    color: #fca5a5;
+    background: #451414;
+    border-color: #7f1d1d;
+  }
+
+  html[data-theme='dark'] .p2-explorer .health-badge[data-state='suspected-frozen'],
+  html[data-theme='dark'] .p2-explorer .health-badge[data-state='delayed'],
+  html[data-theme='dark'] .p2-explorer .health-badge[data-state='rechecking'],
+  html[data-theme='dark'] .p2-cluster-dialog .health-badge[data-state='suspected-frozen'],
+  html[data-theme='dark'] .p2-cluster-dialog .health-badge[data-state='delayed'],
+  html[data-theme='dark'] .p2-cluster-dialog .health-badge[data-state='rechecking'] {
+    color: #fcd34d;
+    background: #422c0c;
+    border-color: #78350f;
+  }
+
+  .p2-explorer .health-status small {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  /* Modern Health Alternatives Mini-Cards */
+  .p2-explorer .health-alternatives {
+    gap: 8px;
+  }
+
+  .p2-explorer .health-alternatives button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ==================== CAMERA DETAIL BOTTOM SHEET & SWIPE-DOWN ==================== */
+  .p2-explorer .p2-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    background: #07120f4a;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    pointer-events: auto;
+  }
+
+  .p2-explorer.explorer-desktop-upgrade .camera-detail[data-presentation='compact'] {
+    position: fixed !important;
+    left: max(10px, env(safe-area-inset-left)) !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 102px) !important;
+    max-height: calc(100dvh - var(--mobile-header, 56px) - max(10px, env(safe-area-inset-bottom)) - 114px) !important;
+    z-index: 30 !important;
+    border-radius: 22px !important;
+  }
+
+  .p2-explorer .detail-sheet-grip {
+    min-height: 40px !important;
+    padding-top: 10px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .p2-explorer .detail-sheet-drag-header {
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .p2-explorer .detail-sheet-drag-header:active {
+    cursor: grabbing;
+  }
+
+  /* Fix Focus mode: also hide .camera-health-compact on mobile! */
+  .p2-explorer .camera-detail[data-presentation='focus'] :is(.camera-health-detail, .camera-health-compact, .camera-weather) {
+    display: none !important;
+  }
+
+  /* ==================== VIDEO PLAYER HUD & CAPTURE CONTROLS ==================== */
+  .p2-explorer .camera-player .stage-fullscreen-action {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    border-radius: 12px;
+  }
+
+  .p2-explorer .camera-player .zoom-hint {
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    font-size: 11px;
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+
+  /* Crisp red Stop Recording button (instead of green) & non-wrapping progress on 360px */
+  .p2-explorer .camera-capture-stop {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #fff !important;
+    box-shadow: 0 4px 14px #dc262644;
+  }
+
+  .p2-explorer .camera-capture-clock {
+    color: #dc2626 !important;
+    font-weight: 700;
+  }
+
+  html[data-theme='dark'] .p2-explorer .camera-capture-clock {
+    color: #f87171 !important;
+  }
+
+  .p2-explorer .camera-capture-bar {
+    flex-wrap: nowrap !important;
+  }
+
+  .p2-explorer .camera-capture-progress {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .p2-explorer .camera-capture-progress > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Clean 4-button action toolbar that never overflows on 360px */
+  .p2-explorer .camera-main-actions {
+    gap: 6px !important;
+  }
+
+  .p2-explorer .camera-main-actions .player-favorite {
+    min-width: 44px !important;
+    width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  /* Auto-hiding translucent HUD in Immersive Fullscreen (tap video to toggle) */
+  .p2-explorer .camera-player[data-immersive-full='true'] .fullscreen-camera-name,
+  .p2-explorer .camera-player[data-immersive-full='true'] .camera-capture-controls,
+  .p2-explorer .camera-player[data-immersive-full='true'] .camera-main-actions,
+  .p2-explorer .camera-player[data-immersive-full='true'] .camera-secondary-content,
+  .p2-explorer .camera-player[data-immersive-full='true'] .video-live-badge,
+  .p2-explorer .camera-player[data-immersive-full='true'] .stage-fullscreen-action {
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+
+  .p2-explorer .camera-player[data-hud-hidden='true'] .fullscreen-camera-name,
+  .p2-explorer .camera-player[data-hud-hidden='true'] .camera-capture-controls,
+  .p2-explorer .camera-player[data-hud-hidden='true'] .camera-main-actions,
+  .p2-explorer .camera-player[data-hud-hidden='true'] .camera-secondary-content,
+  .p2-explorer .camera-player[data-hud-hidden='true'] .video-live-badge,
+  .p2-explorer .camera-player[data-hud-hidden='true'] .stage-fullscreen-action {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* ==================== REFINED COMPACT CAMERA WEATHER INSIDE /P2 ==================== */
+  .p2-explorer .camera-weather-body {
+    padding: 12px !important;
+  }
+
+  .p2-explorer .cw-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .p2-explorer .cw-metric {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    padding: 10px 11px !important;
+  }
+
+  .p2-explorer .camera-weather .tc-alert-disclaimer {
+    display: none;
+  }
+
+  /* Compact Radar Summary Drawer on /p2 mobile (overrides heavy desktop padding & adds smooth slide) */
+  .radar-summary-dialog {
+    max-height: 88dvh !important;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+
+  .radar-summary-dialog[data-starting-style],
+  .radar-summary-dialog[data-ending-style] {
+    transform: translateY(100%);
+    opacity: 0.4;
+  }
+
+  .radar-summary-header {
+    padding: 24px 60px 14px 18px !important;
+  }
+
+  .radar-summary-header h2 {
+    font-size: 1.15rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .radar-summary-header p {
+    font-size: 0.85rem !important;
+    margin-top: 6px !important;
+    line-height: 1.45 !important;
+  }
+
+  .radar-summary-content {
+    padding: 16px 18px !important;
+  }
+
+  .radar-summary-footer {
+    padding: 12px 18px max(16px, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* ==================== FULL-SCREEN INSTANT SEARCH OVERLAY (PORTALLED TO BODY) ==================== */
+  .p2-search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1350;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: "Inter Weather", ui-sans-serif, system-ui, sans-serif;
+    animation: p2-overlay-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes p2-overlay-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .p2-search-overlay-top {
+    flex: none;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 18px #071b180d;
+  }
+
+  .p2-search-overlay-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px
+      max(8px, env(safe-area-inset-left));
+  }
+
+  .p2-overlay-subbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  }
+
+  .p2-overlay-subbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .p2-overlay-filter-chip,
+  .p2-overlay-map-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .p2-overlay-filter-chip[data-active='true'] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .p2-overlay-filter-chip[data-active='true'] .p2-dot[data-state='connected'] {
+    background: #86efac;
+    box-shadow: 0 0 0 2px #ffffff30;
+  }
+
+  .p2-overlay-map-chip {
+    margin-left: auto;
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    background: var(--accent);
+    color: var(--primary);
+  }
+
+  .p2-overlay-back {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--foreground);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .p2-overlay-input-wrap {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid var(--primary);
+    background: var(--background);
+    padding: 0 6px 0 14px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+
+  .p2-overlay-search-icon {
+    flex: none;
+    color: var(--primary);
+    margin-right: 8px;
+  }
+
+  .p2-overlay-input-wrap input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .p2-overlay-input-wrap input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .p2-overlay-clear {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .p2-search-overlay-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 14px max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+
+  .p2-search-section {
+    margin-bottom: 22px;
+  }
+
+  .p2-search-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted-foreground);
+  }
+
+  .p2-search-section-head small {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .p2-section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0;
+    cursor: pointer;
+  }
+
+  .p2-popular-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .p2-popular-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 550;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .p2-popular-chip svg {
+    color: var(--muted-foreground);
+  }
+
+  .p2-popular-chip:active {
+    transform: scale(0.97);
+    border-color: var(--primary);
+  }
+
+  .p2-result-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .p2-result-item {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .p2-result-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 6px 8px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .p2-result-thumb {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 44px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--theme-muted-surface);
+    border: 1px solid var(--border);
+  }
+
+  .p2-result-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .p2-result-thumb > span:not(.p2-thumb-dot) {
+    display: none;
+  }
+
+  .p2-thumb-dot {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--surface);
+  }
+
+  .p2-result-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .p2-result-copy strong {
+    font-size: 14.5px;
+    font-weight: 650;
+    line-height: 1.35;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p2-result-copy small {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p2-inline-status[data-state='connected'] {
+    color: #15803d;
+    font-weight: 600;
+  }
+
+  html[data-theme='dark'] .p2-inline-status[data-state='connected'] {
+    color: #86efac;
+  }
+
+  .p2-inline-status[data-state='unavailable'] {
+    color: #dc2626;
+    font-weight: 600;
+  }
+
+  .p2-match {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--primary);
+    border-radius: 4px;
+    padding: 0 2px;
+  }
+
+  html[data-theme='dark'] .p2-match {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+    color: #a7f3d0;
+  }
+
+  .p2-result-chevron {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+
+  .p2-result-fav {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .p2-result-fav.is-favorite {
+    color: #d97706;
+  }
+
+  .p2-search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 36px 20px;
+    gap: 8px;
+  }
+
+  .p2-search-empty-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+
+  .p2-search-empty strong {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .p2-search-empty p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+    max-width: 280px;
+  }
+
+  .p2-search-empty-reset {
+    margin-top: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 640px) {
+  .p2-explorer .map-canvas .leaflet-control-scale {
+    display: none !important;
+  }
+}
+
+/* Streamlined native mobile Cluster Dialog for /p2 (<= 599px) */
+@media (max-width: 599px) {
+  .p2-cluster-dialog .city-angle-header {
+    padding: 22px 18px 14px;
+  }
+
+  .p2-cluster-dialog .city-angle-eyebrow,
+  .p2-cluster-dialog .city-angle-header > p {
+    display: none;
+  }
+
+  .p2-cluster-dialog .city-angle-header h2 {
+    margin: 4px 48px 0 0;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .p2-cluster-dialog .city-angle-categories {
+    margin-top: 10px;
+  }
+
+  .p2-cluster-dialog .city-angle-categories > span {
+    font-size: 11.5px;
+    padding: 4px 9px;
+  }
+
+  .p2-cluster-dialog > [data-slot='dialog-close'] {
+    top: 14px;
+    right: 14px;
+  }
+
+  .p2-cluster-dialog .city-angle-search-area {
+    padding: 12px 18px 0;
+  }
+
+  .p2-cluster-dialog .city-angle-search-area > label {
+    display: none;
+  }
+
+  .p2-cluster-dialog .city-angle-list-heading {
+    padding: 12px 0 8px;
+    font-size: 11.5px;
+  }
+
+  .p2-cluster-dialog .city-angle-list-heading > span:first-child {
+    font-size: 11px;
+  }
+
+  .p2-cluster-dialog .city-angle-camera {
+    min-height: 76px;
+    padding: 11px 10px;
+    gap: 12px;
+  }
+
+  .p2-cluster-dialog .city-angle-thumbnail {
+    width: 72px;
+    height: 54px;
+    border-radius: 10px;
+  }
+
+  .p2-cluster-dialog .city-angle-thumbnail .camera-thumbnail-label {
+    display: none;
+  }
+
+  .p2-cluster-dialog .city-angle-camera-copy {
+    gap: 4px;
+  }
+
+  .p2-cluster-dialog .city-angle-camera-meta {
+    font-size: 12px;
+  }
+
+  .p2-cluster-dialog .city-angle-camera-meta > span {
+    font-size: 11px;
+  }
+
+  .p2-cluster-dialog .city-angle-camera-copy strong {
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+
+  .p2-cluster-dialog .city-angle-camera-action {
+    font-size: 12px;
+  }
+
+  .p2-cluster-dialog .city-angle-footer p {
+    font-size: 11.5px;
+  }
+
+  .p2-cluster-dialog .city-angle-footer button {
+    font-size: 13px;
+  }
+}
+
+/* Narrow phones (360px - 400px): compact Play/Pause icon button so 4-button toolbar never collides */
+@media (max-width: 400px) {
+  .p2-explorer .camera-main-actions {
+    grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, auto) !important;
+  }
+
+  .p2-explorer .camera-main-actions .play-action {
+    min-width: 44px !important;
+    width: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+
+  .p2-explorer .camera-main-actions .play-action > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .p2-explorer .camera-main-actions .focus-action {
+    padding-inline: 10px !important;
+  }
+}
+
+/* Landscape phones (max-height: 520px): clean 2-column compact sheet with dock hidden */
+@media (max-width: 899px) and (max-height: 520px) {
+  .p2-explorer.explorer-desktop-upgrade .camera-detail[data-presentation='compact'] {
+    bottom: 8px !important;
+    max-height: calc(100dvh - var(--mobile-header, 56px) - 16px) !important;
+    padding: 8px 14px 10px !important;
+  }
+
+  .p2-explorer .detail-sheet-grip {
+    min-height: 24px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .p2-explorer .detail-sheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 10px 14px;
+    align-items: start;
+  }
+
+  .p2-explorer .detail-sheet-body .camera-player {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 8px 14px;
+    align-items: start;
+  }
+
+  .p2-explorer .detail-sheet-body .viewer-stage {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  .p2-explorer .detail-sheet-body .camera-capture-controls,
+  .p2-explorer .detail-sheet-body .camera-main-actions,
+  .p2-explorer .detail-sheet-body .camera-secondary-content {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p2-search-overlay,
+  .p2-explorer .p2-chip,
+  .p2-explorer .p2-mobile-discovery,
+  .p2-user-location-pulse {
+    animation: none;
+    transition: none;
+  }
+}

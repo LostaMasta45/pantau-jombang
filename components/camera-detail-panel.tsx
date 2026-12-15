@@ -7,8 +7,8 @@ type Presentation='compact'|'focus';
 type Drag={id:number;start:number;distance:number;top:number};
 
 // Presentation changes resize this host; they never reparent or remount its player.
-export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,entrance,heading,children,weatherOpen=false,fullscreen=false}: {
-  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;entrance:boolean;heading:ReactNode;children:ReactNode;weatherOpen?:boolean;fullscreen?:boolean;
+export function CameraDetailPanel({cameraId,label,presentation,onPresentationChange,onDismiss,entrance,heading,children,weatherOpen=false,fullscreen=false}: {
+  cameraId:number;label:string;presentation:Presentation;onPresentationChange:(value:Presentation)=>void;onDismiss?:()=>void;entrance:boolean;heading:ReactNode;children:ReactNode;weatherOpen?:boolean;fullscreen?:boolean;
 }){
   const panel=useRef<HTMLElement>(null);
   const animation=useRef<{stop:()=>void}|null>(null);
@@ -85,26 +85,40 @@ export function CameraDetailPanel({cameraId,label,presentation,onPresentationCha
     animation.current=controls;
     void controls.then(()=>{if(animation.current===controls&&panel.current)panel.current.style.transform='';});
   };
-  const start=(event:PointerEvent<HTMLButtonElement>)=>{
+  const start=(event:PointerEvent<HTMLElement>)=>{
     if(drag.current||event.button!==0||document.fullscreenElement||fullscreen)return;
+    if(event.currentTarget.classList.contains('detail-sheet-drag-header')&&(event.target as HTMLElement).closest('button,a,input'))return;
     const element=panel.current;if(!element)return;
     animation.current?.stop();element.style.transform='';element.style.opacity='1';
     drag.current={id:event.pointerId,start:event.clientY,distance:0,top:element.offsetTop};dragged.current=false;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
-  const move=(event:PointerEvent<HTMLButtonElement>)=>{
+  const move=(event:PointerEvent<HTMLElement>)=>{
     const current=drag.current;const element=panel.current;
     if(!current||current.id!==event.pointerId||!element)return;
     const raw=event.clientY-current.start;
     dragged.current=dragged.current||Math.abs(raw)>8;
-    // Resistance outside the useful direction, without interfering with media gestures.
-    const resisted=presentation==='focus'&&raw<0||presentation==='compact'&&raw>0;
-    current.distance=resisted?raw*.18:Math.sign(raw)*Math.min(Math.abs(raw),160);
+    // Allow smooth downward swipe-to-dismiss in compact mode when onDismiss is supplied.
+    const canDismiss=presentation==='compact'&&Boolean(onDismiss)&&raw>0;
+    const resisted=presentation==='focus'&&raw<0||(presentation==='compact'&&raw>0&&!canDismiss);
+    const maxPull=canDismiss?240:160;
+    current.distance=resisted?raw*.18:Math.sign(raw)*Math.min(Math.abs(raw),maxPull);
     element.style.transform=`translateY(${current.distance}px)`;
+    if(canDismiss)element.style.opacity=String(Math.max(0.55,1-current.distance/340));
   };
-  const finish=(event:PointerEvent<HTMLButtonElement>,cancel=false)=>{
+  const finish=(event:PointerEvent<HTMLElement>,cancel=false)=>{
     const current=drag.current;if(!current||current.id!==event.pointerId)return;
     drag.current=null;
+    const element=panel.current;
+    if(!cancel&&presentation==='compact'&&onDismiss&&current.distance>=76){
+      if(element&&!reduced){
+        const controls=animate(element,{transform:[`translateY(${current.distance}px)`,'translateY(115%)'],opacity:[Number(element.style.opacity||1),0]},{duration:.18,ease:[.4,0,1,1]});
+        animation.current=controls;
+        void controls.then(()=>{onDismiss();});
+      }else onDismiss();
+      return;
+    }
+    if(element)element.style.opacity='1';
     const next=!cancel&&current.distance<=-48?'focus':!cancel&&current.distance>=48?'compact':presentation;
     if(next!==presentation){
       previousTop.current=current.top+current.distance;
@@ -113,12 +127,12 @@ export function CameraDetailPanel({cameraId,label,presentation,onPresentationCha
   };
 
   return <section ref={panel} className="camera-detail" data-presentation={presentation} data-weather-open={weatherOpen||undefined} data-fullscreen={fullscreen||undefined} aria-label={label}>
-    <button type="button" className="detail-sheet-grip" aria-label={presentation==='focus'?'Kecilkan panel kamera':'Perbesar panel kamera'} aria-expanded={presentation==='focus'}
+    <button type="button" className="detail-sheet-grip" aria-label={presentation==='focus'?'Kecilkan panel kamera':'Perbesar atau geser bawah untuk tutup'} aria-expanded={presentation==='focus'}
       onPointerDown={start} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}
       onKeyDown={()=>{dragged.current=false;}} onClick={()=>{if(dragged.current){dragged.current=false;return;}onPresentationChange(presentation==='focus'?'compact':'focus');}}>
-      <span aria-hidden="true"/><span className="sheet-grip-label">{presentation==='focus'?'Geser untuk kecilkan':'Geser untuk perbesar'}</span>
+      <span aria-hidden="true"/><span className="sheet-grip-label">{presentation==='focus'?'Geser untuk kecilkan':onDismiss?'Geser atas perbesar · bawah tutup':'Geser untuk perbesar'}</span>
     </button>
-    {heading}
+    {onDismiss?<div className="detail-sheet-drag-header" onPointerDown={start} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}>{heading}</div>:heading}
     <div className="detail-sheet-body">{children}</div>
   </section>;
 }

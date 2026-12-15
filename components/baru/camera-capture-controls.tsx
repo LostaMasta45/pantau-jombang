@@ -10,7 +10,7 @@ function formatDuration(seconds: number) {
   return hours ? `${hours}:${tail}` : tail;
 }
 
-export function CameraCaptureControls({ready, available, camera, saving, photoMessage, onPhoto, recording, dialogContainer}: {
+export function CameraCaptureControls({ready, available, camera, saving, photoMessage, onPhoto, recording, dialogContainer, compactBusy = false}: {
   ready: boolean;
   available: boolean;
   camera: string;
@@ -19,6 +19,7 @@ export function CameraCaptureControls({ready, available, camera, saving, photoMe
   onPhoto: () => void;
   recording: ReturnType<typeof useCameraRecording>;
   dialogContainer?: HTMLElement | null;
+  compactBusy?: boolean;
 }) {
   const {phase, note} = recording.status;
   const active = phase === 'recording';
@@ -38,7 +39,7 @@ export function CameraCaptureControls({ready, available, camera, saving, photoMe
           <span className="camera-capture-clock" role="timer" aria-live="off"><Circle size={10} fill="currentColor" aria-hidden="true"/><span>{formatDuration(recording.seconds)}</span></span>
           <button type="button" className="camera-capture-stop" onClick={() => recording.stop()}><Square size={14} fill="currentColor" aria-hidden="true"/> Hentikan</button>
         </>}
-        {busy && <span className="camera-capture-progress" role="status"><LoaderCircle size={16} className="spin" aria-hidden="true"/>{phase === 'starting' ? 'Menyiapkan rekaman…' : 'Menyiapkan video…'}</span>}
+        {busy && <span className="camera-capture-progress" role="status"><LoaderCircle size={16} className="spin" aria-hidden="true"/><span>{phase === 'starting' ? (compactBusy ? 'Menyiapkan…' : 'Menyiapkan rekaman…') : (compactBusy ? 'Memproses…' : 'Menyiapkan video…')}</span></span>}
         {phase === 'starting' && <button type="button" aria-label="Batalkan rekaman" onClick={() => recording.stop()}><X size={16} aria-hidden="true"/></button>}
         {completed && <>
           <button type="button" className="camera-capture-download" onClick={recording.download}><Download size={17} aria-hidden="true"/> Unduh video</button>

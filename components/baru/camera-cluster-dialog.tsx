@@ -11,7 +11,7 @@ import {HealthBadge} from '@/components/camera-health-status';
 import type {CameraHealthMap} from '@/lib/camera-health';
 import './camera-cluster-dialog.css';
 
-export function CameraClusterDialog({open, onOpenChange, cameras, health, onSelect, onZoom, onCloseAutoFocus}: {
+export function CameraClusterDialog({open, onOpenChange, cameras, health, onSelect, onZoom, onCloseAutoFocus, compactMobile = false}: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   cameras: Camera[];
@@ -19,6 +19,7 @@ export function CameraClusterDialog({open, onOpenChange, cameras, health, onSele
   onSelect: (camera: Camera) => void;
   onZoom: () => void;
   onCloseAutoFocus: (event: Event) => void;
+  compactMobile?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
@@ -26,6 +27,7 @@ export function CameraClusterDialog({open, onOpenChange, cameras, health, onSele
   const normalized = query.trim().toLocaleLowerCase('id');
   const results = cameras.filter(camera => `${camera.name} ${camera.aliases.join(' ')} ${camera.category} ${camera.id}`.toLocaleLowerCase('id').includes(normalized));
   const categories = Array.from(new Set(cameras.map(camera => camera.category)));
+  const showSearch = !compactMobile || cameras.length >= 6 || Boolean(query);
 
   function changeOpen(next: boolean) {
     onOpenChange(next);
@@ -33,22 +35,22 @@ export function CameraClusterDialog({open, onOpenChange, cameras, health, onSele
   }
 
   return <Dialog open={open} onOpenChange={changeOpen}>
-    <DialogContent className="city-angle-dialog" overlayClassName="city-angle-overlay" closeLabel="Tutup pilihan sudut kota" onCloseAutoFocus={onCloseAutoFocus} onOpenAutoFocus={event => {
+    <DialogContent className={`city-angle-dialog${compactMobile ? ' p2-cluster-dialog' : ''}`} overlayClassName={`city-angle-overlay${compactMobile ? ' p2-cluster-overlay' : ''}`} closeLabel="Tutup pilihan sudut kota" onCloseAutoFocus={onCloseAutoFocus} onOpenAutoFocus={event => {
       // Keep the location list visible on phones instead of immediately opening the keyboard.
       if (window.matchMedia('(max-width:599px)').matches) {event.preventDefault(); title.current?.focus({preventScroll: true});}
     }}>
       <header className="city-angle-header">
         <div className="city-angle-eyebrow"><span><MapPin size={13} aria-hidden="true"/>JELAJAHI SEKITAR TITIK INI</span><span className="city-angle-total"><CameraIcon size={13} aria-hidden="true"/>{cameras.length} kamera</span></div>
-        <DialogTitle ref={title} tabIndex={-1}>Pilih sudut <span>kota.</span></DialogTitle>
+        <DialogTitle ref={title} tabIndex={-1}>{compactMobile ? <><span>{cameras.length} kamera</span> di titik ini</> : <>Pilih sudut <span>kota.</span></>}</DialogTitle>
         <DialogDescription>Kenali lokasinya, lalu pilih kamera yang ingin kamu lihat.</DialogDescription>
         <div className="city-angle-categories" aria-label="Kategori dalam kelompok ini">{categories.map(category => <span key={category}>{category}</span>)}</div>
       </header>
 
-      <div className="city-angle-search-area">
+      {showSearch && <div className="city-angle-search-area">
         <label htmlFor={searchId}>Mau lihat lokasi mana?</label>
         <div className="city-angle-search"><Search size={18} aria-hidden="true"/><Input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Cari nama lokasi atau nomor kamera…" autoComplete="off" maxLength={120}/>{query && <button type="button" aria-label="Hapus pencarian lokasi" onClick={() => {setQuery(''); document.getElementById(searchId)?.focus();}}><X size={16} aria-hidden="true"/></button>}</div>
         <div className="city-angle-list-heading"><span>LOKASI DALAM KELOMPOK</span><span role="status" aria-live="polite">{results.length} dari {cameras.length} kamera</span></div>
-      </div>
+      </div>}
 
       <div className="city-angle-results">
         {results.length ? <ul aria-label="Pilih kamera di sekitar titik ini">{results.map(camera => <li key={camera.id}>

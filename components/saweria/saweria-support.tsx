@@ -62,8 +62,8 @@ export type SaweriaSupportProps = {
   autoFoldDelayMs?: number;
   /** External hide flag (e.g. camera detail open, fullscreen, or weather sheet expanded) */
   suppressed?: boolean;
-  /** Route context so the widget clears page-specific bottom toolbars (e.g. /cuaca weather sheet & Cek Lokasiku FAB) */
-  pageContext?: 'default' | 'weather';
+  /** Route context so the widget clears page-specific bottom toolbars (e.g. /cuaca weather sheet & Cek Lokasiku FAB, or /p2 mobile dock) */
+  pageContext?: 'default' | 'weather' | 'p2';
   /** Storage key override (useful for isolated simulation) */
   storageKey?: string;
   /** Optional summary override for testing/preview */
@@ -111,6 +111,7 @@ function isInteractiveOverlayActive(): boolean {
   if (document.querySelector('.explorer-app[data-fullscreen="true"]')) return true;
   if (document.querySelector('.weather-player[data-presentation="focus"]')) return true;
   if (document.querySelector('.radar-summary-dialog')) return true;
+  if (document.querySelector('.p2-search-overlay, .p2-filter-sheet, .p2-cluster-dialog, .p2-data-dialog')) return true;
   if (document.querySelector('.tc-prompt-card, .wx-location-dialog, .wx-info-dialog')) return true;
   if (
     document.querySelector(
@@ -209,7 +210,7 @@ export function SaweriaSupport({
       attributes: true,
       childList: true,
       subtree: true,
-      attributeFilter: ['data-panel', 'data-fullscreen', 'data-sheet-position', 'data-presentation'],
+      attributeFilter: ['data-panel', 'data-fullscreen', 'data-sheet-position', 'data-presentation', 'data-state'],
     });
     document.addEventListener('fullscreenchange', check);
     return () => {

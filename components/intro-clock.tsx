@@ -50,7 +50,7 @@ export function useIntroGate(key: Key, active: boolean, exitMs: number, ready = 
 export function IntroNavigationReset() {
   const pathname = usePathname();
   useLayoutEffect(() => {
-    for (const [key, clock] of clocks) if (!(key === 'map' ? ['/pantau','/baru'].includes(pathname) : pathname === '/cuaca')) {clock.timers.forEach(clearTimeout); clocks.delete(key);}
+    for (const [key, clock] of clocks) if (!(key === 'map' ? ['/pantau','/baru','/p2'].includes(pathname) : pathname === '/cuaca')) {clock.timers.forEach(clearTimeout); clocks.delete(key);}
     notify();
   }, [pathname]);
   return null;

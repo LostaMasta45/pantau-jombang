@@ -53,7 +53,7 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   // Update before children commit, so returning Home or switching tabs skips entry modals.
   if(visit.pathname!==pathname)setVisit({pathname,internal:true});
   const navigation=state?.pathname===pathname?state:null;
-  const explorer=pathname==='/pantau'||pathname==='/baru'||pathname==='/tesdekstop';
+  const explorer=pathname==='/pantau'||pathname==='/baru'||pathname==='/tesdekstop'||pathname==='/p2';
   const controlled=explorer||pathname==='/cuaca';
   const publicPage=!/^\/(admin|auth)(\/|$)/.test(pathname);
   const params=new URLSearchParams(search);
@@ -77,7 +77,7 @@ export function MobileNav({active='home',onChange,hidden=false,loading=false,var
   useEffect(()=>{
     if(!pending){pendingTarget.current=null;return;}
     const target=items.find(item=>item.id===pending)!;
-    const alternateExplorer=pathname==='/baru'||pathname==='/tesdekstop';
+    const alternateExplorer=pathname==='/baru'||pathname==='/tesdekstop'||pathname==='/p2';
     const arrived=pathname===target.href.split('?')[0]||alternateExplorer&&target.href.startsWith('/pantau');
     // Keep the destination highlighted while the route's controller registers.
     if(arrived&&(!(pathname==='/pantau'||alternateExplorer)||onChange&&active===pending&&(!loading||pending!=='map'))){

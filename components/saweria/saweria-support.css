@@ -403,6 +403,36 @@
     bottom: calc(326px + env(safe-area-inset-bottom));
   }
 
+  /* On /p2 mobile: sit cleanly below modals/dock (z-index 44), with a crisp 12px gap above the 104px floating dock,
+     scrollable card on short phones, and 44px minimum touch targets. */
+  .sw-anchor[data-page='p2'] {
+    z-index: 44;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 106px);
+  }
+
+  .sw-anchor[data-page='p2'] .sw-card {
+    max-height: calc(100dvh - 196px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sw-anchor[data-page='p2'] .sw-close {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    margin: -6px -6px 0 0;
+  }
+
+  .sw-anchor[data-page='p2'] .sw-pill {
+    min-height: 42px;
+  }
+
+  .sw-anchor[data-page='p2'] .sw-cta,
+  .sw-anchor[data-page='p2'] .sw-later {
+    min-height: 44px;
+  }
+
   .sw-card {
     width: min(344px, 100%);
     padding: 14px 15px;
