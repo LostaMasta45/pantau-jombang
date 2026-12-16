@@ -1,5 +1,6 @@
 import {cameraById} from '@/lib/catalog';
-import {cameraFrames, publicError} from '@/lib/upstream';
+import {publicError} from '@/lib/upstream';
+import {streamHub} from '@/lib/stream-hub';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -16,7 +17,7 @@ export async function GET(request: Request, {params}: {params: Promise<{monitor:
   const fps = new URL(request.url).searchParams.get('fps') === '5' ? 5 : 10;
   const stop = new AbortController();
   const signal = AbortSignal.any([request.signal, stop.signal, AbortSignal.timeout(55_000)]);
-  const frames = cameraFrames(camera.monitorId, signal);
+  const frames = streamHub.subscribe(camera.monitorId, signal);
   const firstTimeout = setTimeout(() => stop.abort(), 18_000);
   try {
     // Validate and deliver the very same first frame. Never open a second probe.

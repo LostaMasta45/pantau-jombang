@@ -9,6 +9,11 @@ import {acquireLock, atomicJson, consumeRequests, readHistory, readSnapshot, ret
 import {refreshBmkgRainFrame} from '../lib/weather/bmkg-rain';
 
 const once = process.argv.includes('--once');
+const PROBE_INTERVAL_MS = Math.max(300_000, Number(process.env.HEALTH_PROBE_INTERVAL_MS || 900_000)); // 15m default
+const UNAVAILABLE_INTERVAL_MS = Math.max(600_000, Number(process.env.HEALTH_UNAVAILABLE_INTERVAL_MS || 1_200_000)); // 20m default
+const RECHECK_INTERVAL_MS = 45_000;
+const LIVE_CHECK_INTERVAL_MS = Math.max(60_000, Number(process.env.HEALTH_LIVE_INTERVAL_MS || 300_000)); // 5m default
+const MAX_CONCURRENCY = 1;
 const now = Date.now();
 const release = await acquireLock('worker');
 let stopping = false, stopped = false;
@@ -18,10 +23,11 @@ process.once('SIGINT', stop); process.once('SIGTERM', stop);
 let snapshot: HealthSnapshot = await readSnapshot();
 let history: HealthEvent[] = (await readHistory()).filter(e => e.at > now - retentionMs);
 const evidence = new Map<number, Evidence>();
-const nextDue = new Map(monitorIds.map(id => [id, now]));
+// Gently stagger initial probes by 1s each so cold starts never burst upstream Apache.
+const nextDue = new Map(monitorIds.map((id, idx) => [id, now + (once ? 0 : idx * 1000)]));
 const inFlight = new Set<number>();
 let sourcePending: Promise<boolean> | null = null;
-let sourceCheckedAt = 0, checkpointAt = 0, rainCheckedAt = 0;
+let sourceCheckedAt = 0, checkpointAt = 0, rainCheckedAt = 0, interruptStreak = 0;
 let cpuAt = performance.now(), cpu = process.cpuUsage();
 let persistChain = Promise.resolve();
 // Historical samples remain; new process must rebuild evidence before a new suspicion.
@@ -30,8 +36,10 @@ snapshot.worker = {pid: process.pid, startedAt: now, heartbeat: now, queue: moni
 
 function interrupt(reason: HealthReason) {
   forgetSession(); sourceCheckedAt = 0;
+  interruptStreak = Math.min(interruptStreak + 1, 3);
+  const retryDelay = Math.min(180_000, 60_000 * interruptStreak);
   if (snapshot.source.state !== 'interrupted') history.push({at: Date.now(), cameraId: null, status: 'unknown', freshness: 'unverified', ok: false, reason, responseMs: 0, sourceState: 'interrupted'});
-  snapshot.source = {state: 'interrupted', reason, since: snapshot.source.state === 'interrupted' ? snapshot.source.since : Date.now(), retryAt: Date.now() + 60_000};
+  snapshot.source = {state: 'interrupted', reason, since: snapshot.source.state === 'interrupted' ? snapshot.source.since : Date.now(), retryAt: Date.now() + retryDelay};
 }
 async function readySource() {
   if (snapshot.source.state === 'interrupted' && Date.now() < (snapshot.source.retryAt || 0)) return false;
@@ -41,6 +49,7 @@ async function readySource() {
     const start = performance.now();
     try {
       await publicSession();
+      interruptStreak = 0;
       if (snapshot.source.state === 'interrupted') history.push({at: Date.now(), cameraId: null, status: 'unknown', freshness: 'unverified', ok: true, reason: null, responseMs: Math.round(performance.now() - start), sourceState: 'ready'});
       snapshot.source = {state: 'ready', since: Date.now(), reason: null, retryAt: null};
       snapshot.worker!.sourceResponseMs = Math.round(performance.now() - start); sourceCheckedAt = Date.now(); return true;
@@ -64,7 +73,7 @@ async function probe(id: number) {
       snapshot.cameras[id] = result.health; evidence.set(id, result.evidence);
       snapshot.worker!.sourceResponseMs = result.health.responseMs;
       history.push({at: result.health.checkedAt, cameraId: id, status: result.health.status, freshness: result.health.freshness, reason: null, ok: true, responseMs: result.health.responseMs!, previous: previous?.status, hash: sample.digest, evidence: result.health.evidence});
-      nextDue.set(id, Date.now() + 300_000);
+      nextDue.set(id, Date.now() + PROBE_INTERVAL_MS);
     } catch (error) {
       if (stopping) return;
       const failure = probeFailure(previous, error, Date.now(), Math.round(performance.now() - start));
@@ -73,7 +82,7 @@ async function probe(id: number) {
       const health = failure.health!;
       snapshot.cameras[id] = health;
       history.push({at: health.checkedAt, cameraId: id, status: health.status, freshness: health.freshness, reason: health.reason, ok: false, responseMs: health.responseMs!, previous: previous?.status});
-      nextDue.set(id, Date.now() + (health.status === 'unavailable' ? 600_000 : 30_000));
+      nextDue.set(id, Date.now() + (health.status === 'unavailable' ? UNAVAILABLE_INTERVAL_MS : RECHECK_INTERVAL_MS));
     }
   } finally {inFlight.delete(id);}
 }
@@ -144,16 +153,16 @@ try {
   await persist(true);
   pollBmkgRain();
   heartbeat = setInterval(() => {void persist().catch(() => stop());}, 10_000);
-  console.log(`Monitoring lokal: ${monitorIds.length} kamera; maksimal 2 probe; ${once ? 'satu putaran' : 'terjadwal'}.`);
+  console.log(`Monitoring lokal: ${monitorIds.length} kamera; maksimal ${MAX_CONCURRENCY} probe; interval ${Math.round(PROBE_INTERVAL_MS / 60_000)}m / live ${Math.round(LIVE_CHECK_INTERVAL_MS / 60_000)}m; ${once ? 'satu putaran' : 'terjadwal'}.`);
   if (once) {
     let index = 0;
-    await Promise.all(Array.from({length: 2}, async () => {while (!stopping && index < monitorIds.length) {await probe(monitorIds[index++]); if (snapshot.source.state === 'interrupted') break;}}));
+    await Promise.all(Array.from({length: MAX_CONCURRENCY}, async () => {while (!stopping && index < monitorIds.length) {await probe(monitorIds[index++]); if (snapshot.source.state === 'interrupted') break;}}));
   } else {
     while (!stopping) {
       pollBmkgRain();
       const liveId = liveIds[liveIndex];
-      if (Date.now() >= nextLive && inFlight.size < 2 && !inFlight.has(liveId)) {
-        nextLive = Date.now() + 60_000;
+      if (Date.now() >= nextLive && inFlight.size < MAX_CONCURRENCY && !inFlight.has(liveId)) {
+        nextLive = Date.now() + LIVE_CHECK_INTERVAL_MS;
         liveIndex = (liveIndex + 1) % liveIds.length;
         void checkLive(liveId);
       }
@@ -162,7 +171,7 @@ try {
         const health = snapshot.cameras[id];
         nextDue.set(id, health?.status === 'rechecking' ? Math.max(Date.now(), health.checkedAt + 30_000) : Date.now());
       }
-      const due = [...nextDue].filter(([id, at]) => at <= Date.now() && !inFlight.has(id)).slice(0, 2 - inFlight.size);
+      const due = [...nextDue].filter(([id, at]) => at <= Date.now() && !inFlight.has(id)).slice(0, Math.max(0, MAX_CONCURRENCY - inFlight.size));
       if (snapshot.source.state !== 'interrupted' || Date.now() >= (snapshot.source.retryAt || 0)) for (const [id] of due) void probe(id).catch(() => stop());
       await delay(1000, undefined, {signal: shutdown.signal}).catch(() => {});
     }

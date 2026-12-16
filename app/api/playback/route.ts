@@ -1,5 +1,6 @@
 import {cameraById} from '@/lib/catalog';
 import {cameraSession,publicError} from '@/lib/upstream';
+import {streamHub} from '@/lib/stream-hub';
 export const runtime='nodejs';
 export const maxDuration=20;
 export async function POST(request:Request){
@@ -12,7 +13,10 @@ export async function POST(request:Request){
   if(!Number.isInteger(input.cameraId)||!cameraById.has(input.cameraId!))return Response.json({error:'Kamera tidak terdaftar.'},{status:404,headers});
   try {
     const id = input.cameraId!;
-    await cameraSession(cameraById.get(id)!.monitorId);
+    const monitorId = cameraById.get(id)!.monitorId;
+    if (!streamHub.hasFreshLiveChannel(monitorId)) {
+      await cameraSession(monitorId);
+    }
     request.signal.throwIfAborted();
     const fps = input.fps === 5 ? 5 : 10;
     return Response.json({

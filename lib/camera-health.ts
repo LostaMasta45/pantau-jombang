@@ -18,7 +18,7 @@ export type LiveCheck = {cameraId: number; checkedAt: number; frames: number; ch
 export type HealthSnapshot = {version: 1; updatedAt: number; cameras: CameraHealthMap; source: SourceHealth; sourceHistory?: HealthEvent[]; worker: WorkerHealth | null; aggregates: Record<number, HealthAggregate>; liveCheck?: LiveCheck};
 export type PublicHealth = {cameras: CameraHealthMap; source: SourceHealth; workerState: 'not-started' | 'running' | 'stopped'; updatedAt: number; dataOrigin?: 'production'; liveCheck?: LiveCheck};
 export const CAMERA_HEALTH_TTL = 30_000;
-export const HEALTH_STALE_MS = 15 * 60_000;
+export const HEALTH_STALE_MS = 35 * 60_000;
 export const availabilityLabels: Record<Availability, string> = {unknown: 'Belum diketahui', connected: 'Tersambung', rechecking: 'Sedang diperiksa ulang', unavailable: 'Tidak tersambung'};
 export const freshnessLabels: Record<Freshness, string> = {unverified: 'Belum terverifikasi', changed: 'Perubahan visual terdeteksi', 'suspected-frozen': 'Diduga macet', delayed: 'Terlambat'};
 export function unknownHealth(): CameraHealth {
