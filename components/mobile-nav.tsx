@@ -55,7 +55,7 @@ export function MobileNavigationProvider({children}:{children:ReactNode}){
   const navigation=state?.pathname===pathname?state:null;
   const explorer=pathname==='/pantau'||pathname==='/baru'||pathname==='/tesdekstop'||pathname==='/p2';
   const controlled=explorer||pathname==='/cuaca';
-  const publicPage=!/^\/(admin|auth)(\/|$)/.test(pathname);
+  const publicPage=!/^\/(admin|auth|under)(\/|$)/.test(pathname);
   const params=new URLSearchParams(search);
   const routeTab=params.get('favorites')==='1'?'favorites':params.get('view')==='list'||(pathname==='/tesdekstop'&&!params.has('view'))?'list':'map';
   return <NavigationContext.Provider value={setNavigation}><ClientNavigationContext.Provider value={visit.internal}><DestinationContext.Provider value={destinationContext}>

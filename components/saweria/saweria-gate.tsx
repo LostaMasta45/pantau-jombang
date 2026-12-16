@@ -3,7 +3,7 @@
 import {usePathname} from 'next/navigation';
 import {SaweriaSupport} from './saweria-support';
 
-const EXCLUDED_PREFIXES = ['/admin', '/auth', '/loading'];
+const EXCLUDED_PREFIXES = ['/admin', '/auth', '/loading', '/under'];
 
 export function SaweriaSupportGate() {
   const pathname = usePathname() || '/';
