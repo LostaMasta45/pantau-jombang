@@ -513,7 +513,9 @@ export function P2Viewer({
   const sourceNotice =
     settledHealthError ||
     (source?.state === 'interrupted'
-      ? 'Sumber CCTV sedang mengalami gangguan bersama.'
+      ? source.reason === 'authentication'
+        ? 'Sumber CCTV publik Diskominfo sedang membatasi akses (403). Status menunggu sumber pulih.'
+        : 'Sumber CCTV sedang mengalami gangguan bersama.'
       : workerState === 'stopped'
         ? 'Monitoring terhenti sementara.'
         : '');

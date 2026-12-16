@@ -10,14 +10,16 @@ import type {Camera as CameraRecord} from '@/lib/catalog';
 
 type Phase = 'connecting' | 'live' | 'unavailable';
 
-export function HomeCameraPreview({cameraId, name, snapshot, onUnavailable}: {cameraId: number; name: string; snapshot: CameraRecord['snapshot']; onUnavailable?: (id: number) => void}) {
+export function HomeCameraPreview({cameraId, name, snapshot, onUnavailable, onRecovered}: {cameraId: number; name: string; snapshot: CameraRecord['snapshot']; onUnavailable?: (id: number) => void; onRecovered?: (id: number) => void}) {
   const host = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   const [status, setStatus] = useState<'connecting' | 'ready' | 'unavailable'>('connecting');
+  const retryAttempts = useRef(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const frame = useRef<CameraFrame | null>(null);
   const recordFrame = useRef<null>(null);
   const fail = useCallback(() => {
+    retryAttempts.current = Math.min(retryAttempts.current + 1, 3);
     setStatus('unavailable');
     onUnavailable?.(cameraId);
   }, [cameraId, onUnavailable]);
@@ -29,12 +31,19 @@ export function HomeCameraPreview({cameraId, name, snapshot, onUnavailable}: {ca
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    if (phase === 'live') {
+      retryAttempts.current = 0;
+      onRecovered?.(cameraId);
+    }
+  }, [phase, cameraId, onRecovered]);
+
+  useEffect(() => {
     const element = host.current;
     if (!element) return;
     let inView = false;
     const update = () => {
       const next = inView && !document.hidden;
-      if (!next) setStatus('connecting');
+      if (!next) setStatus(previous => (previous === 'unavailable' ? 'unavailable' : 'connecting'));
       setActive(next);
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -61,9 +70,10 @@ export function HomeCameraPreview({cameraId, name, snapshot, onUnavailable}: {ca
 
   useEffect(() => {
     if (!active || status !== 'unavailable') return;
-    const timer = setTimeout(() => setRetry(value => value + 1), 30000);
+    const backoffMs = Math.min(120_000, 30_000 * 2 ** Math.max(0, retryAttempts.current - 1));
+    const timer = setTimeout(() => setRetry(value => value + 1), backoffMs);
     return () => clearTimeout(timer);
-  }, [active, status]);
+  }, [active, status, retry]);
 
   const live = active && phase === 'live';
   const unavailable = active && phase === 'unavailable';
@@ -76,7 +86,7 @@ export function HomeCameraPreview({cameraId, name, snapshot, onUnavailable}: {ca
     {unavailable && <div className="home-camera-empty home-camera-preview-state home-camera-unavailable">
       <WifiOff size={20} aria-hidden="true"/>
       <span>Sumber live belum tersedia</span>
-      <small>Mencoba kembali secara otomatis</small>
+      <small>Foto arsip · memeriksa ulang otomatis</small>
     </div>}
     <span className="home-live-badge" data-live={live} data-status={unavailable?'unavailable':phase} role="status"><Radio size={12} aria-hidden="true"/>{label}</span>
   </>;

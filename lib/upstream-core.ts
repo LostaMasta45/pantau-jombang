@@ -16,7 +16,12 @@ type Session = {
   photos: Map<number, string>;
   streams: Map<number, Promise<{path: string; expires: number}>>;
 };
-const cache = globalThis as typeof globalThis & {v2Session?: Session; v2Pending?: Promise<Session>};
+const cache = globalThis as typeof globalThis & {
+  v2Session?: Session;
+  v2Pending?: Promise<Session>;
+  v2AuthBlockedUntil?: number;
+};
+const AUTH_FAILURE_COOLDOWN_MS = 30_000;
 
 function denied() {
   return Object.assign(new Error('Sesi publik CCTV belum tersedia.'), {code: 'SOURCE_AUTH'});
@@ -127,13 +132,27 @@ async function loadSession(): Promise<Session> {
   return {cookie, csrf, monitors, photos, streams: new Map(), expires: Date.now() + 15 * 60_000};
 }
 
-export function forgetSession() { delete cache.v2Session; }
+export function forgetSession() {
+  delete cache.v2Session;
+}
 
 export async function publicSession() {
   if (cache.v2Session && cache.v2Session.expires > Date.now()) return cache.v2Session;
+  if (cache.v2AuthBlockedUntil && cache.v2AuthBlockedUntil > Date.now()) {
+    throw denied();
+  }
   // A tab closing must not abort the shared bootstrap for other viewers.
   cache.v2Pending ??= loadSession()
-    .then(session => cache.v2Session = session)
+    .then(session => {
+      delete cache.v2AuthBlockedUntil;
+      return (cache.v2Session = session);
+    })
+    .catch(error => {
+      if ((error as NodeJS.ErrnoException)?.code === 'SOURCE_AUTH') {
+        cache.v2AuthBlockedUntil = Date.now() + AUTH_FAILURE_COOLDOWN_MS;
+      }
+      throw error;
+    })
     .finally(() => {delete cache.v2Pending;});
   return cache.v2Pending;
 }
@@ -217,7 +236,7 @@ export async function cameraSnapshot(id: number, signal: AbortSignal, attempts =
 export function publicError(error: unknown) {
   const code = (error as NodeJS.ErrnoException)?.code;
   if (code === 'MONITOR_MISSING') return 'Kamera ini tidak tercantum di katalog publik Kominfo saat ini. Silakan pilih kamera lain.';
-  if (code === 'SOURCE_AUTH') return 'Sesi publik Kominfo belum tersedia. Coba lagi sebentar.';
+  if (code === 'SOURCE_AUTH') return 'Akses sumber CCTV publik Diskominfo sedang dibatasi (403) atau belum tersedia sementara. Coba lagi beberapa saat lagi.';
   if (code && /CERT|TLS/.test(code)) return 'Sertifikat koneksi sumber CCTV belum bisa diverifikasi.';
   if ((error as Error)?.message === 'Camera placeholder') return 'Kamera pada sumber CCTV sedang tidak mengirim gambar. Coba lagi nanti atau pilih kamera lain.';
   return 'Gambar dari sumber CCTV belum tersedia. Coba lagi atau pilih kamera lain.';
