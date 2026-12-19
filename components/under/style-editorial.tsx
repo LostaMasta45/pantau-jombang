@@ -9,6 +9,7 @@ import {
   Check,
   CloudRain,
   Copy,
+  ExternalLink,
   Eye,
   HeartHandshake,
   RefreshCw,
@@ -129,6 +130,29 @@ export function StyleEditorial() {
                   </strong>{' '}
                   oleh pihak Diskominfo Kabupaten Jombang.
                 </p>
+
+                <div className="under-ed-hero-actions">
+                  <div className="under-ed-hero-actions-row">
+                    <a
+                      href={UNDER_FACTS.upstreamUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="under-ed-official-btn"
+                    >
+                      <ExternalLink size={15} aria-hidden="true" />
+                      <span>Buka CCTV Resmi Diskominfo</span>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                    <Link href="/cuaca" className="under-ed-hero-weather-btn">
+                      <CloudRain size={15} aria-hidden="true" />
+                      <span>Pantau Cuaca Jombang</span>
+                    </Link>
+                  </div>
+                  <p className="under-ed-hero-actions-note">
+                    Alternatif sementara dibuka di tab baru ({UNDER_FACTS.upstreamHost}) · Pantau
+                    Jombang otomatis pulih saat akses dibuka.
+                  </p>
+                </div>
               </div>
 
               <div className="under-ed-hero-art">
@@ -339,7 +363,15 @@ export function StyleEditorial() {
 
           <footer className="under-ed-footer">
             <span>Pantau Jombang · Inisiatif Independen &amp; Gratis untuk Warga Jombang</span>
-            <span>Sumber CCTV Publik: Diskominfo Kabupaten Jombang</span>
+            <a
+              href={UNDER_FACTS.upstreamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="under-ed-footer-link"
+            >
+              <span>Sumber CCTV Publik: Diskominfo Kabupaten Jombang</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
           </footer>
         </div>
       </div>
@@ -394,6 +426,24 @@ export function StyleEditorial() {
                   : '--h --j --m --d'}
               </strong>
             </div>
+
+            <a
+              href={UNDER_FACTS.upstreamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="unm-hero-official-btn"
+            >
+              <span className="unm-hero-official-icon" aria-hidden="true">
+                <ExternalLink size={16} />
+              </span>
+              <span className="unm-hero-official-copy">
+                <strong>Buka Portal Resmi Diskominfo</strong>
+                <small>{UNDER_FACTS.upstreamHost} · Tab baru</small>
+              </span>
+              <span className="unm-hero-official-arrow" aria-hidden="true">
+                <ArrowUpRight size={16} />
+              </span>
+            </a>
           </m.section>
 
           {/* Compact 3-Column Metric Bar (fits 100% in 1 row, no clutter) */}

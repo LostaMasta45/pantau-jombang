@@ -15,6 +15,7 @@ export const UNDER_FACTS = {
   httpCode: '403 Forbidden',
   blockedSinceLabel: '15 Des 2026 · 17:19 WIB',
   upstreamHost: 'cctv.jombangkab.go.id/v2/',
+  upstreamUrl: 'https://cctv.jombangkab.go.id/v2/',
   siteUrl: 'https://pantaujombang.web.id',
   shareText:
     'Pantau Jombang (pantaujombang.web.id) sementara belum bisa menayangkan CCTV karena akses server kami masih diblokir (403 Forbidden) oleh Diskominfo Jombang sejak 15 Des 2026, padahal 100% gratis tanpa iklan untuk warga Jombang. Semoga segera dibuka kembali 🙏',

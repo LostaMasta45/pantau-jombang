@@ -2687,6 +2687,168 @@ body:has(.under-root) .sw-anchor {
   }
 }
 
+/* ==========================================================================
+   OFFICIAL DISKOMINFO HERO ACTION STRIP & FOOTER LINK
+   ========================================================================== */
+.under-ed-official-btn:focus-visible,
+.under-ed-hero-weather-btn:focus-visible,
+.under-ed-footer-link:focus-visible,
+.unm-hero-official-btn:focus-visible {
+  outline: 2px solid #145f4c;
+  outline-offset: 2px;
+}
+
+.under-ed-hero-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.under-ed-hero-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.under-ed-official-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 13px;
+  border: 1px solid rgba(20, 95, 76, 0.32);
+  background: linear-gradient(135deg, #edf6f0 0%, #ffffff 100%);
+  color: #145f4c;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(20, 95, 76, 0.08);
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.under-ed-official-btn:hover {
+  background: #145f4c;
+  border-color: #145f4c;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(20, 95, 76, 0.2);
+}
+
+.under-ed-hero-weather-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 13px;
+  border: 1px solid rgba(103, 74, 59, 0.2);
+  background: rgba(250, 247, 242, 0.92);
+  color: #2c3d38;
+  font-size: 13px;
+  font-weight: 650;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.under-ed-hero-weather-btn:hover {
+  border-color: rgba(20, 95, 76, 0.35);
+  background: #f3f8f4;
+  color: #145f4c;
+  transform: translateY(-1px);
+}
+
+.under-ed-hero-actions-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6a756f;
+}
+
+.under-ed-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #145f4c;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 95, 76, 0.35);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.under-ed-footer-link:hover {
+  color: #0e4c3c;
+  text-decoration-color: #0e4c3c;
+}
+
+@media (max-width: 899px) {
+  .unm-hero-official-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    min-height: 54px;
+    border-radius: 15px;
+    border: 1px solid rgba(20, 95, 76, 0.26);
+    background: linear-gradient(135deg, #edf7f1 0%, #f8fbf9 100%);
+    color: #145f4c;
+    transition: background-color 140ms ease, transform 140ms ease;
+  }
+
+  .unm-hero-official-btn:active {
+    transform: scale(0.985);
+    background: #e1f1e7;
+  }
+
+  .unm-hero-official-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #145f4c;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .unm-hero-official-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .unm-hero-official-copy strong {
+    font-size: 13.5px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #152624;
+  }
+
+  .unm-hero-official-copy small {
+    font-size: 11.5px;
+    color: #4f675e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .unm-hero-official-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(20, 95, 76, 0.1);
+    color: #145f4c;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .under-pulse-dot,
   .under-ctrl-led,
