@@ -124,10 +124,10 @@ export function RainTimeline({data,coverage,frame,displayedId,playing,enabled,er
   const isBmkg=frame?.source==='bmkg-himawari'||(!frame&&data?.meta.source==='BMKG');
   const isPrimaryLive=isRainViewer||isBmkg;
   const isEmergencyBackup=!!data&&!isPrimaryLive;
-  const status=state==='disabled'?{title:'Peta hujan sedang dimatikan',detail:'Nyalakan tombol di atas untuk melihat area hujan di Jombang.',Icon:Info}
+  const status=state==='disabled'?{title:'Peta hujan sedang dimatikan',detail:'Nyalakan tombol di atas untuk melihat area hujan di Jombang & seluruh Jawa Timur.',Icon:Info}
     :state==='error'?{title:'Peta hujan belum tersedia',detail:unavailable,Icon:TriangleAlert}
-    :state==='loading'?{title:'Memuat radar hujan terbaru…',detail:'Menyiapkan lapisan warna hujan terbaru.',Icon:LoaderCircle}
-    :state==='painted'?{title:'Terpantau hujan di sebagian peta',detail:isRainViewer?'Lihat warna hijau, kuning, oranye, atau merah di peta untuk tahu daerah yang sedang hujan dari radar Doppler live.':isBmkg?'Lihat warna hijau, kuning, oranye, atau merah di peta untuk tahu daerah yang sedang hujan dari satelit BMKG Himawari-9.':'Sumber radar utama sedang gangguan sementara — menampilkan peta hujan cadangan otomatis.',Icon:CloudRain}
+    :state==='loading'?{title:'Memuat radar hujan terbaru…',detail:'Menyiapkan lapisan warna hujan seluruh Jawa Timur.',Icon:LoaderCircle}
+    :state==='painted'?{title:'Terpantau hujan di sebagian peta',detail:isRainViewer?'Lihat warna hijau, kuning, oranye, atau merah di seluruh Jawa Timur (geser/perkecil peta untuk cek Mojokerto, Surabaya, Kediri, Malang, dll.).':isBmkg?'Lihat warna hijau, kuning, oranye, atau merah di peta untuk tahu daerah yang sedang hujan dari satelit BMKG Himawari-9.':'Sumber radar utama sedang gangguan sementara — menampilkan peta hujan cadangan otomatis.',Icon:CloudRain}
     :state==='empty'?{title:'Belum tampak hujan di area peta',detail:'Pantauan radar cuaca saat ini terlihat bersih. Kondisi lokal tetap bisa berubah sewaktu-waktu.',Icon:Cloud}
     :{title:'Memeriksa cakupan hujan',detail:'Geser atau perkecil peta sedikit bila area hujan belum terbaca.',Icon:Info};
   const sequence=frames.filter(item=>item.kind===frame?.kind);

@@ -12,7 +12,7 @@ export async function GET() {
       status: ok ? 200 : 503,
       headers: {
         'Cache-Control': ok
-          ? 'public, max-age=30, s-maxage=60, stale-while-revalidate=120'
+          ? 'public, max-age=20, s-maxage=30, stale-while-revalidate=60'
           : 'no-store',
         'X-Rain-Tier': result.cacheTier,
       },

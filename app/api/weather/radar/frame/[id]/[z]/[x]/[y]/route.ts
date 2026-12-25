@@ -1,12 +1,10 @@
-import {jombangBoundary} from '@/lib/weather/regions';
 import {rainTile} from '@/lib/weather/providers';
 import {RAIN_MAX_NATIVE_ZOOM} from '@/lib/weather/rain-palette';
 export const runtime='nodejs';
 export const maxDuration=30;
 const transparent=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==','base64');
-const rawBox=jombangBoundary.reduce((b,p)=>({south:Math.min(b.south,p.lat),north:Math.max(b.north,p.lat),west:Math.min(b.west,p.lng),east:Math.max(b.east,p.lng)}),{south:90,north:-90,west:180,east:-180});
-const margin=0.35;
-const box={south:rawBox.south-margin,north:rawBox.north+margin,west:rawBox.west-margin,east:rawBox.east+margin};
+// Full Jawa Timur + Madura + Bawean + border Jawa Tengah & Bali
+const box={south:-9.15,north:-5.60,west:110.45,east:115.35};
 export async function GET(_request:Request,{params}:{params:Promise<{id:string;z:string;x:string;y:string}>}){
   const p=await params;if(!/^(?:bmkg-|rv-)?\d{10}$/.test(p.id)||![p.z,p.x,p.y].every(value=>/^\d{1,4}$/.test(value)))return new Response(null,{status:404});
   const z=Number(p.z),x=Number(p.x),y=Number(p.y),n=2**z;

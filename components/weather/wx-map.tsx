@@ -58,10 +58,6 @@ export default function WxMap(props:Props){
       const focusPane=instance.createPane('wxFocus');
       focusPane.style.zIndex='450';focusPane.style.pointerEvents='none';
       const boundary=jombangBoundary.map(p=>L.latLng(p.lat,p.lng));
-      L.polygon([
-        [[85,-360],[85,360],[-85,360],[-85,-360]],
-        boundary,
-      ],{pane:'wxFocus',fillColor:'#000',fillOpacity:.28,fillRule:'evenodd',stroke:false,smoothFactor:0,interactive:false,className:'wx-region-shade'}).addTo(instance);
       latest.current.onLoadProgress(20);
       const tiles=L.tileLayer(MAP_TILE_URL,{className:'wx-base-tiles',maxZoom:19,keepBuffer:1,updateWhenIdle:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
       let started=0,settled=0,completed=false;
@@ -71,7 +67,7 @@ export default function WxMap(props:Props){
       tiles.once('load',()=>{if(disposed)return;completed=true;clearTimeout(baseTimeout);setBaseLoading(false);latest.current.onLoadProgress(100);latest.current.onReady();});
       tiles.on('tileerror',()=>{tileSettled();if(!disposed){setBaseFailed(true);setMessage('Sebagian peta belum termuat. Informasi cuaca tetap dapat dibuka.');}});
       tiles.addTo(instance);
-      L.polygon(boundary,{pane:'wxFocus',color:'#1e8864',weight:2,fill:false,smoothFactor:0,interactive:false,className:'wx-region-boundary'}).addTo(instance);
+      L.polygon(boundary,{pane:'wxFocus',color:'#1e8864',weight:2.2,fill:false,smoothFactor:0,interactive:false,className:'wx-region-boundary'}).addTo(instance);
       const zoom=L.control.zoom({position:'topright',zoomInTitle:'Perbesar peta',zoomOutTitle:'Perkecil peta'}).addTo(instance);
       const zoomSlot=container.current.closest('.wx-map-stage')?.querySelector('.wx-map-zoom');
       const zoomElement=zoom.getContainer();if(zoomSlot&&zoomElement)zoomSlot.append(zoomElement);

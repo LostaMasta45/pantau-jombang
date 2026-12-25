@@ -53,8 +53,8 @@ const FALLBACK_FORECAST_FRESH_MS = 15 * 60_000;
 const FALLBACK_FORECAST_STALE_MS = 2 * 60 * 60_000;
 const MAX_FALLBACK_CACHE_ENTRIES = 64;
 
-/** Radar metadata cache (30s fresh) + last good BMKG snapshot (2h stale backup) */
-const RADAR_META_FRESH_MS = 30_000;
+/** Radar metadata cache (20s fresh) + last good snapshot (2h stale backup) */
+const RADAR_META_FRESH_MS = 20_000;
 const RADAR_BMKG_STALE_MS = 2 * 60 * 60_000;
 
 type ForecastCacheEntry = {

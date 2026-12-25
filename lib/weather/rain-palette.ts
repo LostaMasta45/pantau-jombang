@@ -1,7 +1,7 @@
 // Live Doppler Weather Radar (RainViewer dBZ remapped to WOFI/BMKG ramp) + BMKG Himawari-9 fallback.
 // Keep rendered map tiles and the legend aligned 1:1.
 export const RAIN_COLOR_SCHEME = 10;
-export const RAIN_TILE_STYLE = 'radar-jombang-v6';
+export const RAIN_TILE_STYLE = 'radar-jatim-v7';
 export const RAIN_MAX_NATIVE_ZOOM = 12;
 export const RAIN_PALETTE_GRADIENT =
   'linear-gradient(90deg, #22c55e 0%, #16a34a 28%, #facc15 50%, #f97316 70%, #ef4444 88%, #b91c1c 100%)';

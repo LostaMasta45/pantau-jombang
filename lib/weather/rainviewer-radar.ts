@@ -9,7 +9,7 @@ import type {SatelliteRain, SatelliteRainLevel} from './types';
 
 export const RAINVIEWER_MAPS_URL = 'https://api.rainviewer.com/public/weather-maps.json';
 export const RAINVIEWER_SOURCE_URL = 'https://www.rainviewer.com/';
-export const RAINVIEWER_ATTRIBUTION = 'RainViewer · Radar Cuaca Doppler Live';
+export const RAINVIEWER_ATTRIBUTION = 'RainViewer · Radar Cuaca Doppler Live Jawa Timur';
 
 const POLITE_USER_AGENT = 'Pantau-Jombang/1.0 (+https://pantaujombang.web.id)';
 const PNG_MAGIC = '89504e470d0a1a0a';
@@ -18,8 +18,9 @@ const TRANSPARENT_PNG = Buffer.from(
   'base64',
 );
 
-// RainViewer free public tier serves native 512x512 tiles up to z=7 (effective z=8 @ 256px, ~606 m/px in Jombang).
-// Two z=7 tiles cover all of East Java around Kabupaten Jombang: (103,66) and (104,66).
+// RainViewer free public tier serves native 512x512 tiles up to z=7 (effective z=8 @ 256px, ~606 m/px).
+// A 2x2 grid of z=7 tiles covers ALL of Jawa Timur + Madura + Bawean + border areas:
+// x in [103, 104], y in [66, 67].
 const NATIVE_Z = 7;
 const NATIVE_N = 1 << NATIVE_Z; // 128
 const NATIVE_TILE_PX = 512;
@@ -29,16 +30,16 @@ const BASE_TILE_Y = 66;
 const TILE_OX = BASE_TILE_X * NATIVE_TILE_PX; // 52736
 const TILE_OY = BASE_TILE_Y * NATIVE_TILE_PX; // 33792
 
-// Crop box in z=7 @ 512px world coordinates covering 111.35E..113.11E, -6.75S..-8.38S
-// (all of Kabupaten Jombang + Nganjuk, Kediri, Mojokerto, Lamongan, Gresik, Surabaya, Pasuruan, Malang).
-const CROP_X = 53040;
-const CROP_Y = 34000;
-const CROP_W = 320;
-const CROP_H = 300;
+// Crop box in z=7 @ 512px world coordinates covering FULL JAWA TIMUR:
+// lng 110.48E..115.30E (Pacitan/Ngawi to Banyuwangi/Sumenep), lat -5.64S..-9.12S (Bawean to South Coast).
+const CROP_X = 52880;
+const CROP_Y = 33796;
+const CROP_W = 878;
+const CROP_H = 636;
 
 const MAX_ARCHIVE_FRAMES = 14;
 const MAX_ARCHIVE_AGE_SEC = 3 * 3600;
-const META_FRESH_MS = 60_000;
+const META_FRESH_MS = 30_000;
 const RADAR_DISK_DIR = path.join(healthDirectory, 'rainviewer-radar');
 
 export type RainViewerFrameMeta = {
@@ -130,10 +131,10 @@ function lerp(a: number, b: number, t: number): number {
  * - 54+   dBZ: Deep Red -> Violet-Crimson (#b91c1c -> #9333ea)
  */
 function colorForDbz(dbz: number): [number, number, number, number] {
-  if (dbz < 11.5) return [0, 0, 0, 0];
+  if (dbz < 9.5) return [0, 0, 0, 0];
   if (dbz < 18) {
-    const t = (dbz - 11.5) / 6.5;
-    return [lerp(74, 34, t), lerp(222, 197, t), lerp(128, 94, t), lerp(55, 165, t)];
+    const t = (dbz - 9.5) / 8.5;
+    return [lerp(74, 34, t), lerp(222, 197, t), lerp(128, 94, t), lerp(48, 170, t)];
   }
   if (dbz < 27) {
     const t = (dbz - 18) / 9;
@@ -173,7 +174,7 @@ function rememberGrid(stamp: number, dbz: Uint8Array) {
 async function persistGrid(stamp: number, dbz: Uint8Array) {
   try {
     await fs.mkdir(RADAR_DISK_DIR, {recursive: true});
-    const target = path.join(RADAR_DISK_DIR, `${stamp}.bin.gz`);
+    const target = path.join(RADAR_DISK_DIR, `${stamp}-jatim.bin.gz`);
     const exists = await fs.access(target).then(() => true, () => false);
     if (!exists) {
       const compressed = gzipSync(dbz, {level: 6});
@@ -188,23 +189,24 @@ async function persistGrid(stamp: number, dbz: Uint8Array) {
 
     const nowSec = Math.floor(Date.now() / 1000);
     const entries = await fs.readdir(RADAR_DISK_DIR).catch(() => []);
-    const stamps = entries
-      .map(name => /^(\d{10})\.bin\.gz$/.exec(name))
-      .filter((m): m is RegExpExecArray => !!m)
-      .map(m => Number(m[1]))
-      .sort((a, b) => a - b);
+    const parsed = entries
+      .map(name => ({name, match: /^(\d{10})(?:-jatim)?\.bin\.gz$/.exec(name)}))
+      .filter((item): item is {name: string; match: RegExpExecArray} => !!item.match)
+      .map(item => ({name: item.name, stamp: Number(item.match[1]), isJatim: item.name.endsWith('-jatim.bin.gz')}))
+      .sort((a, b) => a.stamp - b.stamp);
 
     const cutoff = nowSec - MAX_ARCHIVE_AGE_SEC;
-    const toRemove = new Set<number>();
-    for (const s of stamps) {
-      if (s < cutoff) toRemove.add(s);
+    const toRemove: string[] = [];
+    const keptJatim: Array<{name: string; stamp: number}> = [];
+    for (const item of parsed) {
+      if (!item.isJatim || item.stamp < cutoff) toRemove.push(item.name);
+      else keptJatim.push(item);
     }
-    const kept = stamps.filter(s => !toRemove.has(s));
-    while (kept.length > MAX_ARCHIVE_FRAMES + 2) {
-      toRemove.add(kept.shift()!);
+    while (keptJatim.length > MAX_ARCHIVE_FRAMES + 2) {
+      toRemove.push(keptJatim.shift()!.name);
     }
     await Promise.all(
-      [...toRemove].map(s => fs.unlink(path.join(RADAR_DISK_DIR, `${s}.bin.gz`)).catch(() => {})),
+      toRemove.map(name => fs.unlink(path.join(RADAR_DISK_DIR, name)).catch(() => {})),
     );
   } catch {
     // Disk cache is best-effort.
@@ -213,7 +215,7 @@ async function persistGrid(stamp: number, dbz: Uint8Array) {
 
 async function loadGridFromDisk(stamp: number): Promise<CachedGrid | null> {
   try {
-    const raw = await fs.readFile(path.join(RADAR_DISK_DIR, `${stamp}.bin.gz`));
+    const raw = await fs.readFile(path.join(RADAR_DISK_DIR, `${stamp}-jatim.bin.gz`));
     const unpacked = gunzipSync(raw);
     if (unpacked.byteLength !== CROP_W * CROP_H) return null;
     const dbz = new Uint8Array(unpacked.buffer, unpacked.byteOffset, unpacked.byteLength);
@@ -321,34 +323,48 @@ async function loadRainViewerGrid(stamp: number): Promise<CachedGrid | null> {
       }
       if (!info) return null;
 
-      // Fetch only the 2 native z=7 tiles covering Jombang & East Java in parallel.
-      const urlLeft = `${info.host}${info.path}/${NATIVE_TILE_PX}/${NATIVE_Z}/${BASE_TILE_X}/${BASE_TILE_Y}/2/0_0.png`;
-      const urlRight = `${info.host}${info.path}/${NATIVE_TILE_PX}/${NATIVE_Z}/${BASE_TILE_X + 1}/${BASE_TILE_Y}/2/0_0.png`;
-      const [pngLeft, pngRight] = await Promise.all([fetchNativeTilePng(urlLeft), fetchNativeTilePng(urlRight)]);
-
-      const [rawLeft, rawRight] = await Promise.all([
-        sharp(pngLeft).ensureAlpha().raw().toBuffer({resolveWithObject: true}),
-        sharp(pngRight).ensureAlpha().raw().toBuffer({resolveWithObject: true}),
+      // Fetch the 2x2 native z=7 tiles covering ALL of Jawa Timur + Madura + Bawean in parallel.
+      const urlTL = `${info.host}${info.path}/${NATIVE_TILE_PX}/${NATIVE_Z}/${BASE_TILE_X}/${BASE_TILE_Y}/2/0_0.png`;
+      const urlTR = `${info.host}${info.path}/${NATIVE_TILE_PX}/${NATIVE_Z}/${BASE_TILE_X + 1}/${BASE_TILE_Y}/2/0_0.png`;
+      const urlBL = `${info.host}${info.path}/${NATIVE_TILE_PX}/${NATIVE_Z}/${BASE_TILE_X}/${BASE_TILE_Y + 1}/2/0_0.png`;
+      const urlBR = `${info.host}${info.path}/${NATIVE_TILE_PX}/${NATIVE_Z}/${BASE_TILE_X + 1}/${BASE_TILE_Y + 1}/2/0_0.png`;
+      const [pngTL, pngTR, pngBL, pngBR] = await Promise.all([
+        fetchNativeTilePng(urlTL),
+        fetchNativeTilePng(urlTR),
+        fetchNativeTilePng(urlBL),
+        fetchNativeTilePng(urlBR),
       ]);
-      if (
-        rawLeft.info.width !== NATIVE_TILE_PX ||
-        rawLeft.info.height !== NATIVE_TILE_PX ||
-        rawRight.info.width !== NATIVE_TILE_PX ||
-        rawRight.info.height !== NATIVE_TILE_PX
-      ) {
-        return null;
+
+      const [rawTL, rawTR, rawBL, rawBR] = await Promise.all([
+        sharp(pngTL).ensureAlpha().raw().toBuffer({resolveWithObject: true}),
+        sharp(pngTR).ensureAlpha().raw().toBuffer({resolveWithObject: true}),
+        sharp(pngBL).ensureAlpha().raw().toBuffer({resolveWithObject: true}),
+        sharp(pngBR).ensureAlpha().raw().toBuffer({resolveWithObject: true}),
+      ]);
+      for (const raw of [rawTL, rawTR, rawBL, rawBR]) {
+        if (raw.info.width !== NATIVE_TILE_PX || raw.info.height !== NATIVE_TILE_PX) {
+          return null;
+        }
       }
 
       const dbz = new Uint8Array(CROP_W * CROP_H);
       for (let y = 0; y < CROP_H; y++) {
         const ty = CROP_Y - TILE_OY + y;
+        const isBottom = ty >= NATIVE_TILE_PX;
+        const ly = isBottom ? ty - NATIVE_TILE_PX : ty;
         const rowOff = y * CROP_W;
         for (let x = 0; x < CROP_W; x++) {
           const tx = CROP_X - TILE_OX + x;
           const isRight = tx >= NATIVE_TILE_PX;
           const lx = isRight ? tx - NATIVE_TILE_PX : tx;
-          const src = isRight ? rawRight.data : rawLeft.data;
-          const idx = (ty * NATIVE_TILE_PX + lx) * 4;
+          const src = isBottom
+            ? isRight
+              ? rawBR.data
+              : rawBL.data
+            : isRight
+              ? rawTR.data
+              : rawTL.data;
+          const idx = (ly * NATIVE_TILE_PX + lx) * 4;
           dbz[rowOff + x] = decodeRainViewerDbz(src[idx], src[idx + 1], src[idx + 2], src[idx + 3]);
         }
       }

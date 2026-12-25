@@ -117,6 +117,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
   const promptDecided=useRef(false);
   const autoplayInitialized=useRef(false);
   const restoredFrame=useRef('');
+  const followLatest=useRef(true);
 
   const forecastUrl=ready
     ?`/api/weather/bmkg-point?lat=${point.lat.toFixed(4)}&lng=${point.lng.toFixed(4)}${village?`&adm4=${encodeURIComponent(village)}`:''}`
@@ -134,7 +135,8 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
   });
 
   const frames=rain.data?.frames||EMPTY_FRAMES;
-  const frame=frames.find(item=>item.id===frameId)||frames.findLast(item=>item.kind==='past')||null;
+  const latestPastFrame=frames.findLast(item=>item.kind==='past')||null;
+  const frame=frames.find(item=>item.id===frameId)||latestPastFrame;
   const failedFrames=useRef(new Set<string>());
   const playback=useRef({playing,frames,frame});
   playback.current={playing,frames,frame};
@@ -230,6 +232,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
       if(villageEntry&&lat===null&&!camera?.position)setPendingVillage(code);
       setRainEnabled(params.get('radar')!=='0');
       restoredFrame.current=params.get('frame')||'';
+      followLatest.current=!restoredFrame.current;
       autoplayInitialized.current=params.get('play')==='0';
       setPlaying(false);
     };
@@ -297,7 +300,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
     return()=>clearTimeout(timer);
   },[promptOpen,gpsActiveLocked,placeInfo.gpsLabel]);
 
-  const sharedFrame=playing?'':frame?.id||'';
+  const sharedFrame=playing||!frame||frame.id===latestPastFrame?.id?'':frame.id;
   useEffect(()=>{
     if(!ready)return;
     const url=new URL(location.href);
@@ -317,7 +320,14 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
 
   useEffect(()=>{
     if(!frames.length)return;
-    setFrameId(id=>frames.some(item=>item.id===id)?id:frames.some(item=>item.id===restoredFrame.current)?restoredFrame.current:frames.findLast(item=>item.kind==='past')!.id);
+    const latestId=frames.findLast(item=>item.kind==='past')?.id||frames[frames.length-1].id;
+    setFrameId(id=>{
+      if(followLatest.current)return latestId;
+      if(frames.some(item=>item.id===id))return id;
+      if(restoredFrame.current&&frames.some(item=>item.id===restoredFrame.current))return restoredFrame.current;
+      followLatest.current=true;
+      return latestId;
+    });
     const pastCount=frames.filter(item=>item.kind==='past').length;
     if(!autoplayInitialized.current){
       autoplayInitialized.current=true;
@@ -449,7 +459,13 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
       setSheetPosition('peek');
     }
   }
-  const chooseFrame=useCallback((id:string)=>{setPlaying(false);setTileError('');setFrameId(id);},[]);
+  const chooseFrame=useCallback((id:string)=>{
+    setPlaying(false);
+    setTileError('');
+    const latestId=playback.current.frames.findLast(item=>item.kind==='past')?.id;
+    followLatest.current=!latestId||id===latestId;
+    setFrameId(id);
+  },[]);
   function togglePlayback(){
     if(playing){setPlaying(false);return;}
     failedFrames.current.clear();setTileError('');
@@ -516,7 +532,7 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
     onRetry:()=>{failedFrames.current.clear();rain.retry();setRetryTiles(value=>value+1);setTileError('');},
   };
   const mapCredit=frame?.source==='rainviewer'
-    ?'RADAR CUACA LIVE · KOMPOSIT DOPPLER (RAINVIEWER)'
+    ?'RADAR CUACA LIVE JAWA TIMUR · DOPPLER (RAINVIEWER)'
     :frame?.source==='librewxr'
       ?'RADAR CADANGAN OTOMATIS · LIBREWXR'
       :'PANTAUAN AKTUAL · SATELIT BMKG HIMAWARI-9';
