@@ -45,9 +45,12 @@ type CachedGrid = {
 
 const gridCache = new Map<number, CachedGrid>();
 let lastRefreshAt = 0;
+let blockedUntil = 0;
 let lastModifiedHeader: string | null = null;
 let lastEtagHeader: string | null = null;
 let refreshPending: Promise<number | null> | null = null;
+const BLOCKED_COOLDOWN_MS = 15 * 60_000;
+const POLITE_USER_AGENT = 'Pantau-Jombang/1.0 (+https://pantaujombang.web.id)';
 
 function lngToCropX(lng: number) {
   return REF_X + (lng - REF_LNG) * PX_PER_DEG - CROP_X;
@@ -222,13 +225,19 @@ async function loadGrid(stamp: number): Promise<CachedGrid | null> {
 
 export async function refreshBmkgRainFrame(force = false): Promise<number | null> {
   const now = Date.now();
+  if (now < blockedUntil) {
+    return gridCache.size > 0 ? Math.max(...gridCache.keys()) : null;
+  }
   if (!force && now - lastRefreshAt < REFRESH_TTL_MS && gridCache.size > 0) {
     return Math.max(...gridCache.keys());
   }
   if (refreshPending) return refreshPending;
 
   refreshPending = (async () => {
-    const headers: Record<string, string> = {Accept: 'image/png'};
+    const headers: Record<string, string> = {
+      Accept: 'image/png',
+      'User-Agent': POLITE_USER_AGENT,
+    };
     if (!force && lastModifiedHeader && gridCache.size > 0) {
       headers['If-Modified-Since'] = lastModifiedHeader;
     }
@@ -246,6 +255,11 @@ export async function refreshBmkgRainFrame(force = false): Promise<number | null
     if (response.status === 304 && gridCache.size > 0) {
       lastRefreshAt = Date.now();
       return Math.max(...gridCache.keys());
+    }
+
+    if (response.status === 403 || response.headers.get('cf-mitigated')) {
+      blockedUntil = Date.now() + BLOCKED_COOLDOWN_MS;
+      throw new Error(`BMKG Himawari HTTP ${response.status} (blocked)`);
     }
 
     if (!response.ok) {

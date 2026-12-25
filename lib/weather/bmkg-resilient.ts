@@ -3,11 +3,34 @@ import type {Position} from '@/lib/catalog';
 import {getForecast, unavailableForecast} from './server';
 import {getPointForecast, getRainFrames, unavailableRain} from './providers';
 import {BMKG_RAIN_ATTRIBUTION, BMKG_RAIN_IMAGE_URL, getBmkgRainHistory, sampleBmkgRainAt} from './bmkg-rain';
+import {
+  RAINVIEWER_ATTRIBUTION,
+  RAINVIEWER_SOURCE_URL,
+  getRainViewerHistory,
+  sampleRainViewerAt,
+} from './rainviewer-radar';
 import {RAIN_MAX_NATIVE_ZOOM, RAIN_TILE_STYLE} from './rain-palette';
-import {inJombang, villageByCode} from './regions';
-import {findRepresentativeVillageCode, resolveBmkgVillageForPoint} from './location-label';
+import {JOMBANG_CENTER, districtByCode, inJombang, villageByCode} from './regions';
+import {DISTRICT_CENTERS, findRepresentativeVillageCode, resolveBmkgVillageForPoint} from './location-label';
 import {bmkgDescriptionToWeatherCode} from './plain-language';
-import type {ForecastData, ForecastSlot, RadarData, RainFrame} from './types';
+import type {ForecastData, ForecastSlot, RadarData, RainFrame, SatelliteRain} from './types';
+
+const districtCenterByCode = new Map(DISTRICT_CENTERS.map(item => [item.code, item.position]));
+
+function resolveFallbackPointForAdm4(adm4: string): Position {
+  const village = villageByCode.get(adm4);
+  if (village) {
+    const center = districtCenterByCode.get(village.district);
+    if (center) return center;
+  }
+  return JOMBANG_CENTER;
+}
+
+async function sampleLiveRainAt(point: Position): Promise<SatelliteRain | null> {
+  const rv = await sampleRainViewerAt(point).catch(() => null);
+  if (rv) return rv;
+  return sampleBmkgRainAt(point).catch(() => null);
+}
 
 // ==================== RATE LIMIT & CACHE CONSTANTS ====================
 
@@ -241,19 +264,15 @@ export async function getResilientBmkgPointForecast(params: {
     };
   }
 
-  const satPromise = point ? sampleBmkgRainAt(point).catch(() => null) : Promise.resolve(null);
   const cached = bmkgForecastCache.get(targetAdm4);
+  const samplePoint = point ?? cached?.data.location?.position ?? resolveFallbackPointForAdm4(targetAdm4);
+  const satPromise = sampleLiveRainAt(samplePoint).catch(() => null);
 
   // Tier 1: Fresh BMKG cache hit (0 upstream requests!)
   if (cached && now - cached.fetchedAt <= BMKG_FORECAST_FRESH_MS) {
     const sat = await satPromise;
-    const effectiveSat =
-      sat ??
-      (!point && cached.data.location && inJombang(cached.data.location.position)
-        ? await sampleBmkgRainAt(cached.data.location.position).catch(() => null)
-        : null);
     return {
-      data: enrichBmkgForecast(cached.data, point, effectiveSat, now),
+      data: enrichBmkgForecast(cached.data, point, sat, now),
       statusCode: 200,
       cacheTier: 'bmkg-cache-fresh',
     };
@@ -264,10 +283,9 @@ export async function getResilientBmkgPointForecast(params: {
     try {
       const [bmkgData, sat] = await Promise.all([fetchBmkgForecastCoalesced(targetAdm4), satPromise]);
       const effectiveSat =
-        sat ??
-        (!point && bmkgData.location && inJombang(bmkgData.location.position)
-          ? await sampleBmkgRainAt(bmkgData.location.position).catch(() => null)
-          : null);
+        !point && bmkgData.location && inJombang(bmkgData.location.position)
+          ? (await sampleLiveRainAt(bmkgData.location.position).catch(() => null)) ?? sat
+          : sat;
       return {
         data: enrichBmkgForecast(bmkgData, point, effectiveSat, Date.now()),
         statusCode: 200,
@@ -314,19 +332,30 @@ export async function getResilientBmkgPointForecast(params: {
   }
 
   // Tier 4: Emergency Open-Meteo cached backup (only when BMKG is unreachable & uncached)
-  const fallbackPoint = point ?? cached?.data.location?.position ?? null;
-  if (fallbackPoint && inJombang(fallbackPoint)) {
+  const fallbackPoint = samplePoint;
+  if (inJombang(fallbackPoint)) {
     try {
       const backup = await fetchEmergencyOpenMeteo(fallbackPoint);
+      const requestedVillage = villageByCode.get(targetAdm4);
+      const requestedDistrict = requestedVillage ? districtByCode.get(requestedVillage.district) : null;
       return {
         data: {
           ...backup,
+          location:
+            !point && requestedVillage && requestedDistrict
+              ? {
+                  code: requestedVillage.code,
+                  village: requestedVillage.name,
+                  district: requestedDistrict.name,
+                  position: fallbackPoint,
+                }
+              : backup.location,
           satelliteRain: sat ?? backup.satelliteRain ?? null,
           meta: {
             ...backup.meta,
             status: 'stale',
             message:
-              'API Prakiraan BMKG sedang gangguan atau mencapai batas akses sementara. Menampilkan model cadangan otomatis (hanya prediksi); pantauan hujan utama tetap dari satelit BMKG Himawari-9.',
+              'API Prakiraan BMKG sedang gangguan atau mencapai batas akses sementara. Menampilkan model cadangan otomatis (hanya prediksi); pantauan hujan aktual tetap berasal dari radar cuaca live.',
           },
         },
         statusCode: 200,
@@ -366,6 +395,48 @@ export async function getResilientBmkgRainFrames(): Promise<{data: RadarData; ca
 
   const work = (async (): Promise<RadarData> => {
     const nowSec = Date.now() / 1000;
+
+    // Primary: RainViewer Live Doppler Radar (real ground radar dBZ remapped to WOFI/BMKG ramp, 13 frames / 2h)
+    const rv = await getRainViewerHistory().catch(() => ({frames: [], latestStamp: null, generated: null}));
+    const rvFresh = rv.latestStamp !== null && nowSec - rv.latestStamp <= 45 * 60;
+    if (rvFresh && rv.frames.length) {
+      const frames: RainFrame[] = rv.frames
+        .map(item => ({
+          id: item.id,
+          time: item.time,
+          kind: 'past' as const,
+          source: 'rainviewer' as const,
+          tileUrl: `/api/weather/radar/frame/${item.id}/{z}/{x}/{y}?style=${RAIN_TILE_STYLE}`,
+        }))
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      const age = nowSec - rv.latestStamp!;
+      const stale = age > 25 * 60;
+      const result: RadarData = {
+        meta: {
+          source: 'RainViewer',
+          sourceUrl: RAINVIEWER_SOURCE_URL,
+          retrievedAt: new Date().toISOString(),
+          sourceUpdatedAt: new Date(rv.latestStamp! * 1000).toISOString(),
+          status: stale ? 'stale' : 'available',
+          ...(stale
+            ? {message: 'Citra radar cuaca sedikit terlambat diperbarui. Perhatikan jam frame.'}
+            : {}),
+        },
+        enabled: true,
+        interpretationEnabled: false,
+        frames,
+        attribution: RAINVIEWER_ATTRIBUTION,
+        maxNativeZoom: RAIN_MAX_NATIVE_ZOOM,
+        cameraIndicators: [],
+      };
+      const stamp = Date.now();
+      radarCache = {data: result, fetchedAt: stamp};
+      lastGoodBmkgRadar = {data: result, fetchedAt: stamp};
+      return result;
+    }
+
+    // Secondary: BMKG Inderaja Himawari-9 (used automatically if RainViewer is unavailable and Inderaja is reachable)
     const bmkg = await getBmkgRainHistory().catch(() => ({frames: [], latestStamp: null}));
     const bmkgFresh = bmkg.latestStamp !== null && nowSec - bmkg.latestStamp <= 45 * 60;
 
@@ -406,7 +477,7 @@ export async function getResilientBmkgRainFrames(): Promise<{data: RadarData; ca
       return result;
     }
 
-    // Backup 1: Recent last-good BMKG Himawari-9 snapshot (up to 2 hours)
+    // Backup 1: Recent last-good live radar/satellite snapshot (up to 2 hours)
     if (lastGoodBmkgRadar && Date.now() - lastGoodBmkgRadar.fetchedAt <= RADAR_BMKG_STALE_MS) {
       const staleResult: RadarData = {
         ...lastGoodBmkgRadar.data,
@@ -415,14 +486,14 @@ export async function getResilientBmkgRainFrames(): Promise<{data: RadarData; ca
           retrievedAt: new Date().toISOString(),
           status: 'stale',
           message:
-            'Koneksi ke satelit BMKG Inderaja sedang terganggu. Menampilkan citra BMKG Himawari-9 tersimpan terakhir.',
+            'Koneksi ke sumber radar hujan sedang terganggu. Menampilkan citra hujan tersimpan terakhir.',
         },
       };
       radarCache = {data: staleResult, fetchedAt: Date.now()};
       return staleResult;
     }
 
-    // Backup 2: Emergency LibreWXR radar fallback ONLY when BMKG Inderaja is completely unavailable
+    // Backup 2: Emergency LibreWXR radar fallback ONLY when both primary radar & BMKG Inderaja are completely down
     try {
       const fallback = await getRainFrames();
       const pastOnly = fallback.frames.filter(item => item.kind === 'past');
@@ -433,7 +504,7 @@ export async function getResilientBmkgRainFrames(): Promise<{data: RadarData; ca
           ...fallback.meta,
           status: 'stale',
           message:
-            'Satelit BMKG Inderaja sedang gangguan sementara. Menampilkan peta hujan cadangan otomatis.',
+            'Sumber radar hujan utama sedang gangguan sementara. Menampilkan peta hujan cadangan otomatis.',
         },
       };
       radarCache = {data: emergency, fetchedAt: Date.now()};
@@ -448,7 +519,12 @@ export async function getResilientBmkgRainFrames(): Promise<{data: RadarData; ca
     const data = await work;
     return {
       data,
-      cacheTier: data.meta.source === 'BMKG' ? 'bmkg-radar-live' : 'radar-emergency-backup',
+      cacheTier:
+        data.meta.source === 'RainViewer'
+          ? 'rainviewer-radar-live'
+          : data.meta.source === 'BMKG'
+            ? 'bmkg-radar-live'
+            : 'radar-emergency-backup',
     };
   } finally {
     radarInflight = null;

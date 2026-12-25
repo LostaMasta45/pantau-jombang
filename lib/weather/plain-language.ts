@@ -178,6 +178,9 @@ export function summarizeWeatherForHumans(params: {
 }): HumanWeatherSummary {
   const {current, satelliteRain, upcomingSlots, alertImpact, now = Date.now()} = params;
   const hasSatellite = !!satelliteRain;
+  const isDopplerRadar = satelliteRain?.source === 'Radar Cuaca Live';
+  const liveTag = isDopplerRadar ? 'Radar' : 'Satelit';
+  const liveSourceText = isDopplerRadar ? 'radar cuaca aktual' : 'satelit BMKG Himawari-9';
   const satLevel = satelliteRain
     ? satelliteRain.level !== 'none'
       ? satelliteRain.level
@@ -185,15 +188,15 @@ export function summarizeWeatherForHumans(params: {
     : 'none';
   const satDirect = !!satelliteRain && satelliteRain.level !== 'none';
 
-  // 1. Live BMKG Himawari-9 satellite shows active rain right now (highest accuracy / ground truth)
+  // 1. Live Radar / Satellite shows active rain right now (highest accuracy / ground truth)
   if (satLevel === 'very-heavy') {
     return {
       tone: 'storm',
-      badgeText: satDirect ? 'Satelit: Hujan Sangat Lebat' : 'Satelit: Badai di Sekitar',
+      badgeText: satDirect ? `${liveTag}: Hujan Sangat Lebat` : `${liveTag}: Badai di Sekitar`,
       headline: satDirect
-        ? 'Terpantau awan hujan sangat lebat / badai tepat di lokasimu dari satelit BMKG.'
-        : 'Terpantau inti hujan sangat lebat di dekat lokasimu (±3 km) dari satelit BMKG.',
-      advice: 'Sebaiknya tunda perjalanan motor, hindari pohon besar, dan pantau peta satelit + CCTV.',
+        ? `Terpantau inti hujan sangat lebat / badai tepat di lokasimu dari ${liveSourceText}.`
+        : `Terpantau inti hujan sangat lebat di dekat lokasimu (±3,5 km) dari ${liveSourceText}.`,
+      advice: 'Sebaiknya tunda perjalanan motor, hindari pohon besar, dan pantau peta hujan + CCTV.',
       rainColor: '#dc2626',
       isSatelliteLive: true,
     };
@@ -202,10 +205,10 @@ export function summarizeWeatherForHumans(params: {
   if (satLevel === 'heavy') {
     return {
       tone: 'rain',
-      badgeText: satDirect ? 'Satelit: Hujan Deras' : 'Satelit: Deras di Sekitar',
+      badgeText: satDirect ? `${liveTag}: Hujan Deras` : `${liveTag}: Deras di Sekitar`,
       headline: satDirect
-        ? 'Terpantau awan hujan deras tepat di lokasimu dari satelit BMKG Himawari-9.'
-        : 'Awan hujan deras terpantau dekat lokasimu (±3 km) dari satelit BMKG.',
+        ? `Terpantau hujan deras tepat di lokasimu dari ${liveSourceText}.`
+        : `Inti hujan deras terpantau dekat lokasimu (±3,5 km) dari ${liveSourceText}.`,
       advice: 'Siapkan jas hujan, hati-hati jalan licin, dan cek CCTV sekitar sebelum berangkat.',
       rainColor: '#f97316',
       isSatelliteLive: true,
@@ -215,10 +218,10 @@ export function summarizeWeatherForHumans(params: {
   if (satLevel === 'moderate') {
     return {
       tone: 'watch',
-      badgeText: satDirect ? 'Satelit: Hujan Sedang' : 'Satelit: Hujan di Sekitar',
+      badgeText: satDirect ? `${liveTag}: Hujan Sedang` : `${liveTag}: Hujan di Sekitar`,
       headline: satDirect
-        ? 'Terpantau awan hujan sedang mulai menguat di lokasimu dari satelit BMKG.'
-        : 'Awan hujan sedang terpantau dalam radius ±3 km dari lokasimu.',
+        ? `Terpantau hujan sedang mulai menguat di lokasimu dari ${liveSourceText}.`
+        : `Inti hujan sedang terpantau dalam radius ±3,5 km dari lokasimu.`,
       advice: 'Jalan mulai basah/licin. Siapkan jas hujan bila hendak berkendara.',
       rainColor: '#eab308',
       isSatelliteLive: true,
@@ -228,26 +231,41 @@ export function summarizeWeatherForHumans(params: {
   if (satLevel === 'light') {
     return {
       tone: 'watch',
-      badgeText: satDirect ? 'Satelit: Gerimis – Ringan' : 'Satelit: Gerimis di Sekitar',
+      badgeText: satDirect ? `${liveTag}: Gerimis – Ringan` : `${liveTag}: Gerimis di Sekitar`,
       headline: satDirect
-        ? 'Terpantau awan gerimis hingga hujan ringan di sekitarmu dari satelit BMKG.'
-        : 'Ada awan hujan ringan dalam radius ±3 km dari lokasimu.',
+        ? `Terpantau gerimis hingga hujan ringan di sekitarmu dari ${liveSourceText}.`
+        : `Ada awan hujan ringan dalam radius ±3,5 km dari lokasimu.`,
       advice: 'Bawa payung atau jas hujan tipis untuk jaga-jaga saat beraktivitas di luar.',
       rainColor: '#16a34a',
       isSatelliteLive: true,
     };
   }
 
-  // 2. Satelit BMKG Himawari-9 shows NO active rain right now.
+  // 2. If live radar/satellite is temporarily unavailable, never falsely claim "Aman · Tidak Hujan"
+  // when the active forecast slot itself reports rain or measurable precipitation.
+  if (!hasSatellite && current && (isRainyWeatherDescription(current.description) || (current.precipitation ?? 0) >= 0.3)) {
+    const descLower = current.description.toLocaleLowerCase('id');
+    const isHeavy = descLower.includes('petir') || descLower.includes('badai') || descLower.includes('lebat') || descLower.includes('deras');
+    return {
+      tone: isHeavy ? 'rain' : 'watch',
+      badgeText: `Prakiraan: ${current.description}`,
+      headline: `${current.description} terindikasi pada data prakiraan jam ini (radar langsung sedang dimuat ulang).`,
+      advice: 'Tetap waspada jalan licin dan periksa warna peta hujan serta CCTV terdekat untuk kondisi langsung.',
+      rainColor: isHeavy ? '#f97316' : '#eab308',
+      isSatelliteLive: false,
+    };
+  }
+
+  // 3. Live radar/satellite shows NO active rain right now.
   // Be honest if BMKG has a regional early warning (which is still a prediction/potensi).
   if (alertImpact.status === 'inside') {
     return {
       tone: 'storm',
-      badgeText: 'Satelit Kering · Peringatan BMKG',
+      badgeText: `${liveTag} Kering · Peringatan BMKG`,
       headline:
-        'Satelit BMKG belum melihat hujan di titikmu sekarang, namun ada peringatan dini potensi cuaca ekstrem BMKG.',
+        `Pantauan ${liveSourceText} belum melihat hujan di titikmu sekarang, namun ada peringatan dini potensi cuaca ekstrem BMKG.`,
       advice:
-        'Peringatan dini bersifat prediksi dan bisa berbeda dari kondisi nyata, tetap pantau warna peta satelit & CCTV.',
+        'Peringatan dini bersifat prediksi dan bisa berbeda dari kondisi nyata, tetap pantau warna peta hujan & CCTV.',
       rainColor: '#dc2626',
       isSatelliteLive: hasSatellite,
     };
@@ -265,10 +283,10 @@ export function summarizeWeatherForHumans(params: {
       tone: 'calm',
       badgeText: 'Tidak Hujan · Info BMKG',
       headline: hasSatellite
-        ? 'Pantauan satelit BMKG tidak menunjukkan awan hujan di lokasimu saat ini.'
+        ? `Pantauan ${liveSourceText} tidak menunjukkan inti hujan di lokasimu saat ini.`
         : 'Belum terpantau hujan aktif di lokasimu saat ini.',
       advice:
-        'Ada peringatan dini BMKG (prediksi) di wilayah Jombang lain — cek peta satelit bila hendak bepergian.',
+        'Ada peringatan dini BMKG (prediksi) di wilayah Jombang lain — cek peta hujan bila hendak bepergian.',
       rainColor: '#145f4c',
       isSatelliteLive: hasSatellite,
     };
@@ -277,9 +295,9 @@ export function summarizeWeatherForHumans(params: {
   if (futureRainSlot) {
     return {
       tone: 'calm',
-      badgeText: hasSatellite ? 'Satelit: Tidak Hujan' : 'Aman · Belum Hujan',
+      badgeText: hasSatellite ? `${liveTag}: Tidak Hujan` : 'Aman · Belum Hujan',
       headline: hasSatellite
-        ? 'Satelit BMKG Himawari-9 tidak mendeteksi awan hujan di lokasimu saat ini.'
+        ? `Pantauan ${liveSourceText} tidak mendeteksi inti hujan di lokasimu saat ini.`
         : `${current?.description || 'Berawan'} — belum terpantau hujan aktif sekarang.`,
       advice: `Prakiraan BMKG (hanya prediksi, bisa meleset) mencatat potensi ${futureRainSlot.description} sekitar ${formatHourWib(futureRainSlot.time)}.`,
       rainColor: '#145f4c',
@@ -289,37 +307,42 @@ export function summarizeWeatherForHumans(params: {
 
   return {
     tone: 'calm',
-    badgeText: hasSatellite ? 'Satelit: Tidak Hujan' : 'Aman · Tidak Hujan',
+    badgeText: hasSatellite ? `${liveTag}: Tidak Hujan` : 'Aman · Tidak Hujan',
     headline: hasSatellite
-      ? 'Satelit BMKG Himawari-9 tidak mendeteksi awan hujan aktif di sekitarmu saat ini.'
+      ? `Pantauan ${liveSourceText} tidak mendeteksi inti hujan aktif di sekitarmu saat ini.`
       : `${current?.description || 'Cerah berawan'} dan belum tampak awan hujan aktif di sekitarmu.`,
-    advice: 'Kondisi cukup kondusif untuk beraktivitas. Cek warna peta satelit & CCTV untuk kondisi nyata.',
+    advice: 'Kondisi cukup kondusif untuk beraktivitas. Cek warna peta hujan & CCTV untuk kondisi nyata.',
     rainColor: '#145f4c',
     isSatelliteLive: hasSatellite,
   };
 }
 
-export function describeSatelliteRainShort(sat: SatelliteRain | null | undefined): {
+export function describeSatelliteRainShort(sat: SatelliteRain | null | undefined, loading = false): {
   value: string;
   note: string;
   color: string;
 } {
   if (!sat) {
-    return {value: 'Memuat…', note: 'Satelit BMKG Himawari-9', color: 'var(--muted-foreground)'};
+    return {
+      value: loading ? 'Memuat…' : 'Belum terbaca',
+      note: 'Radar Cuaca Live',
+      color: 'var(--muted-foreground)',
+    };
   }
+  const sourceNote = sat.source === 'Radar Cuaca Live' ? 'Aktual · Radar Live' : 'Aktual · Himawari-9';
   const active = sat.level !== 'none' ? sat.level : sat.nearbyLevel;
   const nearbySuffix = sat.level === 'none' && sat.nearbyLevel !== 'none' ? ' (±3 km)' : '';
   switch (active) {
     case 'very-heavy':
-      return {value: `Badai${nearbySuffix}`, note: 'Aktual · Himawari-9', color: '#dc2626'};
+      return {value: `Badai${nearbySuffix}`, note: sourceNote, color: '#dc2626'};
     case 'heavy':
-      return {value: `Deras${nearbySuffix}`, note: 'Aktual · Himawari-9', color: '#f97316'};
+      return {value: `Deras${nearbySuffix}`, note: sourceNote, color: '#f97316'};
     case 'moderate':
-      return {value: `Sedang${nearbySuffix}`, note: 'Aktual · Himawari-9', color: '#eab308'};
+      return {value: `Sedang${nearbySuffix}`, note: sourceNote, color: '#eab308'};
     case 'light':
-      return {value: `Ringan${nearbySuffix}`, note: 'Aktual · Himawari-9', color: '#16a34a'};
+      return {value: `Ringan${nearbySuffix}`, note: sourceNote, color: '#16a34a'};
     default:
-      return {value: 'Tidak Hujan', note: 'Aktual · Himawari-9', color: 'var(--primary)'};
+      return {value: 'Tidak Hujan', note: sourceNote, color: 'var(--primary)'};
   }
 }
 

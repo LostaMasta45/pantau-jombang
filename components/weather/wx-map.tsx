@@ -160,7 +160,11 @@ export default function WxMap(props:Props){
       };
       for(const frame of wanted){
         const existing=layers.current.get(frame.id);if(existing){if(existing.loaded)activate(frame,existing);continue;}
-        const attribution=frame.source==='librewxr'?'<a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> / NOAA / Open-Meteo':'<a href="https://inderaja.bmkg.go.id/" target="_blank" rel="noopener">BMKG Inderaja</a> · Himawari-9';
+        const attribution=frame.source==='rainviewer'
+          ?'<a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Radar Cuaca Live'
+          :frame.source==='librewxr'
+            ?'<a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> / NOAA / Open-Meteo'
+            :'<a href="https://inderaja.bmkg.go.id/" target="_blank" rel="noopener">BMKG Inderaja</a> · Himawari-9';
         const layer=L.tileLayer(frame.tileUrl,{pane:'wxRain',className:'wx-rain-tiles',tileSize:256,minNativeZoom:5,maxNativeZoom:RAIN_MAX_NATIVE_ZOOM,maxZoom:19,opacity:0,keepBuffer:0,updateWhenIdle:true,updateWhenZooming:false,attribution});
         const entry:RainLayer={layer,loaded:false,failed:false};layers.current.set(frame.id,entry);
         layer.on('loading',()=>{entry.failed=false;entry.loaded=false;if(latest.current.frame?.id===frame.id)reportCoverage();});

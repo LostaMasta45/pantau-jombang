@@ -54,21 +54,22 @@ export function RadarPanel({active=true}:{active?:boolean}){
   const unavailable=!!error||data?.meta.status==='unavailable'||(!!data&&!data.enabled);
   const isStale=data?.meta.status==='stale';
   const pillState=unavailable?'off':isStale?'stale':'live';
-  const pillLabel=loading&&!data?'Menghubungkan…':unavailable?'Belum tersedia':isStale?'Data terakhir (cache)':'Satelit BMKG Aktif';
+  const isRainViewer=data?.meta.source==='RainViewer';
+  const pillLabel=loading&&!data?'Menghubungkan…':unavailable?'Belum tersedia':isStale?'Data terakhir (cache)':isRainViewer?'Radar Live Aktif':'Satelit BMKG Aktif';
 
-  return <section className="weather-radar" aria-label="Ringkasan pantauan hujan BMKG Himawari-9">
+  return <section className="weather-radar" aria-label="Ringkasan pantauan hujan aktual Jombang">
     <div className="radar-availability" role="status" aria-live="polite">
       <div className="radar-live-head">
-        <strong>{loading&&!data?'Memuat satelit BMKG Himawari-9…':unavailable?'Peta hujan belum tersedia':'Pantauan Satelit BMKG Himawari-9'}</strong>
+        <strong>{loading&&!data?'Memuat radar hujan terbaru…':unavailable?'Peta hujan belum tersedia':isRainViewer?'Pantauan Radar Cuaca Live':'Pantauan Satelit BMKG Himawari-9'}</strong>
         <span className="radar-live-pill" data-state={pillState}><i aria-hidden="true"/>{pillLabel}</span>
       </div>
       <p>
         {latest
-          ?`Pantauan satelit terbaru: ${weatherTime(latest.time,true)}${pastFrames.length?` · ${pastFrames.length} frame rekaman`:''}.`
-          :'Waktu frame satelit belum tersedia.'}
+          ?`Pantauan radar terbaru: ${weatherTime(latest.time,true)}${pastFrames.length?` · ${pastFrames.length} frame rekaman`:''}.`
+          :'Waktu frame hujan belum tersedia.'}
       </p>
-      {isStale&&<p className="weather-message">Menampilkan citra satelit BMKG terakhir yang tersimpan sementara upstream diperbarui. Perhatikan jam frame di atas.</p>}
-      {unavailable&&<><p>Data satelit hujan belum dapat dimuat. Tayangan CCTV tetap tersedia seperti biasa.</p><Retry onRetry={retry}/></>}
+      {isStale&&<p className="weather-message">Menampilkan citra hujan terakhir yang tersimpan sementara upstream diperbarui. Perhatikan jam frame di atas.</p>}
+      {unavailable&&<><p>Data radar hujan belum dapat dimuat. Tayangan CCTV tetap tersedia seperti biasa.</p><Retry onRetry={retry}/></>}
     </div>
 
     <div className="radar-honest-note" role="note">

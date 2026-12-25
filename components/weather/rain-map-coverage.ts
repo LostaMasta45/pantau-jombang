@@ -15,7 +15,7 @@ export function readRainMapCoverage(layer:HTMLElement,viewport:DOMRect):Coverage
     if(right<=left||bottom<=top||box.width<=0||box.height<=0)continue;
     seen=true;
     if(!image.complete||!image.naturalWidth){incomplete=true;continue;}
-    if(image.naturalWidth<2||image.naturalHeight<2){unreadable=true;continue;}
+    if(image.naturalWidth<1||image.naturalHeight<1){unreadable=true;continue;}
     try{
       let data=pixels.get(image);
       if(!data){

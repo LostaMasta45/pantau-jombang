@@ -7,6 +7,7 @@ import type {HealthEvent, HealthReason, HealthSnapshot} from '../lib/camera-heal
 import {fingerprint, validSample, probeFailure, sharedSourceFailure, type Evidence} from '../lib/health/analysis';
 import {acquireLock, atomicJson, consumeRequests, readHistory, readSnapshot, retentionMs, historyLimit, storageSize} from '../lib/health/store';
 import {refreshBmkgRainFrame} from '../lib/weather/bmkg-rain';
+import {refreshRainViewerLatest} from '../lib/weather/rainviewer-radar';
 
 const once = process.argv.includes('--once');
 const PROBE_INTERVAL_MS = Math.max(300_000, Number(process.env.HEALTH_PROBE_INTERVAL_MS || 900_000)); // 15m default
@@ -119,8 +120,9 @@ async function checkLive(id: number) {
 function pollBmkgRain() {
   if (stopping || Date.now() - rainCheckedAt < 300_000) return;
   rainCheckedAt = Date.now();
-  // Best-effort archive refresh of BMKG Himawari-9 rain frames; never interrupts camera probing.
-  void refreshBmkgRainFrame(true).catch(() => {});
+  // Best-effort refresh of live Doppler radar + BMKG Himawari-9 archive; never interrupts camera probing.
+  void refreshRainViewerLatest().catch(() => {});
+  void refreshBmkgRainFrame(false).catch(() => {});
 }
 function persist(force = false) {
   persistChain = persistChain.then(async () => {

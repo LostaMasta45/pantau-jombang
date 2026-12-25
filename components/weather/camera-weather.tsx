@@ -107,8 +107,8 @@ export function CameraWeather({
     [current,data?.satelliteRain,upcomingSlots,alertImpact,now],
   );
   const satShort=useMemo(
-    ()=>describeSatelliteRainShort(data?.satelliteRain??null),
-    [data?.satelliteRain],
+    ()=>describeSatelliteRainShort(data?.satelliteRain??null,forecast.loading),
+    [data?.satelliteRain,forecast.loading],
   );
 
   const locationLabel=data?.location
@@ -195,7 +195,7 @@ export function CameraWeather({
                     <span>{summary.badgeText}</span>
                   </span>
                   <span className="cw-source-tag">
-                    {summary.isSatelliteLive?'LIVE SATELIT':'BMKG'} · WIB
+                    {summary.isSatelliteLive?(data.satelliteRain?.source==='Radar Cuaca Live'?'LIVE RADAR':'LIVE SATELIT'):'BMKG'} · WIB
                   </span>
                 </div>
 
@@ -230,7 +230,7 @@ export function CameraWeather({
                 >
                   <Satellite size={18} aria-hidden="true"/>
                   <div>
-                    <strong>Satelit BMKG Himawari-9 (Aktual): {satShort.value}</strong>
+                    <strong>{data.satelliteRain.source==='Radar Cuaca Live'?'Radar Cuaca Live (Aktual)':'Satelit BMKG Himawari-9 (Aktual)'}: {satShort.value}</strong>
                     <p>
                       {data.satelliteRain.label}
                       {data.satelliteRain.observedAt?` · Pantauan ${weatherTime(data.satelliteRain.observedAt)}`:''}

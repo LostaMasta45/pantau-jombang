@@ -120,17 +120,19 @@ export function RainTimeline({data,coverage,frame,displayedId,playing,enabled,er
   const unavailable=error||(data&&(!data.enabled||!frames.length)?data.meta.message||'Belum ada gambar hujan yang dapat ditampilkan.':'');
   const waiting=enabled&&!unavailable&&(!frame||displayedId!==frame.id||coverage.frameId!==frame.id||coverage.state==='loading');
   const state=!enabled?'disabled':unavailable?'error':waiting?'loading':coverage.state;
+  const isRainViewer=frame?.source==='rainviewer'||(!frame&&data?.meta.source==='RainViewer');
   const isBmkg=frame?.source==='bmkg-himawari'||(!frame&&data?.meta.source==='BMKG');
-  const isEmergencyBackup=!!data&&data.meta.source!=='BMKG';
+  const isPrimaryLive=isRainViewer||isBmkg;
+  const isEmergencyBackup=!!data&&!isPrimaryLive;
   const status=state==='disabled'?{title:'Peta hujan sedang dimatikan',detail:'Nyalakan tombol di atas untuk melihat area hujan di Jombang.',Icon:Info}
     :state==='error'?{title:'Peta hujan belum tersedia',detail:unavailable,Icon:TriangleAlert}
-    :state==='loading'?{title:'Memuat citra satelit BMKG…',detail:'Menyiapkan lapisan warna hujan terbaru.',Icon:LoaderCircle}
-    :state==='painted'?{title:'Terpantau hujan di sebagian peta',detail:isBmkg?'Lihat warna hijau, kuning, oranye, atau merah di peta untuk tahu daerah yang sedang hujan dari satelit BMKG Himawari-9.':'Satelit BMKG sedang gangguan sementara — menampilkan peta hujan cadangan otomatis.',Icon:CloudRain}
-    :state==='empty'?{title:'Belum tampak hujan di area peta',detail:'Pantauan satelit BMKG saat ini terlihat bersih. Kondisi lokal tetap bisa berubah sewaktu-waktu.',Icon:Cloud}
+    :state==='loading'?{title:'Memuat radar hujan terbaru…',detail:'Menyiapkan lapisan warna hujan terbaru.',Icon:LoaderCircle}
+    :state==='painted'?{title:'Terpantau hujan di sebagian peta',detail:isRainViewer?'Lihat warna hijau, kuning, oranye, atau merah di peta untuk tahu daerah yang sedang hujan dari radar Doppler live.':isBmkg?'Lihat warna hijau, kuning, oranye, atau merah di peta untuk tahu daerah yang sedang hujan dari satelit BMKG Himawari-9.':'Sumber radar utama sedang gangguan sementara — menampilkan peta hujan cadangan otomatis.',Icon:CloudRain}
+    :state==='empty'?{title:'Belum tampak hujan di area peta',detail:'Pantauan radar cuaca saat ini terlihat bersih. Kondisi lokal tetap bisa berubah sewaktu-waktu.',Icon:Cloud}
     :{title:'Memeriksa cakupan hujan',detail:'Geser atau perkecil peta sedikit bila area hujan belum terbaca.',Icon:Info};
   const sequence=frames.filter(item=>item.kind===frame?.kind);
   const intervals=sequence.slice(1).map((item,i)=>(Date.parse(item.time)-Date.parse(sequence[i].time))/60000).filter(value=>Number.isFinite(value)&&value>0);
-  const interval=intervals.length&&intervals.every(value=>value===intervals[0])?intervals[0]:(isBmkg?10:null);
+  const interval=intervals.length&&intervals.every(value=>value===intervals[0])?intervals[0]:(isPrimaryLive?10:null);
   const StatusIcon=status.Icon;
   const frameIndex=frames.findIndex(item=>item.id===frame?.id);
 
@@ -139,10 +141,10 @@ export function RainTimeline({data,coverage,frame,displayedId,playing,enabled,er
       <header className="wx-rain-intro">
         <span className="wx-rain-eyebrow">
           <Satellite size={13} aria-hidden="true"/>
-          {isEmergencyBackup?'RADAR CADANGAN OTOMATIS':'100% SATELIT BMKG HIMAWARI-9'}
+          {isEmergencyBackup?'RADAR CADANGAN OTOMATIS':isRainViewer?'RADAR CUACA LIVE · DOPPLER':'SATELIT BMKG HIMAWARI-9'}
         </span>
         <h2>Pantau arah gerak hujan nyata.</h2>
-        <p>Tekan tombol Putar untuk melihat pergerakan awan hujan aktual hingga 2 jam terakhir — apakah sedang mendekat atau menjauh dari lokasimu.</p>
+        <p>Tekan tombol Putar untuk melihat pergerakan hujan aktual hingga 2 jam terakhir — apakah sedang mendekat atau menjauh dari lokasimu.</p>
       </header>
 
       <div className="wx-timeline-top">
@@ -152,7 +154,7 @@ export function RainTimeline({data,coverage,frame,displayedId,playing,enabled,er
           <i aria-hidden="true"/>
         </button>
         <span className="wx-frame-chip">
-          {isEmergencyBackup?'Cadangan':'Live BMKG'}
+          {isEmergencyBackup?'Cadangan':isRainViewer?'Live Radar':'Live BMKG'}
           {frameIndex>=0&&<span>{String(frameIndex+1).padStart(2,'0')} / {String(frames.length).padStart(2,'0')}</span>}
         </span>
       </div>
@@ -193,7 +195,7 @@ export function RainTimeline({data,coverage,frame,displayedId,playing,enabled,er
         ):(
           <div className="tc-bmkg-mode-badge">
             <History size={15} aria-hidden="true"/>
-            <span>{isEmergencyBackup?'Riwayat radar cadangan → Live':'Riwayat aktual BMKG → Live'}</span>
+            <span>{isEmergencyBackup?'Riwayat radar cadangan → Live':isRainViewer?'Riwayat radar aktual → Live':'Riwayat aktual BMKG → Live'}</span>
           </div>
         )}
         <label className="wx-speed-control">
@@ -223,12 +225,12 @@ export function RainTimeline({data,coverage,frame,displayedId,playing,enabled,er
             <div className="wx-rain-accordion-content">
               <dl>
                 <div><dt>Gambar di peta</dt><dd>{!enabled?'Lapisan dimatikan':displayed?<time dateTime={displayed.time}>{weatherTime(displayed.time,true)}</time>:'Belum ada gambar siap'}</dd></div>
-                <div><dt>Sumber aktif</dt><dd>{frame?.source==='librewxr'?'LibreWXR (cadangan otomatis saat BMKG gangguan)':'BMKG Inderaja · Satelit Himawari-9 Jatim'}</dd></div>
+                <div><dt>Sumber aktif</dt><dd>{frame?.source==='rainviewer'?'RainViewer · Komposit Radar Doppler Live (skala dBZ WOFI/BMKG)':frame?.source==='librewxr'?'LibreWXR (cadangan otomatis saat radar utama gangguan)':'BMKG Inderaja · Satelit Himawari-9 Jatim'}</dd></div>
                 <div><dt>Pembaruan sumber</dt><dd>{weatherTime(data?.meta.sourceUpdatedAt||null,true)}</dd></div>
               </dl>
-              <p>Peta hujan utama bersumber 100% dari citra Potensi Hujan Satelit BMKG Himawari-9 Jawa Timur tiap 10 menit (tanpa prediksi model global). Bila server BMKG sedang gangguan, sistem otomatis memakai radar cadangan sementara. Untuk radar Doppler darat langsung, buka WOFI BMKG Juanda.</p>
-              <a href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_RP_Jatim.png" target="_blank" rel="noopener noreferrer">BMKG Inderaja · Himawari-9 Jatim<ExternalLink size={13} aria-hidden="true"/></a><br/>
-              <a href="https://stamet-juanda.bmkg.go.id/radar/" target="_blank" rel="noopener noreferrer">Buka Radar Doppler WOFI BMKG Juanda<ExternalLink size={13} aria-hidden="true"/></a>
+              <p>Peta hujan utama menggunakan data komposit radar Doppler live (RainViewer) yang diperbarui tiap 10 menit dengan skala warna hijau–kuning–oranye–merah setara radar WOFI BMKG. Bila perlu perbandingan langsung dengan stasiun Juanda, buka portal WOFI BMKG.</p>
+              <a href="https://stamet-juanda.bmkg.go.id/radar/" target="_blank" rel="noopener noreferrer">Buka Radar Doppler WOFI BMKG Juanda<ExternalLink size={13} aria-hidden="true"/></a><br/>
+              <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">Sumber Komposit Radar · RainViewer<ExternalLink size={13} aria-hidden="true"/></a>
             </div>
           </Accordion.Content>
         </Accordion.Item>

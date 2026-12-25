@@ -19,8 +19,21 @@ const utc=(value:unknown)=>{const text=str(value).trim().replace(' ','T');return
 function meta(sourceUrl:string,sourceUpdatedAt:string|null,status:WeatherMeta['status']='available'):WeatherMeta{return {source:'BMKG',sourceUrl,retrievedAt:new Date().toISOString(),sourceUpdatedAt,status};}
 
 async function readSource(url:string,ttl:number,maxBytes:number,kind:'json'|'xml',fresh=false){
-  const response=await fetch(url,{...(fresh?{cache:'no-store' as const}:{next:{revalidate:ttl}}),signal:AbortSignal.timeout(7500),redirect:'error',headers:{Accept:kind==='json'?'application/json':'application/xml, text/xml',...(fresh?{'Cache-Control':'no-cache'}:{})}});
-  if(!response.ok)throw new Error(`BMKG HTTP ${response.status}`);
+  let currentUrl=url;
+  let response:Response|null=null;
+  for(let hop=0;hop<3;hop++){
+    response=await fetch(currentUrl,{...(fresh?{cache:'no-store' as const}:{next:{revalidate:ttl}}),signal:AbortSignal.timeout(9000),redirect:'manual',headers:{'User-Agent':'Pantau-Jombang/1.0 (+https://pantaujombang.web.id)',Accept:kind==='json'?'application/json':'application/xml, text/xml',...(fresh?{'Cache-Control':'no-cache'}:{})}});
+    if(response.status>=300&&response.status<400){
+      const loc=response.headers.get('location');
+      if(!loc)throw new Error(`BMKG HTTP ${response.status}`);
+      const next=new URL(loc,currentUrl);
+      if(next.protocol!=='https:'||!/^(?:www\.|api\.|data\.)?bmkg\.go\.id$/i.test(next.hostname))throw new Error('Unexpected BMKG redirect host');
+      currentUrl=next.href;
+      continue;
+    }
+    break;
+  }
+  if(!response||!response.ok)throw new Error(`BMKG HTTP ${response?.status??'error'}`);
   if(!response.headers.get('content-type')?.toLowerCase().includes(kind))throw new Error('BMKG returned an unexpected content type');
   if(Number(response.headers.get('content-length')||0)>maxBytes)throw new Error('BMKG response exceeds limit');
   if(!response.body)throw new Error('BMKG response has no body');
@@ -33,7 +46,7 @@ async function readSource(url:string,ttl:number,maxBytes:number,kind:'json'|'xml
 export function unavailableForecast(message='Prakiraan BMKG belum dapat dimuat. Coba lagi sebentar.'):ForecastData{return {meta:{...meta(FORECAST_SOURCE,null,'unavailable'),message},location:null,slots:[]};}
 export async function getForecast(code:string):Promise<ForecastData>{
   const village=villageByCode.get(code);if(!village)throw new Error('Unknown Jombang village');
-  const {text}=await readSource(`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${code}`,1800,512000,'json');
+  const {text}=await readSource(`https://www.bmkg.go.id/publik/cuaca/${code}`,1800,512000,'json');
   const body=object(JSON.parse(text)),data=list(body.data).map(object);
   const record=data.find(item=>str(object(item.lokasi).adm4)===code);
   const location=object(record?.lokasi??body.lokasi);

@@ -515,7 +515,11 @@ export function WeatherWorkspace({cameras}:{cameras:Camera[]}){
     onEnabled:()=>{setRainEnabled(value=>!value);setPlaying(false);},
     onRetry:()=>{failedFrames.current.clear();rain.retry();setRetryTiles(value=>value+1);setTileError('');},
   };
-  const mapCredit=frame?.source==='librewxr'?'RADAR CADANGAN OTOMATIS · LIBREWXR (BMKG GANGGUAN)':'100% PANTAUAN AKTUAL · SATELIT BMKG HIMAWARI-9';
+  const mapCredit=frame?.source==='rainviewer'
+    ?'RADAR CUACA LIVE · KOMPOSIT DOPPLER (RAINVIEWER)'
+    :frame?.source==='librewxr'
+      ?'RADAR CADANGAN OTOMATIS · LIBREWXR'
+      :'PANTAUAN AKTUAL · SATELIT BMKG HIMAWARI-9';
 
   return (
     <LazyMotion features={loadFeatures} strict>

@@ -4,6 +4,7 @@ import type {Position} from '@/lib/catalog';
 import type {ForecastData,ForecastSlot,RadarData,RainFrame} from './types';
 import {RAIN_COLOR_SCHEME,RAIN_MAX_NATIVE_ZOOM,RAIN_TILE_STYLE} from './rain-palette';
 import {BMKG_RAIN_ATTRIBUTION,BMKG_RAIN_IMAGE_URL,getBmkgRainHistory,renderBmkgRainTile,sampleBmkgRainAt} from './bmkg-rain';
+import {RAINVIEWER_ATTRIBUTION,RAINVIEWER_SOURCE_URL,getRainViewerHistory,renderRainViewerTile,sampleRainViewerAt} from './rainviewer-radar';
 
 const OPEN_METEO='https://api.open-meteo.com/v1/forecast';
 const LIBRE='https://api.librewxr.net';
@@ -50,7 +51,7 @@ export async function getPointForecast(point:Position):Promise<ForecastData>{
   const url=new URL(OPEN_METEO);url.search=new URLSearchParams({latitude,longitude,timezone:'UTC',forecast_days:'3',past_hours:'1',current:variables,hourly:variables+',precipitation_probability'}).toString();
   const [body,satResult]=await Promise.all([
     json(url.href,900),
-    sampleBmkgRainAt(point).catch(()=>null),
+    sampleRainViewerAt(point).catch(()=>null).then(rv=>rv??sampleBmkgRainAt(point).catch(()=>null)),
   ]);
   const hourly=object(body.hourly),current=object(body.current);
   const start=Math.floor(Date.now()/3600000)*3600000,end=start+72*3600000;
@@ -88,10 +89,40 @@ async function readLibreFrames():Promise<{generated:number;past:RainFrame[];fore
 
 export async function getRainFrames():Promise<RadarData>{
   const now=Date.now()/1000;
-  const [bmkg,libre]=await Promise.all([
+  const [rv,bmkg,libre]=await Promise.all([
+    getRainViewerHistory().catch(()=>({frames:[],latestStamp:null,generated:null})),
     getBmkgRainHistory().catch(()=>({frames:[],latestStamp:null})),
     readLibreFrames(),
   ]);
+
+  const rvFresh=rv.latestStamp!==null&&now-rv.latestStamp<=45*60;
+  if(rvFresh&&rv.frames.length){
+    const past:RainFrame[]=rv.frames.map(item=>({
+      id:item.id,
+      time:item.time,
+      kind:'past',
+      source:'rainviewer',
+      tileUrl:`/api/weather/radar/frame/${item.id}/{z}/{x}/{y}?style=${RAIN_TILE_STYLE}`,
+    }));
+    const age=now-rv.latestStamp!;
+    const stale=age>25*60;
+    return {
+      meta:{
+        source:'RainViewer',
+        sourceUrl:RAINVIEWER_SOURCE_URL,
+        retrievedAt:new Date().toISOString(),
+        sourceUpdatedAt:new Date(rv.latestStamp!*1000).toISOString(),
+        status:stale?'stale':'available',
+        ...(stale?{message:'Citra radar cuaca sedikit terlambat diperbarui. Perhatikan jam frame.'}:{}),
+      },
+      enabled:true,
+      interpretationEnabled:false,
+      frames:past,
+      attribution:RAINVIEWER_ATTRIBUTION,
+      maxNativeZoom:RAIN_MAX_NATIVE_ZOOM,
+      cameraIndicators:[],
+    };
+  }
 
   const bmkgFresh=bmkg.latestStamp!==null&&now-bmkg.latestStamp<=45*60;
   if(bmkgFresh&&bmkg.frames.length){
@@ -126,7 +157,7 @@ export async function getRainFrames():Promise<RadarData>{
     };
   }
 
-  // Fallback to LibreWXR if BMKG Inderaja is temporarily unavailable or too stale
+  // Fallback to LibreWXR if both RainViewer and BMKG Inderaja are temporarily unavailable
   if(libre&&libre.past.length){
     const frames=[...libre.past,...libre.forecast].sort((a,b)=>a.time.localeCompare(b.time));
     const age=Math.max(now-libre.generated,now-Date.parse(libre.past.at(-1)!.time)/1000);
@@ -152,6 +183,9 @@ export async function getRainFrames():Promise<RadarData>{
 }
 
 export async function rainTile(frame:string,z:number,x:number,y:number){
+  if(frame.startsWith('rv-')){
+    return renderRainViewerTile(frame,z,x,y);
+  }
   if(frame.startsWith('bmkg-')){
     return renderBmkgRainTile(frame,z,x,y);
   }

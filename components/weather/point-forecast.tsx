@@ -87,7 +87,8 @@ export function PointForecast({
   const sat=!selectedTime?data.satelliteRain:null;
   const satActive=!!sat&&(sat.level!=='none'||sat.nearbyLevel!=='none');
   const satLevel=sat?(sat.level!=='none'?sat.level:sat.nearbyLevel):'none';
-  const satShort=describeSatelliteRainShort(data.satelliteRain);
+  const satShort=describeSatelliteRainShort(data.satelliteRain,loading);
+  const liveTagText=sat?.source==='Radar Cuaca Live'?'LIVE RADAR':'LIVE SATELIT';
 
   const summary=summarizeWeatherForHumans({
     current:chosen,
@@ -113,7 +114,7 @@ export function PointForecast({
             <span>{summary.badgeText}</span>
           </span>
           <span className="tc-hero-unit">
-            {summary.isSatelliteLive?'LIVE SATELIT':'BMKG'} · WIB
+            {summary.isSatelliteLive?liveTagText:'BMKG'} · WIB
           </span>
         </div>
 
@@ -154,17 +155,17 @@ export function PointForecast({
         )}
       </div>
 
-      {/* Prominent Live BMKG Himawari-9 Ground Truth Card */}
+      {/* Prominent Live Radar / Satellite Ground Truth Card */}
       {sat&&(
         <div className="tc-sat-card" data-level={satLevel} data-active={satActive||undefined} role="status">
           <span className="wx-satellite-dot" aria-hidden="true"/>
           <div className="wx-satellite-copy">
             <span className="wx-satellite-kicker">
               <Satellite size={12} aria-hidden="true"/>
-              <span>LIVE SATELIT BMKG HIMAWARI-9 · {weatherTime(sat.observedAt)}</span>
+              <span>{sat.source==='Radar Cuaca Live'?'LIVE RADAR CUACA DOPPLER':'LIVE SATELIT BMKG HIMAWARI-9'} · {weatherTime(sat.observedAt)}</span>
             </span>
             <strong>{sat.label}</strong>
-            <p>{sat.detail} Warna di peta satelit adalah pantauan awan hujan paling dekat dengan kondisi nyata saat ini.</p>
+            <p>{sat.detail} Warna di peta hujan adalah pantauan aktual paling dekat dengan kondisi nyata saat ini.</p>
           </div>
         </div>
       )}
@@ -281,7 +282,7 @@ export function PointForecast({
       </div>
 
       <p className="wx-model-note">
-        Pantauan hujan terkini berasal dari citra satelit <a href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_RP_Jatim.png" target="_blank" rel="noopener noreferrer">BMKG Himawari-9</a> (diperbarui tiap 10 menit). Prakiraan cuaca per 3 jam bersumber dari <a href={data.meta.sourceUrl} target="_blank" rel="noopener noreferrer">{isBmkg?'API Resmi BMKG':'Open-Meteo (cadangan)'}</a> · pembaruan {weatherTime(data.meta.sourceUpdatedAt,true)}.
+        Pantauan hujan terkini berasal dari <a href={data.satelliteRain?.sourceUrl||'https://www.rainviewer.com/'} target="_blank" rel="noopener noreferrer">{data.satelliteRain?.source==='BMKG Himawari-9'?'Satelit BMKG Himawari-9':'Komposit Radar Cuaca Live (RainViewer)'}</a> (diperbarui tiap 10 menit). Prakiraan cuaca bersumber dari <a href={data.meta.sourceUrl} target="_blank" rel="noopener noreferrer">{isBmkg?'API Resmi BMKG':'Open-Meteo (cadangan)'}</a> · pembaruan {weatherTime(data.meta.sourceUpdatedAt,true)}.
       </p>
     </div>
   );
